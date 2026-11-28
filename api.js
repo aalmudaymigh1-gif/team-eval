@@ -101,9 +101,35 @@
       plans: (Array.isArray(a.plans) ? a.plans : []).map(p => ({ id: String(p.id), kind: p.kind === 'doc' ? 'doc' : 'maint', doc: String(p.doc || ''), name: String(p.name || ''),
         m: numN_(p.m), km: numN_(p.km), due: String(p.due || ''), dueKm: numN_(p.dueKm) })),
       logs: (Array.isArray(a.logs) ? a.logs : []).map(g => ({ id: String(g.id), plan: String(g.plan || ''), date: String(g.date || ''), type: String(g.type || 'other'), what: String(g.what || ''),
-        amount: Number(g.amount) || 0, odo: numN_(g.odo), warranty: String(g.warranty || ''), shop: String(g.shop || ''), inv: String(g.inv || '') })) }));
+        amount: Number(g.amount) || 0, odo: numN_(g.odo), warranty: String(g.warranty || ''), shop: String(g.shop || ''), inv: String(g.inv || ''),
+        photos: (Array.isArray(g.photos) ? g.photos : []).map(String), auto: !!g.auto })) }));
   }
-  async function astLoad_() { if (!CRED.k) return; try { astNorm_(await rpc('asset_list', { k: CRED.k })); } catch (e) {} }
+  /* 148b: للمدير العام من له صلاحية الاطلاع (perms) والفواتير المختار لها أصل (invs). وللموظف صاحب الصلاحية: الأصول للاطلاع وفواتيره (asset_emp) */
+  let ASTM = { on: false, perms: [], invs: {} };
+  function astMeta_(m, on) {
+    const invs = {};
+    ((m && m.invs) || []).forEach(x => { const v = { asset: String(x.asset || ''), type: String(x.type || 'other') }; invs[String(x.id)] = v; if (x.cid) invs[String(x.cid)] = v; });
+    ASTM = { on: !!on, perms: ((m && m.perms) || []).map(String), invs: invs };
+  }
+  async function astLoad_() {
+    if (CRED.k) {
+      try { astNorm_(await rpc('asset_list', { k: CRED.k })); } catch (e) {}
+      try { astMeta_(await rpc('asset_meta', { k: CRED.k }), true); } catch (e) {}
+    } else if (CRED.t) {
+      try { const r = await rpc('asset_emp', { t: CRED.t }); astNorm_(r && r.on ? r.assets : []); astMeta_(r, r && r.on); } catch (e) { AST = []; astMeta_(null, false); }
+    }
+  }
+  /* 148b: اختيار أصل للفاتورة بعد حفظها (مثل ربط الاتفاق). asset فارغ = فك الاختيار، undefined = لا تغيير */
+  async function astAfter_(out, cred, ref, x, again) {
+    if (!x || x.asset === undefined || !ref || !ASTM.on) return out;
+    const cur = ASTM.invs[ref];
+    if (!x.asset && !cur) return out;
+    if (x.asset && cur && cur.asset === x.asset && cur.type === (x.assetType || 'other')) return out;
+    try {
+      await rpc('inv_asset_set', { k: cred.k || '', t: cred.t || '', ref: String(ref), asset: String(x.asset || ''), typ: String(x.assetType || 'other') }); await astLoad_();
+      const o2 = again(); if (out.__dup) o2.__dup = true; if (out.__agrErr) o2.__agrErr = out.__agrErr; return o2;
+    } catch (e) { out.__astErr = String((e && e.message) || e); return out; }
+  }
   /* ربط الفاتورة بالاتفاق بعد حفظها (inv_agr_set). فشل الربط لا يفشّل الفاتورة: ترجع بعلامة __agrErr */
   async function agrAfter_(out, cred, ref, agr, again) {
     if (agr === undefined || agr === null || !ref) return out;
@@ -122,7 +148,7 @@
   }
   async function loadEmp(t) {
     CRED = { t: t };
-    const r = await Promise.all([rpc('emp_raw2', { t: t, days: 90 }), agrLoad_()]);
+    const r = await Promise.all([rpc('emp_raw2', { t: t, days: 90 }), agrLoad_(), astLoad_()]);
     RAW = norm(r[0]); return RAW;
   }
 
@@ -601,6 +627,7 @@
       att: RAW.attendance.filter(x => x.emp === emp.id),
       attCfg: attCfg_(),
       agrs: AGR, /* 145 */
+      assets: AST, astOn: ASTM.on, astInvs: ASTM.invs, /* 148b: للموظف صاحب صلاحية الأصول فقط */
       inv: Object.assign(invParts_(inv, emp.id), { balance: invParts_(inv, emp.id).c, owed: invParts_(inv, emp.id).t,
         items: inv.slice().reverse().slice(0, 60).map(x => invOut_(x, pmap)) })
     };
@@ -634,6 +661,7 @@
       backup: { auto: String((RAW.settings || {}).BACKUP_AUTO_AT || ''), dl: String((RAW.settings || {}).BACKUP_DL_AT || '') }, /* 144 */
       agrs: AGR, /* 145 */
       assets: AST, /* 148 */
+      astPerms: ASTM.perms, astInvs: ASTM.invs, /* 148b */
       employees: emps.map(e => {
         const mine = logs.filter(l => l.emp === e.id);
         const sal = salSt_(e, fin, logs, now);
@@ -672,7 +700,7 @@
   async function adminDo(k, op, a) {
     const x2 = await exec2('admin_exec2', { k: k }, op, a);
     CRED = { k: k }; RAW = norm(x2.raw);
-    if (/^inv_|^del_restore$/.test(op)) await agrLoad_(); /* 145: المدفوع يتغير مع الاعتماد والحذف */
+    if (/^inv_|^del_restore$/.test(op)) { await agrLoad_(); await astLoad_(); } /* 145: المدفوع يتغير مع الاعتماد والحذف. 149: وسجل الأصل يتبع اعتماد الفاتورة */
     if (NOTIFY.indexOf(op) >= 0) flush();
     const out = adminPayload_();
     if (x2.r && x2.r.dup) out.__dup = true;
@@ -681,7 +709,7 @@
   async function empDo(t, op, a) {
     const x2 = await exec2('emp_exec2', { t: t }, op, a);
     CRED = { t: t }; RAW = norm(x2.raw);
-    if (/^inv_/.test(op)) await agrLoad_(); /* 145 */
+    if (/^inv_/.test(op)) { await agrLoad_(); await astLoad_(); } /* 145، 149 */
     flush();
     const emp = empById(RAW.me);
     if (!emp) throw new Error('الرابط غير صالح');
@@ -826,7 +854,11 @@
       if (!RAW || CRED.k !== k) await loadAdmin(k);
       const emp = empById(empId);
       if (!emp) throw new Error('الموظف غير موجود');
-      return empPayload_(emp);
+      /* 149: المعاينة تعرض ما يراه هذا الموظف: بدون الصلاحية لا شيء، وبها غير المؤرشف بدون صور ولا روابط فواتير */
+      const out = empPayload_(emp), on = ASTM.perms.indexOf(emp.id) >= 0;
+      out.astOn = on; out.astInvs = {};
+      out.assets = on ? AST.filter(a => !a.archived).map(a => Object.assign({}, a, { inv: '', logs: a.logs.map(g => Object.assign({}, g, { inv: '', photos: [] })) })) : [];
+      return out;
     },
 
     async apiFinAdd(k, x) {
@@ -1057,7 +1089,8 @@
       if (!paths.length) throw new Error('صوّر الفاتورة');
       const w = Math.round(Number(x.warranty) || 0);
       const out = await empDo(token, 'inv_add', { cid: String(x.cid || ''), amount: amount, desc: desc, vendor: String(x.vendor || '').trim(), cat: String(x.cat || ''), salEmp: x.cat === 'sal' ? String(x.salEmp || '') : '', project: String(x.project || ''), photos: paths, warranty: w > 0 && w <= 120 ? w : 0, paidBy: x.paidBy === 'card' || x.paidBy === 'own' ? x.paidBy : 'cash' });
-      return agrAfter_(out, { t: token }, String(x.cid || ''), agrCat_(x.cat) ? x.agr : undefined, () => empPayload_(empById(RAW.me))); /* 145 */
+      const o1 = await agrAfter_(out, { t: token }, String(x.cid || ''), agrCat_(x.cat) ? x.agr : undefined, () => empPayload_(empById(RAW.me))); /* 145 */
+      return astAfter_(o1, { t: token }, String(x.cid || ''), x.asset ? x : null, () => empPayload_(empById(RAW.me))); /* 148b */
     },
     /* الإصدار 74: تصحيح فاتورة رجّعها المدير العام وإعادة إرسالها بنفس السجل */
     async apiInvResend(token, id, x, dataUrls, keep) {
@@ -1071,7 +1104,8 @@
       if (!paths.length) throw new Error('صوّر الفاتورة');
       if (x.cat === 'sal' && !x.salEmp) throw new Error('اختر الموظف الذي سلّمته الراتب');
       const out = await empDo(token, 'inv_resend', { id: String(id), amount: amount, desc: desc, vendor: String(x.vendor || '').trim(), cat: String(x.cat || ''), salEmp: x.cat === 'sal' ? String(x.salEmp || '') : '', project: String(x.project || ''), photos: paths, paidBy: x.paidBy === 'card' || x.paidBy === 'own' ? x.paidBy : 'cash' });
-      return agrAfter_(out, { t: token }, String(id), x.agr === undefined ? undefined : (agrCat_(x.cat) ? x.agr : ''), () => empPayload_(empById(RAW.me))); /* 145 */
+      const o1 = await agrAfter_(out, { t: token }, String(id), x.agr === undefined ? undefined : (agrCat_(x.cat) ? x.agr : ''), () => empPayload_(empById(RAW.me))); /* 145 */
+      return astAfter_(o1, { t: token }, String(id), x, () => empPayload_(empById(RAW.me))); /* 148b */
     },
 
     /* الإصدار 116: فاتورة «راتب موظف» لما تنعتمد تنسجل دفعة من راتب الشخص (نفس توزيع «دفعة راتب»). المبلغ الزايد عن اللي له يوقف الاعتماد */
@@ -1153,8 +1187,9 @@
     },
     agrs() { return AGR; },
     /* 148: عمليات الأصول (asset_exec). المبلغ اختياري في السجل (صفر مسموح)، والأرقام تُنظَّف هنا قبل الإرسال */
-    async apiAssetExec(k, op, a) {
+    async apiAssetExec(k, op, a, shots) {
       a = Object.assign({}, a || {});
+      if (Array.isArray(shots) && shots.length) { const ps = []; for (const d of shots.slice(0, 5)) ps.push(await API.apiUploadImg(k, d)); a.photos = ps; } /* 148b: صور السجل */
       ['name', 'what', 'holder', 'shop', 'note'].forEach(f => { if (a[f] !== undefined) a[f] = String(a[f] || '').trim().replace(/\s+/g, ' '); });
       if ((op === 'add' || op === 'plan_add') && !a.name) throw new Error('اكتب الاسم');
       if (op === 'log_add' && !a.what) throw new Error('اكتب ماذا تم');
@@ -1178,6 +1213,12 @@
       const out = adminPayload_(); out.lastId = String((r && r.id) || ''); return out;
     },
     assets() { return AST; },
+    /* 148b: صلاحية اطلاع الموظف على الأصول، واختيار أصل لفاتورة من المدير العام */
+    async apiEmpAssetPerm(k, id, on) { await rpc('emp_asset_perm', { k: k, id: String(id), allow: !!on }); await astLoad_(); return adminPayload_(); },
+    async apiInvAsset(k, id, asset, type) {
+      if (!RAW || CRED.k !== k) await loadAdmin(k);
+      await rpc('inv_asset_set', { k: k, t: '', ref: String(id), asset: String(asset || ''), typ: String(type || 'other') }); await astLoad_(); return adminPayload_();
+    },
     /* 148: حذف مشروع ليس عليه أي بيانات (proj_del). حذف نهائي، والقاعدة ترفض لو عليه شيء */
     async apiProjectDel(k, id) {
       await rpc('proj_del', { k: k, id: String(id || '') });
