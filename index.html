@@ -1771,9 +1771,9 @@ html:root .agil{margin-top:4px}
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=147"></script>
+<script src="api.js?v=148"></script>
 <script>
-const APP_VER = '147';
+const APP_VER = '148';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -2417,7 +2417,7 @@ if (DESK_MQ && DESK_MQ.addEventListener) DESK_MQ.addEventListener('change', () =
 function tabNeeds() {
   const d = S.data || {}; let t = 0;
   (d.employees || []).forEach(e => { t += empFacts(e).needs.filter(x => !x.inv).length; });
-  return {team: t, task: RP.reps ? rpNPend() : 0, fin: ((d.inv || {}).items || []).filter(x => x.kind === 'inv' && x.status === 'review').length};
+  return {team: t, task: RP.reps ? rpNPend() : 0, fin: ((d.inv || {}).items || []).filter(x => x.kind === 'inv' && x.status === 'review').length, set: astDueN() /* 148 */};
 }
 function shellSync() {
   if (BOOT.page !== 'admin' || S.preview || !S.data) return;
@@ -3595,6 +3595,7 @@ function openInvD(id) {
     ${x.kind === 'inv' && x.cat === 'sal' && x.salEmp ? salInvNote(x) : x.kind === 'inv' ? catPick(x.cat || '', v => `setInvCat('${id}','${v}')`, 'البند') : ''}
     ${x.status === 'ok' && x.kind === 'inv' ? '<div class="g2b">' : ''}${x.status === 'ok' && x.kind === 'inv' ? `<button class="btn2" onclick="askInvFix('${id}')">${I('pencil', 15)}تصحيح المبلغ</button>` : ''}
     <button class="btn2" onclick="askWarranty('${id}')">${x.warrantyUntil ? 'عدّل الضمان' : 'أضف ضمان'}</button>${x.status === 'ok' && x.kind === 'inv' ? '</div>' : ''}
+    ${astInvBtn(x)}
     <button class="btn2 rd" id="ivddel" onclick="delInvD('${id}')">حذف الفاتورة</button>
     <button class="clsb" onclick="ovClose()">إغلاق</button></div>`);
   x.photos.forEach(async f => {
@@ -4295,7 +4296,7 @@ function renderSet() {
   /* الإصدار 140: أربع مجموعات (الحافز، العمل، الحساب، البيانات) بنفس الأسطر السبعة. على الكمبيوتر القائمة يميناً والصفحة المفتوحة يساراً، وأولها «حسبة الحافز» */
   const desk = !inT && isDesk(), ps = (d.projects || []).filter(p => !p.archived).length;
   if (desk && !k) k = 'calc';
-  const row = (key, icon, name, val, on) => { const h = tbRow(icon, name, val, on || "ssub('" + key + "')"); return desk && k === key ? h.replace('class="tbr"', 'class="tbr on"') : h; };
+  const row = (key, icon, name, val, on) => { const h = tbRow(icon, name, val, on || "ssub('" + key + "')"); return desk && (k === key || (key === 'ast' && k.indexOf('ast:') === 0)) ? h.replace('class="tbr"', 'class="tbr on"') : h; };
   const list = () => `<div class="setv">
     <div class="blk"><div class="lab">${I('circle-dollar-sign', 14)}الحافز</div><div class="tbl2">
       ${row('calc', 'circle-dollar-sign', 'حسبة الحافز', 'تقصير ' + st.miss + ' · مميز +' + st.star)}
@@ -4303,6 +4304,7 @@ function renderSet() {
     </div></div>
     <div class="blk"><div class="lab">${I('folder', 14)}العمل</div><div class="tbl2">
       ${row('proj', 'folder', 'المشاريع', ps === 1 ? 'مشروع واحد' : ps === 2 ? 'مشروعين' : ps + ' مشاريع')}
+      ${row('ast', 'wrench', 'الأصول والصيانة', astDueTx())}
       ${row('att', 'clock', 'الحضور والانصراف', esc(ac.start) + ' · سماح ' + ac.grace + ' د')}
     </div></div>
     <div class="blk"><div class="lab">${I('lock', 14)}الحساب</div><div class="tbl2">
@@ -4313,7 +4315,10 @@ function renderSet() {
       ${row('files', 'folder-x', 'الملفات غير المستخدمة', S.clean ? (S.clean.count + ' ملف') : '', "ssub('files');loadClean()")}
       ${row('del', 'trash-2', 'المحذوفات', (d.deleted || []).length ? String((d.deleted || []).length) : '')}
     </div></div></div>`;
-  const page = (title, body) => { $('#view').innerHTML = desk ? `<div class="pg pg-set"><div class="pmain smas">${list()}</div><div class="pside sdet"><h2 class="sdh">${title}</h2><div class="ssp">${body}</div></div></div>` : `${back}<h2>${title}</h2><div class="ssp">${body}</div>`; };
+  const page = (title, body, bk) => { $('#view').innerHTML = desk ? `<div class="pg pg-set"><div class="pmain smas">${list()}</div><div class="pside sdet"><h2 class="sdh">${title}</h2><div class="ssp">${bk ? `<button class="btn2" style="margin-bottom:10px" onclick="ssub('ast')">${I('arrow-right', 16)}كل الأصول</button>` : ''}${body}</div></div></div>` : `${bk || back}<h2>${title}</h2><div class="ssp">${body}</div>`; };
+  /* 148: الأصول والصيانة. القائمة ثم صفحة الأصل، والرجوع من الأصل إلى القائمة */
+  if (k === 'ast' && !inT) return page('الأصول والصيانة', astListHtml());
+  if (k.indexOf('ast:') === 0 && !inT && astById(k.slice(4))) return page(esc(astById(k.slice(4)).name), astPageHtml(astById(k.slice(4))), `<button class="back" onclick="ssub('ast')">${I('arrow-right', 17)}الأصول</button>`);
   if (k === 'calc') return page('حسبة الحافز', `<div class="card">
       <div class="grid2">
         <div class="field"><span>كل تقصير</span><input id="st_miss" type="number" inputmode="numeric" value="${st.miss}"></div>
@@ -4403,7 +4408,7 @@ function projectsCard(d) {
     <div class="inrow"><input id="pn_new" placeholder="اسم مشروع جديد" onkeydown="if(event.key==='Enter')addProject('set')"><button class="btn2 cu" onclick="addProject('set')">${I('plus', 16, 2.5)}إضافة</button></div>
     <div class="err" id="perr"></div>
     ${arch.length ? `<details style="margin-top:6px"><summary>المؤرشفة (${arch.length})</summary>
-      ${arch.map(p => `<div class="prow"><span style="flex:1">${esc(p.name)}</span><button class="del" onclick="archProj('${p.id}', false)">إرجاع</button></div>`).join('')}</details>` : ''}
+      ${arch.map(p => `<div class="prow"><span style="flex:1">${esc(p.name)}</span><button class="del" onclick="archProj('${p.id}', false)">إرجاع</button>${projLooksEmpty(p.id) ? `<button class="del ${S.armed === 'pd_' + p.id ? 'arm' : ''}" onclick="delProj('${p.id}')">${S.armed === 'pd_' + p.id ? 'تأكيد الحذف النهائي' : 'حذف'}</button>` : ''}</div>`).join('')}</details>` : ''}
   </div>`;
 }
 
@@ -6809,6 +6814,249 @@ async function rpDecDel(id, i) {
 }
 
 /* الإصدار 53: الصفحة الفرعية عنوانها الكبير اسمها، والرجوع رابط صغير فوقه */
+/* الإصدار 148: الأصول والصيانة الدورية والسيارات (للمدير العام فقط، من الإعدادات > العمل). الأصل: معدات مبنى أو عدة أو سيارة.
+   كل أصل له مواعيد (صيانة دورية بالأشهر أو بالكيلو، ووثائق السيارة بتاريخ انتهاء يكتبه المدير العام) وسجل (ماذا تم، التاريخ، المبلغ، العداد، الضمان، الورشة).
+   المستحق = متأخر أو باقٍ عليه 7 أيام أو أقل، وعدده على سطر الإعدادات وعلى تبويب «الإعدادات». القريب = خلال 30 يوماً. التطبيق لا يفترض مدة أي وثيقة */
+const AST_T = {buy: 'شراء', tire: 'كفرات', fix: 'إصلاح', oil: 'زيت', batt: 'بطارية', brake: 'فرامل', maint: 'صيانة', doc: 'تجديد', other: 'أخرى'};
+function astAll() { return (S.data && S.data.assets) || []; }
+function astById(id) { return astAll().find(a => a.id === id); }
+function astPlan(id) { for (const a of astAll()) { const p = a.plans.find(x => x.id === id); if (p) return {a: a, p: p}; } return null; }
+function astDn(n) { return n === 1 ? 'يوم واحد' : n === 2 ? 'يومين' : n + (n <= 10 ? ' أيام' : ' يوماً'); }
+function astN(n) { return Number(n).toLocaleString('en-US'); }
+function astEvery(p) {
+  const o = [], m = p.m;
+  if (m) o.push(m === 1 ? 'كل شهر' : m === 2 ? 'كل شهرين' : m === 12 ? 'كل سنة' : m === 24 ? 'كل سنتين' : 'كل ' + m + (m <= 10 ? ' أشهر' : ' شهراً'));
+  if (p.km) o.push('كل ' + astN(p.km) + ' كم');
+  return o.join(' أو ');
+}
+function astSt(p, a) {
+  const today = S.data.today, rk = {late: 0, soon: 1, ok: 2, none: 3};
+  let lv = 'none', tx = '', n = null, over = false;
+  if (p.due) {
+    n = Math.round((Date.parse(p.due + 'T12:00:00Z') - Date.parse(today + 'T12:00:00Z')) / 864e5);
+    lv = n <= 7 ? 'late' : n <= 30 ? 'soon' : 'ok'; over = n < 0;
+    tx = n < 0 ? (p.kind === 'doc' ? 'انتهى قبل ' : 'متأخرة ') + astDn(-n) : n === 0 ? 'اليوم' : 'بعد ' + astDn(n);
+  }
+  if (p.dueKm != null && a.odo != null) {
+    const l = p.dueKm - a.odo, kl = l <= 0 ? 'late' : l <= 500 ? 'soon' : 'ok';
+    if (rk[kl] < rk[lv] || (l <= 0 && !over)) { lv = kl; tx = l <= 0 ? 'العداد تجاوز الموعد' : 'المتبقي ' + astN(l) + ' كم'; }
+    if (l <= 0) over = true;
+  }
+  return {lv: lv, tx: tx, n: n, over: over, rk: rk[lv]};
+}
+function astBadge(st) { return st.lv === 'late' ? `<span class="badge late">${st.tx}</span>` : st.lv === 'soon' ? `<span class="badge a">${st.tx}</span>` : ''; }
+function astSorted(a) { return a.plans.map(p => ({a: a, p: p, st: astSt(p, a)})).sort((x, y) => x.st.rk - y.st.rk || (x.st.n == null ? 1e9 : x.st.n) - (y.st.n == null ? 1e9 : y.st.n)); }
+function astDue() { let o = []; astAll().forEach(a => { if (!a.archived) o = o.concat(astSorted(a).filter(x => x.st.lv === 'late')); }); return o.sort((x, y) => (x.st.n == null ? -1e9 : x.st.n) - (y.st.n == null ? -1e9 : y.st.n)); }
+function astDueN() { return astDue().length; }
+function astDueTx() { const n = astDueN(); return n ? `<span class="bkw">${n === 1 ? 'موعد واحد مستحق' : n === 2 ? 'موعدان مستحقان' : n + (n <= 10 ? ' مواعيد مستحقة' : ' موعداً مستحقاً')}</span>` : (astAll().filter(a => !a.archived).length ? String(astAll().filter(a => !a.archived).length) : ''); }
+function astRegNeed(a) {
+  const f = c => { const p = a.plans.find(x => x.doc === c); return !p || !p.due ? '؟' : p.due >= S.data.today ? '✓' : '✗'; };
+  return 'تجديدها يحتاج: الفحص ' + f('insp') + ' · التأمين ' + f('ins');
+}
+function astPlanMeta(x) {
+  const p = x.p, b = astBadge(x.st);
+  if (p.kind === 'doc') return (p.due ? 'الانتهاء ' + dmy(p.due) : 'بدون تاريخ') + (b ? ' · ' + b : '') + (p.doc === 'reg' ? ' · ' + astRegNeed(x.a) : '');
+  const nx = [p.due ? dmy(p.due) : '', p.dueKm != null ? 'عند ' + astN(p.dueKm) + ' كم' : ''].filter(Boolean).join(' أو ');
+  return [astEvery(p), nx ? 'القادمة ' + nx : '', p.km && (p.dueKm == null || x.a.odo == null) ? 'تحتاج قراءة العداد' : '', b].filter(Boolean).join(' · ');
+}
+function astAssetMeta(a) {
+  const o = [], w = astSorted(a).filter(x => x.st.lv !== 'none')[0];
+  if (a.kind === 'tool' && a.holder) o.push('مع ' + esc(a.holder));
+  if (a.kind === 'tool' && a.project) o.push(esc(projName(a.project)));
+  if (w) o.push(esc(w.p.name) + ' · ' + (astBadge(w.st) || dmy(w.p.due)));
+  else o.push(a.kind === 'car' ? 'بدون مواعيد مكتوبة' : 'بدون صيانة دورية');
+  if (a.warranty && a.warranty >= S.data.today) o.push('ضمان حتى ' + dmy(a.warranty));
+  return o.join(' · ');
+}
+function astRow(t, m, r, on) { return `<button class="strb" onclick="${on}"><div class="str"><span><b style="font-weight:600">${t}</b><div class="tm">${m}</div></span><b class="iva">${r || ''} ‹</b></div></button>`; }
+function astListHtml() {
+  const d = S.data, all = astAll(), act = all.filter(a => !a.archived), arch = all.filter(a => a.archived), due = astDue(), over = due.filter(x => x.st.over).length;
+  const row = a => astRow(esc(a.name), astAssetMeta(a), '', `ssub('ast:${a.id}')`);
+  const grp = (t, l) => l.length ? `<div class="sech">${esc(t)}<span>${l.length}</span></div><div class="card fxl dyc">${l.map(row).join('')}</div>` : '';
+  const eq = act.filter(a => a.kind === 'equip'), cars = act.filter(a => a.kind === 'car'), tools = act.filter(a => a.kind === 'tool');
+  const pids = (d.projects || []).map(p => p.id).filter(id => eq.some(a => a.project === id));
+  const lost = eq.filter(a => pids.indexOf(a.project) < 0);
+  return `<div class="fxs two fft"><div class="${due.length ? 'due' : ''}"><b>مواعيد مستحقة</b><span class="mn">${due.length}</span><small>${due.length ? (over ? 'المتأخر منها ' + over : 'خلال 7 أيام') : 'لا يوجد'}</small></div>
+    <div><b>الأصول</b><span class="mn">${act.length}</span><small>${act.length ? 'سيارات ' + cars.length + ' · غيرها ' + (act.length - cars.length) : 'لم تُضف بعد'}</small></div></div>
+    ${due.length ? `<div class="sech">المستحق<span>${due.length}</span></div><div class="card fxl dyc">${due.map(x => astRow(esc(x.p.name), esc(x.a.name) + ' · ' + astBadge(x.st), '', `ssub('ast:${x.a.id}')`)).join('')}</div>` : ''}
+    ${all.length ? '' : `<div class="note info" style="margin-top:12px">${I('info', 16)}<div>أضف سيارتك أو أي شيء له صيانة دورية أو ضمان، واكتب مواعيده وما يُصرف عليه.</div></div>`}
+    ${pids.map(id => grp(projName(id), eq.filter(a => a.project === id))).join('')}${grp('معدات بدون مكان', lost)}${grp('العدة', tools)}${grp('السيارات', cars)}
+    <button class="btn2 cu" style="width:100%;margin-top:14px" onclick="astAddOpen('')">${I('plus', 16, 2.5)}أضف أصلاً</button>
+    ${arch.length ? `<details style="margin-top:10px"><summary>المؤرشفة (${arch.length})</summary><div class="card fxl dyc">${arch.map(row).join('')}</div></details>` : ''}`;
+}
+function astLogT(g) { return ['buy', 'doc', 'maint'].indexOf(g.type) >= 0 ? esc(g.what) : (AST_T[g.type] || 'أخرى') + ' · ' + esc(g.what); }
+function astLogMeta(g) { return [dmy(g.date), g.odo != null ? 'عند ' + astN(g.odo) + ' كم' : '', g.warranty ? 'ضمان حتى ' + dmy(g.warranty) : '', esc(g.shop), g.inv ? 'فاتورة' : ''].filter(Boolean).join(' · '); }
+function astPageHtml(a) {
+  const d = S.data, car = a.kind === 'car', yr = d.today.slice(0, 4), id = a.id, ps = astSorted(a), w = ps.filter(x => x.st.lv !== 'none')[0];
+  const ylogs = a.logs.filter(g => g.date.slice(0, 4) === yr && g.type !== 'buy'), spent = ylogs.reduce((s, g) => s + g.amount, 0);
+  const byT = {}; ylogs.forEach(g => { if (g.amount) byT[g.type] = (byT[g.type] || 0) + g.amount; });
+  const plan = x => x.st.lv === 'late'
+    ? `<div class="card fxl dyc"><div class="str" style="padding:12px 0 4px"><span><b style="font-weight:600">${esc(x.p.name)}</b><div class="tm">${astPlanMeta(x)}</div></span></div><div class="rvb"><button class="btn2 cu" onclick="astDoneOpen('${x.p.id}')">${x.p.kind === 'doc' ? 'سجّل التجديد' : 'تمت الصيانة'}</button><button class="btn2" onclick="${x.p.kind === 'doc' ? 'astPlanEdit' : 'astMoveOpen'}('${x.p.id}')">${x.p.kind === 'doc' ? 'عدّل التاريخ' : 'تأجيل'}</button></div></div>` : '';
+  const sec = (l, empty) => { const rest = l.filter(x => x.st.lv !== 'late'); return l.map(plan).join('') + (rest.length ? `<div class="card fxl dyc">${rest.map(x => astRow(esc(x.p.name), astPlanMeta(x), '', `astPlanOpen('${x.p.id}')`)).join('')}</div>` : '') + (l.length ? '' : `<div class="sub" style="margin:2px 2px 0">${empty}</div>`); };
+  const docs = ps.filter(x => x.p.kind === 'doc'), mts = ps.filter(x => x.p.kind === 'maint');
+  const delOk = !a.logs.some(g => g.type !== 'buy');
+  return `<div class="fxs ln"><div style="min-width:0"><b>أقرب موعد</b><span class="mn" style="font-size:14px${w && w.st.lv === 'late' ? ';color:var(--red)' : ''}">${w ? w.st.tx : 'لا يوجد'}</span>${w ? `<small style="display:block;font-size:12px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(w.p.name)}</small>` : ''}</div><div><b>صُرف في ${yr}</b>${M(spent)}</div><div><b>${car ? 'العداد' : 'الضمان'}</b><span class="mn" style="font-size:14px">${car ? (a.odo != null ? astN(a.odo) + ' كم' : 'غير مسجّل') : (a.warranty ? wLeft(a.warranty, d.today)[1] : 'لا يوجد')}</span></div></div>
+    ${a.archived ? `<div class="note info" style="margin-top:10px">${I('info', 16)}<div>هذا الأصل مؤرشف، ومواعيده لا تُحسب في المستحق.</div></div>` : ''}
+    ${car ? `<div class="sech agh">الوثائق والمواعيد<button class="agnb" onclick="astPlanNew('${id}','doc')">+ موعد</button></div>${sec(docs, '')}` : ''}
+    <div class="sech agh">الصيانة الدورية<button class="agnb" onclick="astPlanNew('${id}','maint')">+ صيانة دورية</button></div>${sec(mts, 'لا توجد صيانة دورية. أضف الأعمال المتكررة، مثل تغيير الزيت أو تعبئة الطفايات.')}
+    <div class="sech agh">${car ? 'سجل السيارة' : 'السجل'}<button class="agnb" onclick="astLogNew('${id}')">+ أضف للسجل</button></div>
+    ${a.logs.length ? `<div class="card fxl dyc">${a.logs.map(g => astRow(astLogT(g), astLogMeta(g), g.amount ? M(g.amount) : '', `astLogOpen('${g.id}')`)).join('')}</div>` : `<div class="sub" style="margin:2px 2px 0">${car ? 'اكتب هنا كل ما يتم في السيارة: كفرات، إصلاح، زيت، بطارية.' : 'اكتب هنا كل إصلاح أو صيانة تمت.'}</div>`}
+    ${Object.keys(byT).length > 1 ? `<div class="sech">تكلفة ${yr} حسب النوع</div><div class="card fxl dyc">${Object.keys(byT).sort((x, y) => byT[y] - byT[x]).map(t => `<div class="str" style="padding:12px 0"><span><b style="font-weight:600">${AST_T[t] || 'أخرى'}</b></span><b class="iva">${M(byT[t])}</b></div>`).join('')}</div>` : ''}
+    <div class="sech">${car ? 'بيانات السيارة' : 'بيانات الأصل'}</div>
+    <div class="card fxl dyc"><div class="str" style="padding:12px 0"><span><b style="font-weight:600">${esc(a.name)}</b><div class="tm">${[car ? 'سيارة' : a.kind === 'tool' ? 'عدة' : 'معدات مبنى', !car && a.project ? esc(projName(a.project)) : '', a.holder ? 'مع ' + esc(a.holder) : '', a.warranty ? 'ضمان حتى ' + dmy(a.warranty) : '', esc(a.note)].filter(Boolean).join(' · ')}</div></span></div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button class="btn2" onclick="astEditOpen('${id}')">${I('pencil', 15)}تعديل</button><button class="btn2" onclick="astArch('${id}',${a.archived ? 'false' : 'true'})">${I('archive', 15)}${a.archived ? 'إرجاع من الأرشيف' : 'أرشفة'}</button></div>
+    ${delOk ? `<button class="btn2 rd ${S.armed === 'ast_' + id ? 'arm' : ''}" style="width:100%;margin-top:8px" onclick="astDel('${id}')">${S.armed === 'ast_' + id ? 'تأكيد الحذف النهائي' : 'حذف'}</button>` : ''}
+    <div class="err" id="astperr"></div>`;
+}
+/* النماذج: حالة واحدة S.asf والحفظ من astSave */
+function astFld(l, h) { return `<div class="sub" style="margin:6px 0 0">${l}</div>${h}`; }
+function astDt(k, l, max) { return astFld(l, `<input type="date" style="width:100%;min-width:0" aria-label="${l}" value="${esc(S.asf[k] || '')}"${max ? ' max="' + max + '"' : ''} onchange="S.asf.${k}=this.value">`); }
+function astTx(k, l, ph, mode, mx) { return astFld(l, `<input style="width:100%;min-width:0" aria-label="${l}" placeholder="${ph || ''}" maxlength="${mx || 80}"${mode ? ' inputmode="' + mode + '"' : ''} value="${esc(S.asf[k] || '')}" oninput="S.asf.${k}=this.value">`); }
+function astChips(k, l, opts) { return `<div class="sub" style="margin:8px 0 -2px">${l}</div><div class="segc wr icat" role="group" aria-label="${l}">${opts.map(o => `<button class="${S.asf[k] === o[0] ? 'on' : ''}" aria-pressed="${S.asf[k] === o[0]}" onclick="S.asf.${k}='${o[0]}';${o[2] || 'chipOn(this)'}">${esc(o[1])}</button>`).join('')}</div>`; }
+function astSheet(title, sub, body, extra) {
+  ovOpen(`<label class="shh">${title}</label>${sub ? `<div class="sub" style="margin:2px 0 4px">${sub}</div>` : ''}${body}
+    <div class="err" id="asterr"></div>
+    <div class="g21" style="margin-top:10px"><button class="btn2 cu" id="astsv" onclick="astSave()">حفظ</button><button class="btn2" onclick="S.asf=null;ovClose()">إلغاء</button></div>${extra || ''}`);
+}
+function astAddOpen(inv) {
+  const d = S.data;
+  if (inv !== undefined || !S.asf || S.asf.mode !== 'add') {
+    const x = inv ? ((d.inv || {}).items || []).find(v => v.id === inv) : null;
+    S.asf = {mode: 'add', kind: x ? 'equip' : 'car', name: x ? x.desc : '', project: x ? (x.project || '') : '', holder: '', warranty: x ? (x.warrantyUntil || '') : '', odo: '', ins: '', insp: '', reg: '', inv: x ? x.id : ''};
+  }
+  const f = S.asf, car = f.kind === 'car', ps = (d.projects || []).filter(p => !p.archived), olds = astAll().filter(a => !a.archived);
+  astSheet(f.inv ? 'أضفه إلى الأصول' : 'أصل جديد', f.inv ? 'يأخذ الضمان والمبلغ والتاريخ من الفاتورة، والفاتورة لا تتغير.' : '',
+    astChips('kind', 'النوع', [['car', 'سيارة', 'astAddOpen()'], ['equip', 'معدات مبنى', 'astAddOpen()'], ['tool', 'عدة', 'astAddOpen()']])
+    + astTx('name', car ? 'اسم السيارة' : 'الاسم', car ? 'مثال: لكزس GS350' : 'مثال: المصعد، مضخة الماء')
+    + (car ? astTx('odo', 'العداد الآن بالكيلو (اختياري)', '', 'numeric', 9) + astDt('ins', 'انتهاء التأمين (اختياري)') + astDt('insp', 'انتهاء الفحص الدوري (اختياري)') + astDt('reg', 'انتهاء الاستمارة (اختياري)')
+      : astChips('project', f.kind === 'tool' ? 'في أي مشروع؟ (اختياري)' : 'في أي مكان؟', ps.map(p => [p.id, p.name]).concat([['', 'بدون']]))
+        + (f.kind === 'tool' ? astTx('holder', 'مع من؟ (اختياري)', 'اسم من يحملها') : '') + (f.inv ? '' : astDt('warranty', 'الضمان حتى (اختياري)'))),
+    f.inv && olds.length ? `<div class="sub" style="margin:14px 0 -2px">أو سجّل الفاتورة على أصل موجود</div><div class="segc wr icat">${olds.map(a => `<button onclick="astLogNew('${a.id}','${f.inv}')">${esc(a.name)}</button>`).join('')}</div>` : '');
+}
+function astEditOpen(id) {
+  const a = astById(id); if (!a) return;
+  S.asf = {mode: 'edit', id: id, kind: a.kind, name: a.name, project: a.project, holder: a.holder, warranty: a.warranty, odo: a.odo == null ? '' : String(a.odo), note: a.note};
+  const car = a.kind === 'car', ps = (S.data.projects || []).filter(p => !p.archived || p.id === a.project);
+  astSheet('تعديل ' + esc(a.name), '', astTx('name', car ? 'اسم السيارة' : 'الاسم')
+    + (car ? astTx('odo', 'العداد الآن بالكيلو (اختياري)', '', 'numeric', 9) : astChips('project', a.kind === 'tool' ? 'في أي مشروع؟ (اختياري)' : 'في أي مكان؟', ps.map(p => [p.id, p.name]).concat([['', 'بدون']])) + (a.kind === 'tool' ? astTx('holder', 'مع من؟ (اختياري)') : '') + astDt('warranty', 'الضمان حتى (اختياري)'))
+    + astTx('note', 'ملاحظة (اختياري)', car ? 'مثال: رقم اللوحة أو الموديل' : '', '', 300));
+}
+function astPlanForm(a, t) {
+  const f = S.asf, car = a.kind === 'car', del = f.id && !f.base;
+  astSheet(t, esc(a.name), (f.base ? '' : astTx('name', f.kind === 'doc' ? 'اسم الموعد' : 'اسم الصيانة', f.kind === 'doc' ? 'مثال: رخصة القيادة، ضمان الوكالة' : car ? 'مثال: تغيير الزيت والفلتر' : 'مثال: صيانة المصعد'))
+    + (f.kind === 'doc' ? astDt('due', 'تاريخ الانتهاء')
+      : astTx('m', 'تتكرر كل كم شهر؟' + (car ? ' (اختياري لو كتبت الكيلو)' : ''), 'مثال: 6', 'numeric', 3) + (car ? astTx('km', 'أو كل كم كيلو؟ (اختياري)', 'مثال: 5000', 'numeric', 9) : '')
+        + astDt('due', 'الموعد القادم (اختياري)') + (car ? astTx('dueKm', 'أو عند عداد (اختياري)', '', 'numeric', 9) : '')
+        + (f.id ? '' : '<div class="sub" style="margin-top:8px">لو تركت الموعد القادم فارغاً، يُحسب من اليوم.</div>')),
+    del ? `<button class="btn2 rd ${S.armed === 'pl_' + f.id ? 'arm' : ''}" style="width:100%;margin-top:8px" onclick="astPlanDel('${f.id}')">${S.armed === 'pl_' + f.id ? 'تأكيد الحذف' : 'حذف الموعد'}</button>` : '');
+}
+function astPlanNew(id, kind) { const a = astById(id); if (!a) return; S.armed = null; S.asf = {mode: 'plan', asset: id, id: '', kind: kind, base: false, name: '', m: '', km: '', due: '', dueKm: ''}; astPlanForm(a, kind === 'doc' ? 'موعد جديد' : 'صيانة دورية جديدة'); }
+function astPlanEdit(pid, keep) {
+  const x = astPlan(pid); if (!x) return; const p = x.p;
+  if (!keep) { S.armed = null; S.asf = {mode: 'plan', asset: x.a.id, id: p.id, kind: p.kind, base: !!p.doc, name: p.name, m: p.m == null ? '' : String(p.m), km: p.km == null ? '' : String(p.km), due: p.due, dueKm: p.dueKm == null ? '' : String(p.dueKm)}; }
+  astPlanForm(x.a, 'تعديل ' + esc(p.name));
+}
+function astPlanOpen(pid) {
+  const x = astPlan(pid); if (!x) return; const p = x.p, doc = p.kind === 'doc', st = astSt(p, x.a);
+  ovOpen(`<div class="ivd"><h3>${esc(p.name)}</h3><div class="sub">${esc(x.a.name)} · ${astPlanMeta({a: x.a, p: p, st: st})}</div>
+    ${doc && !p.due ? `<button class="btn2 cu" onclick="astPlanEdit('${pid}')">اكتب تاريخ الانتهاء</button>` : `<button class="btn2 cu" onclick="astDoneOpen('${pid}')">${doc ? 'سجّل التجديد' : 'تمت الصيانة'}</button>`}
+    ${doc ? '' : `<button class="btn2" onclick="astMoveOpen('${pid}')">تأجيل</button>`}
+    ${doc && !p.due ? '' : `<button class="btn2" onclick="astPlanEdit('${pid}')">${I('pencil', 15)}تعديل</button>`}
+    <button class="clsb" onclick="ovClose()">إغلاق</button></div>`);
+}
+function astDoneOpen(pid) {
+  const x = astPlan(pid); if (!x) return; const p = x.p, doc = p.kind === 'doc', car = x.a.kind === 'car', t = S.data.today;
+  S.asf = {mode: 'done', id: pid, kind: p.kind, date: t, next: '', amount: '', odo: '', shop: ''};
+  astSheet(doc ? 'تجديد ' + esc(p.name) : esc(p.name), esc(x.a.name) + (doc ? '' : ' · ' + astEvery(p) + ' · الموعد القادم يُحسب من تاريخ التنفيذ'),
+    astDt('date', doc ? 'تاريخ التجديد' : 'تاريخ التنفيذ', t) + (doc ? astDt('next', 'تاريخ الانتهاء الجديد') : '')
+    + astTx('amount', 'المبلغ (اختياري)', '', 'decimal', 12) + (car && !doc ? astTx('odo', 'العداد (اختياري)', x.a.odo != null ? 'آخر قراءة ' + astN(x.a.odo) : '', 'numeric', 9) : '')
+    + astTx('shop', doc ? 'الجهة (اختياري)' : 'الورشة أو المحل (اختياري)'));
+}
+function astMoveOpen(pid) {
+  const x = astPlan(pid); if (!x) return; const p = x.p;
+  S.asf = {mode: 'move', id: pid, due: p.due, dueKm: p.dueKm == null ? '' : String(p.dueKm), km: !!p.km};
+  astSheet('تأجيل ' + esc(p.name), esc(x.a.name), astDt('due', 'الموعد الجديد') + (p.km ? astTx('dueKm', 'أو عند عداد', '', 'numeric', 9) : ''));
+}
+function astLogNew(id, inv) {
+  const a = astById(id); if (!a) return; const car = a.kind === 'car', d = S.data, x = inv ? ((d.inv || {}).items || []).find(v => v.id === inv) : null;
+  S.asf = {mode: 'log', asset: id, type: car ? 'tire' : 'fix', what: x ? x.desc : '', amount: x ? String(x.amount) : '', odo: '', date: x ? String(x.ts || '').slice(0, 10) || d.today : d.today, warranty: x ? (x.warrantyUntil || '') : '', shop: x ? (x.vendor || '') : '', inv: x ? x.id : ''};
+  astSheet(car ? 'أضف لسجل السيارة' : 'أضف للسجل', esc(a.name) + (x ? ' · من الفاتورة' : ''),
+    astChips('type', 'النوع', car ? [['tire', 'كفرات'], ['fix', 'إصلاح'], ['oil', 'زيت'], ['batt', 'بطارية'], ['brake', 'فرامل'], ['other', 'أخرى']] : [['fix', 'إصلاح'], ['maint', 'صيانة'], ['other', 'أخرى']])
+    + astTx('what', 'ماذا تم؟', car ? 'مثال: 4 كفرات ميشلان' : 'مثال: تغيير حبل الباب', '', 160)
+    + astTx('amount', 'المبلغ (اختياري)', '', 'decimal', 12) + (car ? astTx('odo', 'العداد (اختياري)', a.odo != null ? 'آخر قراءة ' + astN(a.odo) : '', 'numeric', 9) : '')
+    + astDt('date', 'التاريخ', d.today) + astDt('warranty', 'الضمان حتى (اختياري)') + astTx('shop', 'الورشة أو المحل (اختياري)'));
+}
+function astLogOpen(gid) {
+  let a = null, g = null; astAll().forEach(v => { const q = v.logs.find(z => z.id === gid); if (q) { a = v; g = q; } }); if (!g) return;
+  const hasInv = g.inv && ((S.data.inv || {}).items || []).some(v => v.id === g.inv), arm = S.armed === 'lg_' + gid;
+  ovOpen(`<div class="ivd"><h3>${astLogT(g)}</h3>${g.amount ? `<div class="amt">${M(g.amount, '', 'big')}</div>` : ''}<div class="sub">${esc(a.name)} · ${astLogMeta(g)}</div>
+    ${hasInv ? `<button class="btn2" onclick="openInvD('${g.inv}')">افتح الفاتورة</button>` : ''}
+    <button class="btn2 rd ${arm ? 'arm' : ''}" onclick="astLogDel('${gid}')">${arm ? 'تأكيد الحذف' : 'حذف من السجل'}</button>
+    <div class="err" id="asterr"></div><button class="clsb" onclick="ovClose()">إغلاق</button></div>`);
+}
+async function astRun(op, a, msg, after) {
+  try { const r = await call('apiAssetExec', BOOT.key, op, a); S.data = r; S.asf = null; S.armed = null; ovClose(); if (after) after(r); else renderAdmin(); toast(msg); return true; }
+  catch (e) { const m = String((e && e.message) || e), el = $('#asterr') || $('#astperr'); S.armed = null; if (el) el.textContent = m; else toastErr(e); return false; }
+}
+async function astSave() {
+  const f = S.asf, b = $('#astsv'), err = m => { const el = $('#asterr'); if (el) el.textContent = m; }; if (!f) return;
+  const car = f.kind === 'car'; let op, a, msg, after;
+  if (f.mode === 'add') {
+    if (!String(f.name || '').trim()) return err('اكتب الاسم');
+    op = 'add'; msg = 'تمت الإضافة إلى الأصول';
+    a = {kind: f.kind, name: f.name, project: car ? '' : f.project, holder: f.kind === 'tool' ? f.holder : '', inv: f.inv, warranty: car ? '' : f.warranty, odo: car ? f.odo : '', ins: car ? f.ins : '', insp: car ? f.insp : '', reg: car ? f.reg : ''};
+    after = r => { if (S.view !== 'set') go('set'); ssub(r.lastId ? 'ast:' + r.lastId : 'ast'); };
+  } else if (f.mode === 'edit') {
+    if (!String(f.name || '').trim()) return err('اكتب الاسم');
+    op = 'upd'; msg = 'تم الحفظ'; a = {id: f.id, name: f.name, note: f.note};
+    if (car) a.odo = f.odo; else { a.project = f.project; a.warranty = f.warranty; if (f.kind === 'tool') a.holder = f.holder; }
+  } else if (f.mode === 'plan') {
+    if (!f.base && !String(f.name || '').trim()) return err('اكتب الاسم');
+    if (f.kind !== 'doc' && !(API.parseAmt(f.m) > 0) && !(API.parseAmt(f.km) > 0)) return err('اكتب كل كم شهر تتكرر' + (astById(f.asset).kind === 'car' ? ' أو كل كم كيلو' : ''));
+    op = f.id ? 'plan_upd' : 'plan_add'; msg = f.id ? 'تم الحفظ' : 'تمت إضافة الموعد';
+    a = f.kind === 'doc' ? {name: f.name, due: f.due, kind: 'doc'} : {name: f.name, m: f.m, km: f.km, due: f.due, dueKm: f.dueKm, kind: 'maint'};
+    if (f.id) a.id = f.id; else a.asset = f.asset;
+  } else if (f.mode === 'done') {
+    if (!f.date) return err('اكتب التاريخ');
+    if (f.kind === 'doc' && !f.next) return err('اكتب تاريخ الانتهاء الجديد');
+    op = 'plan_done'; msg = f.kind === 'doc' ? 'سُجّل التجديد' : 'سُجّلت الصيانة وحُسب الموعد القادم'; a = {id: f.id, date: f.date, next: f.next, amount: f.amount, odo: f.odo, shop: f.shop};
+  } else if (f.mode === 'move') {
+    if (!f.due && !String(f.dueKm || '').trim()) return err('اكتب الموعد الجديد');
+    op = 'plan_move'; msg = 'تم التأجيل'; a = {id: f.id, due: f.due}; if (f.km) a.dueKm = f.dueKm;
+  } else if (f.mode === 'log') {
+    if (!String(f.what || '').trim()) return err('اكتب ماذا تم');
+    if (!f.date) return err('اكتب التاريخ');
+    op = 'log_add'; msg = 'أُضيف إلى السجل'; a = {asset: f.asset, type: f.type, what: f.what, amount: f.amount, odo: f.odo, date: f.date, warranty: f.warranty, shop: f.shop, inv: f.inv};
+    if (f.inv) after = () => { if (S.view !== 'set') go('set'); ssub('ast:' + f.asset); };
+  } else return;
+  if (b && b.disabled) return; if (b) { b.disabled = true; b.textContent = 'جاري الحفظ…'; }
+  if (!await astRun(op, a, msg, after) && b) { b.disabled = false; b.textContent = 'حفظ'; }
+}
+function astArch(id, on) { astRun('arch', {id: id, on: on}, on ? 'تمت الأرشفة' : 'أُعيد من الأرشيف'); }
+function astDel(id) {
+  if (S.armed !== 'ast_' + id) { S.armed = 'ast_' + id; renderSet(); return; }
+  astRun('del', {id: id}, 'حُذف الأصل', () => ssub('ast'));
+}
+function astPlanDel(pid) {
+  if (S.armed !== 'pl_' + pid) { S.armed = 'pl_' + pid; astPlanEdit(pid, true); return; }
+  astRun('plan_del', {id: pid}, 'حُذف الموعد');
+}
+function astLogDel(gid) {
+  if (S.armed !== 'lg_' + gid) { S.armed = 'lg_' + gid; astLogOpen(gid); return; }
+  astRun('log_del', {id: gid}, 'حُذف من السجل');
+}
+function astInvBtn(x) {
+  if (x.kind !== 'inv') return '';
+  let a = astAll().find(v => v.inv === x.id); if (!a) a = astAll().find(v => v.logs.some(g => g.inv === x.id));
+  return a ? `<button class="btn2" onclick="ovClose();go('set');ssub('ast:${a.id}')">في الأصول: ${esc(a.name)}</button>` : `<button class="btn2" onclick="astAddOpen('${x.id}')">${I('plus', 15)}أضفه إلى الأصول</button>`;
+}
+/* 148: حذف المشروع الذي ليس عليه أي بيانات. حذف نهائي بضغطتين، والقاعدة ترفض لو عليه شيء */
+function projLooksEmpty(id) { const d = S.data; return !((d.inv || {}).items || []).some(x => x.project === id) && !(d.agrs || []).some(x => x.project === id) && !astAll().some(x => x.project === id); }
+async function delProj(id) {
+  if (S.armed !== 'pd_' + id) { S.armed = 'pd_' + id; renderAdmin(); return; }
+  try { S.data = await call('apiProjectDel', BOOT.key, id); S.armed = null; renderAdmin(); toast('حُذف المشروع'); }
+  catch (e) { S.armed = null; renderAdmin(); const el = $('#perr'); if (el) el.textContent = String((e && e.message) || e); else toastErr(e); }
+}
 function subHead() {
   const v = document.getElementById('view'), top = document.querySelector('#app .top');
   if (!v || !top) return;

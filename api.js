@@ -92,6 +92,18 @@
     AGR.forEach(a => { a.pays.forEach(p => { AGRMAP[p.id] = a.id; }); a.mine.forEach(i => { AGRMAP[i] = a.id; }); });
   }
   async function agrLoad_() { try { agrNorm_(await rpc('agr_list', { k: CRED.k || '', t: CRED.t || '' })); } catch (e) {} }
+  /* الإصدار 148: الأصول والصيانة والسيارات. قائمة مستقلة (asset_list) للمدير العام فقط، وفشلها لا يوقف التحميل */
+  let AST = [];
+  const numN_ = v => (v === null || v === undefined || v === '' ? null : (Number(v) || 0));
+  function astNorm_(l) {
+    AST = (Array.isArray(l) ? l : []).map(a => ({ id: String(a.id), kind: ['tool', 'car'].indexOf(a.kind) >= 0 ? a.kind : 'equip', name: String(a.name || ''), project: String(a.project || ''),
+      holder: String(a.holder || ''), inv: String(a.inv || ''), warranty: String(a.warranty || ''), odo: numN_(a.odo), note: String(a.note || ''), archived: !!a.archived,
+      plans: (Array.isArray(a.plans) ? a.plans : []).map(p => ({ id: String(p.id), kind: p.kind === 'doc' ? 'doc' : 'maint', doc: String(p.doc || ''), name: String(p.name || ''),
+        m: numN_(p.m), km: numN_(p.km), due: String(p.due || ''), dueKm: numN_(p.dueKm) })),
+      logs: (Array.isArray(a.logs) ? a.logs : []).map(g => ({ id: String(g.id), plan: String(g.plan || ''), date: String(g.date || ''), type: String(g.type || 'other'), what: String(g.what || ''),
+        amount: Number(g.amount) || 0, odo: numN_(g.odo), warranty: String(g.warranty || ''), shop: String(g.shop || ''), inv: String(g.inv || '') })) }));
+  }
+  async function astLoad_() { if (!CRED.k) return; try { astNorm_(await rpc('asset_list', { k: CRED.k })); } catch (e) {} }
   /* ربط الفاتورة بالاتفاق بعد حفظها (inv_agr_set). فشل الربط لا يفشّل الفاتورة: ترجع بعلامة __agrErr */
   async function agrAfter_(out, cred, ref, agr, again) {
     if (agr === undefined || agr === null || !ref) return out;
@@ -105,7 +117,7 @@
   /* الإصدار 60: التحميل الخفيف (آخر 90 يوم). من 118 ما فيه رجوع للدوال القديمة admin_raw و emp_raw */
   async function loadAdmin(k) {
     CRED = { k: k };
-    const r = await Promise.all([rpc('admin_raw2', { k: k, days: 90 }), agrLoad_()]);
+    const r = await Promise.all([rpc('admin_raw2', { k: k, days: 90 }), agrLoad_(), astLoad_()]);
     RAW = norm(r[0]); return RAW;
   }
   async function loadEmp(t) {
@@ -621,6 +633,7 @@
       settings: settings_(),
       backup: { auto: String((RAW.settings || {}).BACKUP_AUTO_AT || ''), dl: String((RAW.settings || {}).BACKUP_DL_AT || '') }, /* 144 */
       agrs: AGR, /* 145 */
+      assets: AST, /* 148 */
       employees: emps.map(e => {
         const mine = logs.filter(l => l.emp === e.id);
         const sal = salSt_(e, fin, logs, now);
@@ -1139,6 +1152,37 @@
       return adminPayload_();
     },
     agrs() { return AGR; },
+    /* 148: عمليات الأصول (asset_exec). المبلغ اختياري في السجل (صفر مسموح)، والأرقام تُنظَّف هنا قبل الإرسال */
+    async apiAssetExec(k, op, a) {
+      a = Object.assign({}, a || {});
+      ['name', 'what', 'holder', 'shop', 'note'].forEach(f => { if (a[f] !== undefined) a[f] = String(a[f] || '').trim().replace(/\s+/g, ' '); });
+      if ((op === 'add' || op === 'plan_add') && !a.name) throw new Error('اكتب الاسم');
+      if (op === 'log_add' && !a.what) throw new Error('اكتب ماذا تم');
+      if (a.amount !== undefined) {
+        const t = String(a.amount == null ? '' : a.amount).trim();
+        if (t === '') a.amount = '';
+        else { const n = parseAmt_(t); if (!(n >= 0) || n > 1000000) throw new Error('اكتب المبلغ بالأرقام (حتى 1,000,000)'); a.amount = String(Math.round(n * 100) / 100); }
+      }
+      ['odo', 'm', 'km', 'dueKm'].forEach(f => {
+        if (a[f] === undefined) return;
+        const t = String(a[f] == null ? '' : a[f]).trim();
+        if (t === '') { a[f] = ''; return; }
+        const n = parseAmt_(t);
+        if (/[^0-9٠-٩۰-۹,٬،\s]/.test(t) || !(n >= 0) || n !== Math.floor(n) || n > 9999999) throw new Error('اكتب رقماً صحيحاً');
+        a[f] = String(n);
+      });
+      if (!RAW || CRED.k !== k) await loadAdmin(k);
+      const r = await rpc('asset_exec', { k: k, op: String(op), a: a });
+      /* الحفظ تم. لو فشل تحديث القائمة بعده لا نعرض القديمة كأنها الجديدة (حتى لا تتكرر الإضافة) */
+      try { astNorm_(await rpc('asset_list', { k: k })); } catch (e) { throw new Error('تم الحفظ، لكن تعذّر تحديث القائمة. حدّث الصفحة قبل أي إضافة أخرى'); }
+      const out = adminPayload_(); out.lastId = String((r && r.id) || ''); return out;
+    },
+    assets() { return AST; },
+    /* 148: حذف مشروع ليس عليه أي بيانات (proj_del). حذف نهائي، والقاعدة ترفض لو عليه شيء */
+    async apiProjectDel(k, id) {
+      await rpc('proj_del', { k: k, id: String(id || '') });
+      await loadAdmin(k); return adminPayload_();
+    },
     async apiInvMatch(k, id, on) { return adminDo(k, 'inv_match', { id: id, on: !!on }); },
     async apiProjBudget(k, id, budget) { return adminDo(k, 'proj_budget', { id: id, budget: String(budget == null ? '' : budget) }); },
     async apiInvCat(k, id, cat) { return adminDo(k, 'inv_cat', { id: id, cat: String(cat || '') }); },
