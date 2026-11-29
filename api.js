@@ -619,6 +619,8 @@
       rules: settings_(),
       team: (RAW.team || []).filter(t => t.id !== emp.id).map(t => ({ id: t.id, name: t.name })),
       projects: RAW.projects.filter(p => !p.archived).map(p => ({ id: p.id, name: p.name })),
+      /* 152: مشاريع الفاتورة = «تقاريره». للموظف العلامة rep من القاعدة، وفي معاينة المدير العام من قائمة «تقاريره» */
+      invProjects: RAW.projects.filter(p => !p.archived && (CRED.k ? (!REPP || (REPP[emp.id] || []).indexOf(p.id) >= 0) : p.rep !== false)).map(p => ({ id: p.id, name: p.name })),
       attend: !!emp.attend,
       alerts: (RAW.alerts || []).filter(a => a.kind === 'task'),
       lang: emp.lang || 'ar',

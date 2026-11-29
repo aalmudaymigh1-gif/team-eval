@@ -1771,9 +1771,9 @@ html:root .agil{margin-top:4px}
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=151"></script>
+<script src="api.js?v=152"></script>
 <script>
-const APP_VER = '151';
+const APP_VER = '152';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -4646,7 +4646,7 @@ function empPayHtml(d) {
 function empInvHtml(d, isPreview) {
   const iv = d.inv || {balance: 0, o: 0, items: []}, c = iv.c != null ? iv.c : (iv.balance || 0), t = iv.o || 0;
   let h = `<div class="tbl2 ivb"><div class="tbr ${c < 0 ? 'neg' : ''}"><span class="ic">${I('wallet', 16)}</span><span class="k">${c < 0 ? 'صرفت أكثر من عهدتك' : 'العهدة التي معك'}</span><span class="v">${M(Math.abs(c), c < 0 ? '−' : '', 'big')}</span></div>${t > 0 ? `<div class="tbr neg"><span class="ic">${I('hand-coins', 16)}</span><span class="k">لك لدى المدير العام (من حسابك الخاص)</span><span class="v">${M(t, '', 'big')}</span></div>` : ''}</div>`;
-  if (!isPreview) h += S.invForm ? invFormHtml(d) : `<button class="btn2 cu ivsend" onclick="S.invForm=true;S.ishots=[];if(S.inv.edit)S.inv={amount:'',desc:'',project:''};rerenderEmp()">${I('receipt', 17)}أرسل فاتورة</button>`;
+  if (!isPreview) h += S.invForm ? invFormHtml(d) : !invPs(d).length ? invNoProj() : `<button class="btn2 cu ivsend" onclick="S.invForm=true;S.ishots=[];if(S.inv.edit)S.inv={amount:'',desc:'',project:''};rerenderEmp()">${I('receipt', 17)}أرسل فاتورة</button>`;
   const items = iv.items || [];
   if (!items.length) return h + emptyHtml('receipt', 'لم ترسل فواتير بعد');
   /* الإصدار 130: المرتجعة اللي تحتاج تصحيح فوق، والباقي بالأيام (أحدث يوم مفتوح والقديم مطوي بعدده ومجموعه).
@@ -4677,7 +4677,7 @@ function empInvHtml(d, isPreview) {
 function invEdit(id) {
   const x = ((S.empData.inv || {}).items || []).find(v => v.id === id);
   if (!x) return toastErr('الفاتورة غير موجودة، حدّث الصفحة');
-  S.inv = {edit: id, amount: String(x.amount), desc: x.desc || '', vendor: x.vendor || '', cat: x.cat || '', project: x.project || '', agr: x.agr || '', paidBy: x.paidBy === 'card' || x.paidBy === 'own' ? x.paidBy : 'cash', keep: (x.photos || []).slice(0, 3)};
+  S.inv = {edit: id, amount: String(x.amount), desc: x.desc || '', vendor: x.vendor || '', cat: x.cat || '', project: x.project || '', proj0: x.project || '', agr: x.agr || '', paidBy: x.paidBy === 'card' || x.paidBy === 'own' ? x.paidBy : 'cash', keep: (x.photos || []).slice(0, 3)};
   S.ishots = []; S.invForm = true;
   S.inv.keep.forEach(async f => {
     if (S.ic[f]) return;
@@ -4688,8 +4688,12 @@ function invEdit(id) {
   rerenderEmp();
   setTimeout(() => { const el = document.querySelector('.ivform'); if (el) el.scrollIntoView({block: 'start', behavior: 'smooth'}); }, 60);
 }
+/* 152: الموظف يرسل الفاتورة على مشاريع «تقاريره» فقط (والقاعدة ترفض غيرها). الفاتورة المرجّعة يبقى مشروعها الأصلي ظاهراً حتى لو خرج من قائمته */
+function invPs(d, keepId) { const l = d.invProjects || d.projects || []; return keepId && !l.some(p => p.id === keepId) ? l.concat((d.projects || []).filter(p => p.id === keepId)) : l; }
+function invNoProj() { return '<div class="sub invnp" style="margin-top:12px">لم يُحدَّد لك تقرير بعد، فلا يمكن إرسال فاتورة</div>'; }
 function invFormHtml(d) {
-  const f = S.inv, ps = d.projects || [], ed = !!f.edit, keep = ed ? (f.keep || []) : [], room = 3 - keep.length - S.ishots.length;
+  const f = S.inv, ed = !!f.edit, ps = invPs(d, ed ? f.proj0 : ''), keep = ed ? (f.keep || []) : [], room = 3 - keep.length - S.ishots.length;
+  if (!ps.length) return invNoProj();
   if (!f.cid) f.cid = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random()).replace(/[^a-z0-9-]/gi, '');
   f.project = pickProj(f.project, ps);
   return `<div class="pform ivform" style="margin-top:12px">
@@ -4704,7 +4708,6 @@ function invFormHtml(d) {
     ${f.cat === 'sal' ? salPickHtml(f) : ''}
     ${projPick(ps, f.project, 'S.inv')}
     ${agrBox('S.inv', f.edit || '')}
-    ${astInvBox(d)}
     <div class="sub" style="margin:4px 0 -2px">دفعت من؟</div>
     <div class="segc">${[['cash', 'العهدة'], ['own', 'من حسابي الخاص'], ['card', 'المدير العام']].map(o => `<button class="${(f.paidBy || 'cash') === o[0] ? 'on' : ''}" onclick="S.inv.paidBy='${o[0]}';rerenderEmp()">${o[1]}</button>`).join('')}</div>
     <div class="sub" style="margin-top:-4px">${f.paidBy === 'card' ? 'لا تُخصم من عهدتك' : f.paidBy === 'own' ? 'تُعاد لك بعد اعتماد المدير العام' : 'تُخصم من العهدة التي معك'}</div>
@@ -5316,7 +5319,7 @@ function rpDetailHtml(isAdmin) {
   const sumP = ordm ? [] : [[cur.filter(x => rpRetOn(r, rpTk(r, x))).length, 'أُعيد للعمل'], [cur.filter(x => stOf(r, x).some(s => !/^q/.test(String(s.id || '')))).length, 'لها خطوات'], [cur.filter(x => rqOf(r, x).some(q => q.st === 'ok')).length, 'بسعر معتمد']].filter(a => a[0]);
   const sumH = sumP.length ? `<div class="rsum">${sumP.map(a => `<span>${a[0]} ${a[1]}</span>`).join(' · ')}</div>` : '';
   h += `<div class="rpcard now"><div class="rchw"><div class="rch"><span class="ci">${I('list-checks', 16)}</span>الأعمال الحالية<span class="cn">${cur.length}</span>${rpCanTick(r, isAdmin) && cur.length && !ordm ? `<button class="rchb rhi ${RP.hint ? 'on' : ''}" onclick="RP.hint=!RP.hint;rpRerender()" aria-label="طريقة الاستخدام" aria-expanded="${!!RP.hint}">${I('info', 16)}</button>` : ''}${canOrd ? (ordm ? `<button class="rchb dn fl" onclick="rpOrdDone()">تم</button>` : `<button class="rchb" onclick="rpOrdStart('${r.id}')">${I('list-checks', 15)}رتّب</button>`) : ''}</div>${sumH}</div>${ordm ? rpOrdHtml() : rpCanTick(r, isAdmin) && cur.length ? rpTickList(r, cur, tags, isAdmin) : rpItems(cur, tags, 'cur', (rpLast(r.proj) || {}).id === r.id ? r : null, isAdmin)}${rpCanTick(r, isAdmin) && !ordm ? rpCurAddHtml(r) + (cur.length ? rqAddBtn(r) : '') : ''}</div>`;
-  h += astRepCard(r, isAdmin); /* 149: المستحق من الأصول يظهر في تقرير «شخصي» لمن له الصلاحية، من بيانات الأصول بدون كتابة في التقرير */
+  if (isAdmin) h += astRepCard(r, true); /* 152: عند الموظف انتقلت البطاقة لأول صفحة تقاريره (astEmpCard) */ /* 149: المستحق من الأصول يظهر في تقرير «شخصي» لمن له الصلاحية، من بيانات الأصول بدون كتابة في التقرير */
   if (!isAdmin) h += pendH;
   h += notesH;
   /* الإصدار 94: بطاقة الأعمال اللاحقة مطوية، تنفتح بالضغط على عنوانها */
@@ -5411,9 +5414,9 @@ function rpEmpHtml(d, isPreview) {
   rpEnsure();
   if (RP.reps === null) return rpLoadingHtml();
   const ps = rpProjs().slice().sort((a, b) => (b.mine ? 1 : 0) - (a.mine ? 1 : 0));
-  if (!ps.length) return emptyHtml('folder', BOOT.page === 'emp' || isPreview ? 'لم يُحدَّد لك تقرير بعد' : 'لا توجد مشاريع نشطة');
+  if (!ps.length) return astEmpCard() + emptyHtml('folder', BOOT.page === 'emp' || isPreview ? 'لم يُحدَّد لك تقرير بعد' : 'لا توجد مشاريع نشطة');
   if (rpSeen() === null) lsSet('rp_seen', JSON.stringify(RP.reps.map(r => r.id).slice(-300)));
-  let h = '';
+  let h = astEmpCard();
   if (RP.sent) h += `<div class="note good rsent" style="margin-top:16px">${I('circle-check', 16)}<div><b>تم تحديث تقرير ${esc(rpPName(RP.sent.proj))}</b><br>${esc(dayLabel(RP.sent.date))}</div></div>`;
   /* الإصدار 141: مربع «مواعيد اليوم» بنفس شكل مربع المدير العام، بمواعيد الموظف نفسه، ويفتح قائمته تحته */
   { const du = duToday(d.id), op = !!(S.fo && S.fo.dtd);
@@ -7136,6 +7139,15 @@ async function delProj(id) {
 /* 148b: صلاحية اطلاع الموظف، وفك اختيار الأصل من فاتورة، واطلاع الموظف صاحب الصلاحية (نافذة للقراءة فقط)، واختيار الأصل في نموذج فاتورته */
 /* 149: المستحق (متأخر أو باقٍ 7 أيام أو أقل) يظهر بطاقةً في تقرير مشروع «شخصي» عند المدير العام وعند الموظف صاحب الصلاحية. يُحسب من بيانات الأصول وقت العرض،
    فلا يُكتب في التقرير شيء ولا يصل لمن ليست له الصلاحية. التسجيل من صفحة الأصل، وبعده يختفي من هنا */
+/* 152: عند صاحب مفتاح الأصول تظهر البطاقة أول صفحة تقاريره (لا تعتمد على وصول تقرير «شخصي» إليه). للاطلاع فقط، وتُحسب من بيانات الأصول */
+function astEmpCard() {
+  const src = S.empData; if (!src || !src.astOn) return '';
+  let due = []; S.astRO = true; try { due = astDue(); } finally { S.astRO = false; }
+  if (!due.length) return '';
+  return `<div class="rpcard astrc" style="margin-top:16px"><div class="rch"><span class="ci">${I('wrench', 16)}</span>مستحق من الأصول والصيانة<span class="cn">${due.length}</span></div>
+    <div class="sub" style="margin:2px 0 4px">للاطلاع. يسجّله المدير العام.</div>
+    <div class="fxl dyc">${due.map(x => astRow(esc(x.p.name), esc(x.a.name) + ' · ' + astBadge(x.st), '', `astRoOpen('${x.a.id}')`)).join('')}</div></div>`;
+}
 function astRepCard(r, isAdmin) {
   const src = isAdmin ? S.data : S.empData; if (!src || !r || (!isAdmin && !src.astOn)) return '';
   const pj = (src.projects || []).find(p => p.id === r.proj); if (!pj || pj.name !== 'شخصي') return '';
@@ -7177,15 +7189,6 @@ function astEmpRow(d) {
   if (!d || !d.astOn || !(d.assets || []).length) return '';
   S.astRO = true; let n = 0; try { n = astDueN(); } finally { S.astRO = false; }
   return `<div class="tbl2" style="margin-top:12px">${tbRow('wrench', 'الأصول والصيانة', n ? `<span class="bkw">${n}</span>` : String(d.assets.length), 'astRoList()')}</div>`;
-}
-function astInvBox(d) {
-  const f = S.inv; if (!d || !d.astOn || !f) return '';
-  const l = (d.assets || []).filter(a => !a.archived); if (!l.length) return '';
-  if (f.asset === undefined) { const pv = f.edit ? (d.astInvs || {})[f.edit] : null; f.asset = pv ? pv.asset : ''; f.assetType = pv ? pv.type : ''; }
-  const a = l.find(v => v.id === f.asset), car = a && a.kind === 'car';
-  const ty = car ? [['tire', 'كفرات'], ['fix', 'إصلاح'], ['oil', 'زيت'], ['batt', 'بطارية'], ['brake', 'فرامل'], ['other', 'أخرى']] : [['fix', 'إصلاح'], ['maint', 'صيانة'], ['other', 'أخرى']];
-  return `<div id="astbx"><div class="sub" style="margin:4px 0 -2px">تخص سيارة أو أصلاً؟</div><div class="segc wr icat iast" role="group" aria-label="تخص سيارة أو أصلاً؟"><button class="${a ? '' : 'on'}" aria-pressed="${!a}" onclick="S.inv.asset='';S.inv.assetType='';rerenderEmp()">لا</button>${l.map(v => `<button class="${f.asset === v.id ? 'on' : ''}" aria-pressed="${f.asset === v.id}" onclick="S.inv.asset='${v.id}';S.inv.assetType='';rerenderEmp()">${esc(v.name)}</button>`).join('')}</div>
-    ${a ? `<div class="sub" style="margin:4px 0 -2px">نوع العمل</div><div class="segc wr icat iasty" role="group" aria-label="نوع العمل">${ty.map(o => `<button class="${f.assetType === o[0] ? 'on' : ''}" aria-pressed="${f.assetType === o[0]}" onclick="S.inv.assetType='${o[0]}';chipOn(this)">${o[1]}</button>`).join('')}</div><div class="sub">تدخل سجل «${esc(a.name)}» بعد اعتماد المدير العام.</div>` : ''}</div>`;
 }
 function subHead() {
   const v = document.getElementById('view'), top = document.querySelector('#app .top');
