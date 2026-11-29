@@ -1771,9 +1771,9 @@ html:root .agil{margin-top:4px}
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=150"></script>
+<script src="api.js?v=151"></script>
 <script>
-const APP_VER = '150';
+const APP_VER = '151';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -4287,6 +4287,7 @@ function renderSet() {
       <div class="trow"><div class="n"><b>حضور وانصراف</b><small>يصوّر عند خروجه من البيت ووصوله إلى المشروع وخروجه منه</small></div><button class="tg ${e.attend?'on':''}" onclick="toggleAtt('${e.id}')" aria-label="حضور وانصراف"></button></div>
       <div class="trow"><div class="n"><b>التوجيهات</b><small>تصله توجيهاتك ويقرأها نقطة نقطة</small></div><button class="tg ${e.guide?'on':''}" onclick="toggleGuide('${e.id}')" aria-label="التوجيهات"></button></div>
       <div class="trow"><div class="n"><b>الأصول والصيانة</b><small>يطّلع على أصولك وسياراتك بدون تعديل، ويختارها في فواتيره</small></div><button class="tg ${astPerm(e.id)?'on':''}" onclick="toggleAst('${e.id}')" aria-label="الأصول والصيانة"></button></div>
+      ${repPermRows(e)}
       <div class="trow" style="border-bottom:0"><div class="n"><b>لغة صفحته</b><small>يفتح رابطه بهذه اللغة</small></div><select class="lsel" onchange="setLang('${e.id}', this.value, this)" aria-label="لغة صفحته">${LANGS.map(l => `<option value="${l[0]}" ${(e.lang || 'ar') === l[0] ? 'selected' : ''}>${l[1]}</option>`).join('')}</select></div>
       </div>
       <button class="btn2 esv ${edDirty(e) ? 'cu' : ''}" id="sv_${e.id}" onclick="saveEmp('${e.id}')">حفظ</button>
@@ -4946,7 +4947,9 @@ function rpToday() { return (rpData() || {}).today || ''; }
 function rpArr(a) { return Array.isArray(a) ? a : []; }
 function rpLines(s) { return String(s || '').split('\n').map(x => x.trim()).filter(Boolean); }
 function rpProjs() {
-  if (BOOT.page === 'admin') return (S.data.projects || []).filter(p => !p.archived).map(p => ({id: p.id, name: p.name, mine: true}));
+  if (BOOT.page === 'admin') { const all = (S.data.projects || []).filter(p => !p.archived).map(p => ({id: p.id, name: p.name, mine: true}));
+    if (S.preview && S.empPreview && S.empData && repPermOk()) { const pv = repPermOf(S.empData.id); return all.filter(p => pv.indexOf(p.id) >= 0); } /* 151: المعاينة بتقاريره فقط. لو تعذّر تحميل القائمة تبقى كما كانت */
+    return all; }
   return RP.projs || [];
 }
 function rpPName(id) {
@@ -5408,7 +5411,7 @@ function rpEmpHtml(d, isPreview) {
   rpEnsure();
   if (RP.reps === null) return rpLoadingHtml();
   const ps = rpProjs().slice().sort((a, b) => (b.mine ? 1 : 0) - (a.mine ? 1 : 0));
-  if (!ps.length) return emptyHtml('folder', 'لا توجد مشاريع نشطة');
+  if (!ps.length) return emptyHtml('folder', BOOT.page === 'emp' || isPreview ? 'لم يُحدَّد لك تقرير بعد' : 'لا توجد مشاريع نشطة');
   if (rpSeen() === null) lsSet('rp_seen', JSON.stringify(RP.reps.map(r => r.id).slice(-300)));
   let h = '';
   if (RP.sent) h += `<div class="note good rsent" style="margin-top:16px">${I('circle-check', 16)}<div><b>تم تحديث تقرير ${esc(rpPName(RP.sent.proj))}</b><br>${esc(dayLabel(RP.sent.date))}</div></div>`;
@@ -5430,7 +5433,7 @@ function rpEmpHtml(d, isPreview) {
 function rpEmpSub(d) {
   if (RP.reps === null || !(RP.open || RP.hist)) return '';
   const body = RP.hist ? rpHistHtml(false) : rpDetailHtml(false);
-  if (!body) { if (!RP.loading) RP.open = null; return ''; }
+  if (!body) { if (!RP.loading) { if (BOOT.page === 'emp' && RP.open && !RP.hist && !RP.failed && !RP.stale) setTimeout(() => toast('هذا التقرير ليس ضمن تقاريرك', null, 'in'), 0); /* 151 */ RP.open = null; } return ''; }
   return body;
 }
 function rpHead() {
@@ -5444,7 +5447,7 @@ function rpHead() {
 
 function rpOpenForm(p, isAdmin) {
   const ps = rpProjs();
-  if (!ps.length) return toast('لا توجد مشاريع نشطة', null, 'in');
+  if (!ps.length) return toast(isAdmin ? 'لا توجد مشاريع نشطة' : 'لم يُحدَّد لك تقرير بعد', null, 'in');
   const pid = p || (isAdmin ? (ps.find(x => !rpLast(x.id)) || ps[0]).id : (ps.some(x => x.id === RP.eProj) ? RP.eProj : (ps.find(x => x.mine) || ps[0]).id));
   RP.form = {proj: pid, admin: isAdmin, decide: '', files: [], err: '', sent: false, pick: !p, nl: '', na: '', nc: '', extra: false, cid: rpNewCid(), mem: {}, rm: []};
   rpFill();
@@ -5796,16 +5799,17 @@ function alMark(r) {
   alAll().forEach(a => { if (a.id === r.id) a.seen = r.seen || Date.now(); });
 }
 async function alSeen(id) {
-  try { const r = await callT(15000, 'apiAlertSeen', id); alMark(r); return r; } catch (e) { return null; }
+  try { const r = await callT(15000, 'apiAlertSeen', id); alMark(r); return r; } catch (e) { alSeen.denied = /ليس ضمن تقاريرك/.test(String((e && e.message) || e)); return null; } /* 151: تنبيه قديم لتقرير خرج من قائمته */
 }
 function alSeenRep(rid) {
   rpArr(RP.alerts).filter(a => a.ref === rid && !a.seen).forEach(a => { a.seen = Date.now(); alSeen(a.id); });
 }
 async function alOpen(id) {
   let a = alAll().find(x => x.id === id) || null;
+  alSeen.denied = false;
   const r = await alSeen(id);
   if (r) a = r;
-  if (!a) { S.etab = 'rep'; rerenderEmp(); toTop(); return; }
+  if (!a) { S.etab = 'rep'; rerenderEmp(); toTop(); if (alSeen.denied) { alSeen.denied = false; toast('هذا التقرير ليس ضمن تقاريرك', null, 'in'); } return; }
   if (a.kind === 'task') { S.etab = 'rep'; rerenderEmp(); toTop(); return; } /* 118: تنبيه مهمة قديم يفتح «تقاريري» */
   S.etab = 'rep'; RP.sent = null; RP.hist = null; RP.open = rpResolve(a.ref);
   if (!rpArr(RP.reps).some(x => x.id === RP.open)) rpLoad();
@@ -7142,6 +7146,21 @@ function astRepCard(r, isAdmin) {
     <div class="fxl dyc">${due.map(x => astRow(esc(x.p.name), esc(x.a.name) + ' · ' + astBadge(x.st), '', isAdmin ? `go('set');ssub('ast:${x.a.id}')` : `astRoOpen('${x.a.id}')`)).join('')}</div></div>`;
 }
 function astPerm(id) { return ((S.data && S.data.astPerms) || []).indexOf(id) >= 0; }
+/* 151: «تقاريره»: مفتاح لكل مشروع نشط. المشغّل = يرى التقرير ويعمل عليه، والمطفي لا يصله من القاعدة شيء منه */
+function repPermOk() { return !!(S.data && S.data.repPerms); } /* false = تعذّر تحميل القائمة */
+function repPermOf(id) { return ((S.data && S.data.repPerms) || {})[id] || []; }
+function repPermRows(e) {
+  const ps = (S.data.projects || []).filter(p => !p.archived), mine = repPermOf(e.id), n = ps.filter(p => mine.indexOf(p.id) >= 0).length;
+  if (!repPermOk()) return `<div class="trow rpp"><div class="n"><b>تقاريره</b><small style="color:var(--red)">تعذّر تحميل القائمة. حدّث الصفحة قبل أي تغيير</small></div></div>`;
+  return `<div class="trow rpp" style="border-bottom:0;padding-bottom:4px"><div class="n"><b>تقاريره</b><small>التقارير التي يراها ويعمل عليها · ${ps.length ? n + ' من ' + ps.length : 'لا توجد مشاريع نشطة'}</small></div></div>`
+    + ps.map(p => `<div class="trow rpp" style="padding:8px 14px 8px 0;margin-inline-start:14px"><div class="n"><b style="font-weight:400">${esc(p.name)}</b></div><button class="tg ${mine.indexOf(p.id) >= 0 ? 'on' : ''}" onclick="toggleRep('${e.id}','${p.id}')" aria-label="تقرير ${esc(p.name)}"></button></div>`).join('');
+}
+async function toggleRep(id, proj) {
+  if (!repPermOk()) return toast('تعذّر تحميل القائمة. حدّث الصفحة', null, 'in');
+  const on = repPermOf(id).indexOf(proj) < 0;
+  try { S.data = await call('apiEmpRepSet', BOOT.key, id, proj, on); renderAdmin(); toast(on ? 'صار يرى هذا التقرير' : 'أُوقف اطلاعه على هذا التقرير'); }
+  catch (err) { const el = $('#e_' + id); if (el) el.textContent = err; else toastErr(err); }
+}
 async function toggleAst(id) {
   const on = !astPerm(id);
   try { S.data = await call('apiEmpAssetPerm', BOOT.key, id, on); renderAdmin(); toast(on ? 'صار يطّلع على الأصول' : 'أُوقف اطلاعه على الأصول'); }

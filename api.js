@@ -111,10 +111,14 @@
     ((m && m.invs) || []).forEach(x => { const v = { asset: String(x.asset || ''), type: String(x.type || 'other') }; invs[String(x.id)] = v; if (x.cid) invs[String(x.cid)] = v; });
     ASTM = { on: !!on, perms: ((m && m.perms) || []).map(String), invs: invs };
   }
+  /* 151: «تقاريره»: المشاريع التي يرى الموظف تقاريرها ويعمل عليها ({موظف: [مشاريع]}). القاعدة هي التي تفلتر، وهذه للعرض في إعدادات الموظف والمعاينة */
+  let REPP = null; /* null = لم تُحمَّل بعد أو تعذّر تحميلها */
+  function repPerms_(m) { const o = {}; Object.keys(m && typeof m === 'object' ? m : {}).forEach(e => { o[String(e)] = (Array.isArray(m[e]) ? m[e] : []).map(String); }); REPP = o; }
   async function astLoad_() {
     if (CRED.k) {
       try { astNorm_(await rpc('asset_list', { k: CRED.k })); } catch (e) {}
       try { astMeta_(await rpc('asset_meta', { k: CRED.k }), true); } catch (e) {}
+      try { repPerms_(await rpc('emp_rep_meta', { k: CRED.k })); } catch (e) {} /* 151: «تقاريره» لكل موظف، للمدير العام فقط. لو فشل التحميل تبقى آخر قائمة صحيحة، ولو لم تُحمَّل أبداً تبقى null (لا تُعرض كأنها مطفية) */
     } else if (CRED.t) {
       try { const r = await rpc('asset_emp', { t: CRED.t }); astNorm_(r && r.on ? r.assets : []); astMeta_(r, r && r.on); } catch (e) { AST = []; astMeta_(null, false); }
     }
@@ -662,6 +666,7 @@
       agrs: AGR, /* 145 */
       assets: AST, /* 148 */
       astPerms: ASTM.perms, astInvs: ASTM.invs, /* 148b */
+      repPerms: REPP, /* 151 */
       employees: emps.map(e => {
         const mine = logs.filter(l => l.emp === e.id);
         const sal = salSt_(e, fin, logs, now);
@@ -1216,6 +1221,10 @@
     },
     assets() { return AST; },
     /* 148b: صلاحية اطلاع الموظف على الأصول، واختيار أصل لفاتورة من المدير العام */
+    /* 151: تشغيل أو إطفاء تقرير (مشروع) لموظف */
+    async apiEmpRepSet(k, id, proj, on) { await rpc('emp_rep_set', { k: k, id: String(id), proj: String(proj), allow: !!on });
+      try { repPerms_(await rpc('emp_rep_meta', { k: k })); } catch (e) { REPP = null; throw new Error('تم الحفظ، لكن تعذّر تحديث القائمة. حدّث الصفحة قبل أي تغيير آخر'); }
+      return adminPayload_(); },
     async apiEmpAssetPerm(k, id, on) { await rpc('emp_asset_perm', { k: k, id: String(id), allow: !!on }); await astLoad_(); return adminPayload_(); },
     async apiInvAsset(k, id, asset, type) {
       if (!RAW || CRED.k !== k) await loadAdmin(k);
