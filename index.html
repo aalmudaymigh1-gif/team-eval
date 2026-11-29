@@ -1771,9 +1771,9 @@ html:root .agil{margin-top:4px}
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=152"></script>
+<script src="api.js?v=153"></script>
 <script>
-const APP_VER = '152';
+const APP_VER = '153';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -4690,10 +4690,12 @@ function invEdit(id) {
 }
 /* 152: الموظف يرسل الفاتورة على مشاريع «تقاريره» فقط (والقاعدة ترفض غيرها). الفاتورة المرجّعة يبقى مشروعها الأصلي ظاهراً حتى لو خرج من قائمته */
 function invPs(d, keepId) { const l = d.invProjects || d.projects || []; return keepId && !l.some(p => p.id === keepId) ? l.concat((d.projects || []).filter(p => p.id === keepId)) : l; }
-function invNoProj() { return '<div class="sub invnp" style="margin-top:12px">لم يُحدَّد لك تقرير بعد، فلا يمكن إرسال فاتورة</div>'; }
+function invNoProj(form) { /* 153: داخل النموذج (تصحيح فاتورة مرجّعة بدون أي تقرير) يبقى زر «إلغاء» حتى لا تعلق الصفحة */
+  return '<div class="sub invnp" style="margin-top:12px">لم يُحدَّد لك تقرير بعد، فلا يمكن إرسال فاتورة</div>'
+    + (form ? `<button class="btn2" style="width:100%;border:0;margin-top:8px" onclick="S.invForm=false;S.ishots=[];if(S.inv.edit)S.inv={amount:'',desc:'',project:''};rerenderEmp()">إلغاء</button>` : ''); }
 function invFormHtml(d) {
   const f = S.inv, ed = !!f.edit, ps = invPs(d, ed ? f.proj0 : ''), keep = ed ? (f.keep || []) : [], room = 3 - keep.length - S.ishots.length;
-  if (!ps.length) return invNoProj();
+  if (!ps.length) return invNoProj(true);
   if (!f.cid) f.cid = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random()).replace(/[^a-z0-9-]/gi, '');
   f.project = pickProj(f.project, ps);
   return `<div class="pform ivform" style="margin-top:12px">
