@@ -99,7 +99,7 @@
     AST = (Array.isArray(l) ? l : []).map(a => ({ id: String(a.id), kind: ['tool', 'car'].indexOf(a.kind) >= 0 ? a.kind : 'equip', name: String(a.name || ''), project: String(a.project || ''),
       holder: String(a.holder || ''), inv: String(a.inv || ''), warranty: String(a.warranty || ''), odo: numN_(a.odo), note: String(a.note || ''), archived: !!a.archived,
       plans: (Array.isArray(a.plans) ? a.plans : []).map(p => ({ id: String(p.id), kind: p.kind === 'doc' ? 'doc' : 'maint', doc: String(p.doc || ''), name: String(p.name || ''),
-        m: numN_(p.m), km: numN_(p.km), due: String(p.due || ''), dueKm: numN_(p.dueKm) })),
+        m: numN_(p.m), km: numN_(p.km), due: String(p.due || ''), dueKm: numN_(p.dueKm), photos: (Array.isArray(p.photos) ? p.photos : []).map(String) /* 150: صور الوثيقة، للمدير العام فقط */ })),
       logs: (Array.isArray(a.logs) ? a.logs : []).map(g => ({ id: String(g.id), plan: String(g.plan || ''), date: String(g.date || ''), type: String(g.type || 'other'), what: String(g.what || ''),
         amount: Number(g.amount) || 0, odo: numN_(g.odo), warranty: String(g.warranty || ''), shop: String(g.shop || ''), inv: String(g.inv || ''),
         photos: (Array.isArray(g.photos) ? g.photos : []).map(String), auto: !!g.auto })) }));
@@ -857,7 +857,7 @@
       /* 149: المعاينة تعرض ما يراه هذا الموظف: بدون الصلاحية لا شيء، وبها غير المؤرشف بدون صور ولا روابط فواتير */
       const out = empPayload_(emp), on = ASTM.perms.indexOf(emp.id) >= 0;
       out.astOn = on; out.astInvs = {};
-      out.assets = on ? AST.filter(a => !a.archived).map(a => Object.assign({}, a, { inv: '', logs: a.logs.map(g => Object.assign({}, g, { inv: '', photos: [] })) })) : [];
+      out.assets = on ? AST.filter(a => !a.archived).map(a => Object.assign({}, a, { inv: '', plans: a.plans.map(p => Object.assign({}, p, { photos: [] })), logs: a.logs.map(g => Object.assign({}, g, { inv: '', photos: [] })) })) : [];
       return out;
     },
 
@@ -1189,7 +1189,9 @@
     /* 148: عمليات الأصول (asset_exec). المبلغ اختياري في السجل (صفر مسموح)، والأرقام تُنظَّف هنا قبل الإرسال */
     async apiAssetExec(k, op, a, shots) {
       a = Object.assign({}, a || {});
-      if (Array.isArray(shots) && shots.length) { const ps = []; for (const d of shots.slice(0, 5)) ps.push(await API.apiUploadImg(k, d)); a.photos = ps; } /* 148b: صور السجل */
+      const keep = op === 'plan_ph' ? (Array.isArray(a.photos) ? a.photos.map(String) : []).slice(0, 3) : null; /* 150: صور الوثيقة = الباقية + الجديدة، حتى 3 */
+      if (Array.isArray(shots) && shots.length) { const ps = []; for (const d of shots.slice(0, keep ? Math.max(0, 3 - keep.length) : 5)) ps.push(await API.apiUploadImg(k, d)); a.photos = keep ? keep.concat(ps) : ps; } /* 148b: صور السجل */
+      else if (keep) a.photos = keep;
       ['name', 'what', 'holder', 'shop', 'note'].forEach(f => { if (a[f] !== undefined) a[f] = String(a[f] || '').trim().replace(/\s+/g, ' '); });
       if ((op === 'add' || op === 'plan_add') && !a.name) throw new Error('اكتب الاسم');
       if (op === 'log_add' && !a.what) throw new Error('اكتب ماذا تم');

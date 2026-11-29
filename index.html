@@ -1771,9 +1771,9 @@ html:root .agil{margin-top:4px}
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=149"></script>
+<script src="api.js?v=150"></script>
 <script>
-const APP_VER = '149';
+const APP_VER = '150';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -6862,7 +6862,7 @@ function astRegNeed(a) {
 }
 function astPlanMeta(x) {
   const p = x.p, b = astBadge(x.st);
-  if (p.kind === 'doc') return (p.due ? 'الانتهاء ' + dmy(p.due) : 'بدون تاريخ') + (b ? ' · ' + b : '') + (p.doc === 'reg' ? ' · ' + astRegNeed(x.a) : '');
+  if (p.kind === 'doc') return (p.due ? 'الانتهاء ' + dmy(p.due) : 'بدون تاريخ') + (b ? ' · ' + b : '') + (p.doc === 'reg' ? ' · ' + astRegNeed(x.a) : '') + (!S.astRO && (p.photos || []).length ? ' · صورة الوثيقة' : '');
   const nx = [p.due ? dmy(p.due) : '', p.dueKm != null ? 'عند ' + astN(p.dueKm) + ' كم' : ''].filter(Boolean).join(' أو ');
   return [astEvery(p), nx ? 'القادمة ' + nx : '', p.km && (p.dueKm == null || x.a.odo == null) ? 'تحتاج قراءة العداد' : '', b].filter(Boolean).join(' · ');
 }
@@ -6893,7 +6893,10 @@ function astListHtml() {
     ${arch.length && !ro ? `<details style="margin-top:10px"><summary>المؤرشفة (${arch.length})</summary><div class="card fxl dyc">${arch.map(row).join('')}</div></details>` : ''}`;
 }
 function astLogT(g) { return ['buy', 'doc', 'maint'].indexOf(g.type) >= 0 ? esc(g.what) : (AST_T[g.type] || 'أخرى') + ' · ' + esc(g.what); }
-function astLogMeta(g) { return [dmy(g.date), g.odo != null ? 'عند ' + astN(g.odo) + ' كم' : '', g.warranty ? 'ضمان حتى ' + dmy(g.warranty) : '', esc(g.shop), g.inv ? 'فاتورة' : '', (g.photos || []).length ? 'مرفق صور' : ''].filter(Boolean).join(' · '); }
+/* 150: مربوط = موعده موجود على نفس الأصل (مثل القاعدة). الزر «فك الربط» على هذا، والنص «مرتبط بموعد» يُخفى فقط لو كرّر اسم الموعد */
+function astLogLinked(g) { if (!g.plan || S.astRO) return null; const x = astPlan(g.plan); return x && x.a.logs.some(v => v.id === g.id) ? x : null; }
+function astLogPlan(g) { const x = astLogLinked(g); return x && g.what !== x.p.name && g.what !== 'تجديد ' + x.p.name ? 'مرتبط بموعد: ' + esc(x.p.name) : ''; }
+function astLogMeta(g) { return [dmy(g.date), g.odo != null ? 'عند ' + astN(g.odo) + ' كم' : '', g.warranty ? 'ضمان حتى ' + dmy(g.warranty) : '', esc(g.shop), g.inv ? 'فاتورة' : '', (g.photos || []).length ? 'مرفق صور' : '', astLogPlan(g)].filter(Boolean).join(' · '); }
 function astPageHtml(a) {
   const d = astD(), ro = !!S.astRO, car = a.kind === 'car', yr = d.today.slice(0, 4), id = a.id, ps = astSorted(a), w = ps.filter(x => x.st.lv !== 'none')[0];
   const ylogs = a.logs.filter(g => g.date.slice(0, 4) === yr && g.type !== 'buy'), spent = ylogs.reduce((s, g) => s + g.amount, 0);
@@ -6915,7 +6918,7 @@ function astPageHtml(a) {
     <div class="card fxl dyc"><div class="str" style="padding:12px 0"><span><b style="font-weight:600">${esc(a.name)}</b><div class="tm">${[car ? 'سيارة' : a.kind === 'tool' ? 'عدة' : 'معدات مبنى', !car && a.project ? esc(astPN(a.project)) : '', a.holder ? 'مع ' + esc(a.holder) : '', a.warranty ? 'ضمان حتى ' + dmy(a.warranty) : '', esc(a.note)].filter(Boolean).join(' · ')}</div></span></div></div>
     ${ro ? '' : `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button class="btn2" onclick="astEditOpen('${id}')">${I('pencil', 15)}تعديل</button><button class="btn2" onclick="astArch('${id}',${a.archived ? 'false' : 'true'})">${I('archive', 15)}${a.archived ? 'إرجاع من الأرشيف' : 'أرشفة'}</button></div>`}
     ${delOk && !ro ? `<button class="btn2 rd ${S.armed === 'ast_' + id ? 'arm' : ''}" style="width:100%;margin-top:8px" onclick="astDel('${id}')">${S.armed === 'ast_' + id ? 'تأكيد الحذف النهائي' : 'حذف'}</button>` : ''}
-    <div class="err" id="astperr"></div>`;
+    <div class="err" id="astperr">${delOk && !ro && S.armed === 'ast_' + id ? astDelWarn(a) : ''}</div>`;
 }
 /* النماذج: حالة واحدة S.asf والحفظ من astSave */
 function astFld(l, h) { return `<div class="sub" style="margin:6px 0 0">${l}</div>${h}`; }
@@ -6975,19 +6978,52 @@ function astPlanEdit(pid, keep) {
 }
 function astPlanOpen(pid) {
   const x = astPlan(pid); if (!x) return; const p = x.p, doc = p.kind === 'doc', st = astSt(p, x.a);
+  const phs = doc ? (p.photos || []) : [];
   ovOpen(`<div class="ivd"><h3>${esc(p.name)}</h3><div class="sub">${esc(x.a.name)} · ${astPlanMeta({a: x.a, p: p, st: st})}</div>
+    ${phs.length ? `<div class="sub" style="margin-top:10px">صورة الوثيقة · تظهر لك فقط</div><div class="pgrid" id="astph">${phs.map(f => `<div class="pph" data-f="${esc(f)}">جاري التحميل…</div>`).join('')}</div>` : ''}
     ${doc && !p.due ? `<button class="btn2 cu" onclick="astPlanEdit('${pid}')">اكتب تاريخ الانتهاء</button>` : `<button class="btn2 cu" onclick="astDoneOpen('${pid}')">${doc ? 'سجّل التجديد' : 'تمت الصيانة'}</button>`}
     ${doc ? '' : `<button class="btn2" onclick="astMoveOpen('${pid}')">تأجيل</button>`}
     ${doc && !p.due ? '' : `<button class="btn2" onclick="astPlanEdit('${pid}')">${I('pencil', 15)}تعديل</button>`}
+    ${doc ? `<button class="btn2" onclick="astPhOpen('${pid}')">${I('paperclip', 15)}${phs.length ? 'تبديل صورة الوثيقة' : 'إرفاق صورة الوثيقة'}</button>` : ''}
     <button class="clsb" onclick="ovClose()">إغلاق</button></div>`);
+  if (phs.length) call('apiFileUrls', phs).then(m => { phs.forEach(f => { const el = document.querySelector('#astph [data-f="' + f + '"]'), u = m && m[f]; if (el && u) el.outerHTML = `<img src="${u}" alt="صورة الوثيقة" onclick="showFull('${u}','${f}','صورة الوثيقة')">`; }); }).catch(() => {});
+}
+/* 150: صور الوثيقة (حتى 3)، للمدير العام فقط. الباقية في S.asf.keep والجديدة في S.asf.shots */
+function astPhOpen(pid) {
+  const x = astPlan(pid); if (!x) return; S.armed = null;
+  S.asf = {mode: 'ph', id: pid, kind: 'doc', keep: (x.p.photos || []).slice(), urls: {}, shots: []};
+  astSheet('صورة ' + esc(x.p.name), esc(x.a.name) + ' · تظهر لك فقط، وتبقى بعد التجديد حتى تبدّلها', `<div id="astphs" style="margin-top:8px">${astPhHtml()}</div><div class="sub" style="margin-top:8px">حتى 3 صور. الصورة التي تحذفها تُحذف نهائياً بعد الحفظ.</div>`);
+  const k = S.asf.keep.slice(); if (k.length) call('apiFileUrls', k).then(m => { if (S.asf && S.asf.mode === 'ph' && S.asf.id === pid) { S.asf.urls = m || {}; astPhDraw(); } }).catch(() => {});
+}
+function astPhHtml() {
+  const f = S.asf, n = f.keep.length + f.shots.length;
+  return `<div class="shots">${f.keep.map((p, i) => `<div class="shot">${f.urls[p] ? `<img src="${f.urls[p]}" alt="صورة الوثيقة">` : `<div class="pph" style="width:100%;height:100%;font-size:12px">صورة محفوظة</div>`}<button class="x" onclick="S.asf.keep.splice(${i},1);astPhDraw()" aria-label="حذف الصورة">${I('x', 14, 2.5)}</button></div>`).join('')}${f.shots.map((u, i) => `<div class="shot"><img src="${u}" alt="صورة جديدة"><button class="x" onclick="S.asf.shots.splice(${i},1);astPhDraw()" aria-label="حذف الصورة">${I('x', 14, 2.5)}</button></div>`).join('')}${n < 3 ? `<label class="madd">${I('paperclip', 20)}إرفاق صورة<input type="file" accept="image/*" multiple style="display:none" onchange="astPhPick(this)"></label>` : ''}</div>`;
+}
+function astPhDraw() { const el = $('#astphs'); if (el && S.asf && S.asf.mode === 'ph') el.innerHTML = astPhHtml(); }
+async function astPhPick(input) {
+  const files = Array.from(input.files || []); input.value = ''; const f = S.asf; if (!files.length || !f || f.mode !== 'ph') return;
+  for (const x of files.slice(0, Math.max(0, 3 - f.keep.length - f.shots.length))) { try { f.shots.push(await shotFrom(x, 1600, 0.8)); } catch (e) { toastErr(e); } }
+  astPhDraw();
 }
 function astDoneOpen(pid) {
   const x = astPlan(pid); if (!x) return; const p = x.p, doc = p.kind === 'doc', car = x.a.kind === 'car', t = S.data.today;
-  S.asf = {mode: 'done', id: pid, kind: p.kind, date: t, next: '', amount: '', odo: '', shop: '', shots: []};
+  S.asf = {mode: 'done', id: pid, kind: p.kind, date: t, next: '', amount: '', odo: '', shop: '', shots: [], src: 'amt', log: ''};
+  astDoneDraw();
+}
+/* 150: سطور سجل الأصل غير المربوطة بموعد (غير الشراء) تصلح لإغلاق الموعد بدل كتابة المبلغ */
+function astDoneLogs(a) { return a.logs.filter(g => g.type !== 'buy' && !(g.plan && a.plans.some(p => p.id === g.plan))); }
+function astDoneDraw() {
+  const f = S.asf, x = f && astPlan(f.id); if (!x || f.mode !== 'done') return;
+  const p = x.p, doc = p.kind === 'doc', car = x.a.kind === 'car', t = S.data.today, ls = astDoneLogs(x.a), lk = f.src === 'log' && ls.length > 0, g = lk ? ls.find(v => v.id === f.log) : null;
+  const odo = car && !doc ? astTx('odo', 'العداد (اختياري)', x.a.odo != null ? 'آخر قراءة ' + astN(x.a.odo) : '', 'numeric', 9) : '';
   astSheet(doc ? 'تجديد ' + esc(p.name) : esc(p.name), esc(x.a.name) + (doc ? '' : ' · ' + astEvery(p) + ' · الموعد القادم يُحسب من تاريخ التنفيذ'),
-    astDt('date', doc ? 'تاريخ التجديد' : 'تاريخ التنفيذ', t) + (doc ? astDt('next', 'تاريخ الانتهاء الجديد') : '')
-    + astTx('amount', 'المبلغ (اختياري)', '', 'decimal', 12) + (car && !doc ? astTx('odo', 'العداد (اختياري)', x.a.odo != null ? 'آخر قراءة ' + astN(x.a.odo) : '', 'numeric', 9) : '')
-    + astTx('shop', doc ? 'الجهة (اختياري)' : 'الورشة أو المحل (اختياري)') + `<div id="astshots" style="margin-top:8px">${astShotsHtml()}</div>`);
+    (ls.length ? astChips('src', 'المبلغ', [['amt', 'أكتب المبلغ', 'astDoneDraw()'], ['log', 'مربوطة بسطر موجود في السجل', 'astDoneDraw()']]) : '')
+    + (lk ? `<div class="sub" style="margin:8px 0 0">اختر السطر من ${car ? 'سجل السيارة' : 'السجل'}</div><div class="card fxl dyc" style="margin-top:4px" role="group" aria-label="سطور السجل">${ls.map(v => `<button class="strb" aria-pressed="${f.log === v.id}" onclick="S.asf.log='${v.id}';astDoneDraw()"><div class="str"><span><b style="font-weight:600">${astLogT(v)}</b><div class="tm">${astLogMeta(v)}</div></span><b class="iva"${f.log === v.id ? ' style="color:var(--acc-dk)"' : ''}>${v.amount ? astN(v.amount) : ''} ${f.log === v.id ? I('check', 16, 2.5) : ''}</b></div></button>`).join('')}</div>`
+        + (g ? `<div class="note info" style="margin-top:8px">${I('info', 16)}<div>${doc ? 'تاريخ التجديد' : 'تاريخ التنفيذ'} ${dmy(g.date)} من السطر. ${g.amount ? 'المبلغ ' + astN(g.amount) + ' محسوب في السجل ولا يُحسب مرة ثانية.' : 'لا يُضاف سطر جديد إلى السجل.'}</div></div>` : '')
+        + (doc ? astDt('next', 'تاريخ الانتهاء الجديد') : '') + odo
+      : astDt('date', doc ? 'تاريخ التجديد' : 'تاريخ التنفيذ', t) + (doc ? astDt('next', 'تاريخ الانتهاء الجديد') : '')
+        + astTx('amount', 'المبلغ (اختياري)', '', 'decimal', 12) + odo
+        + astTx('shop', doc ? 'الجهة (اختياري)' : 'الورشة أو المحل (اختياري)') + `<div id="astshots" style="margin-top:8px">${astShotsHtml()}</div>`));
 }
 function astMoveOpen(pid) {
   const x = astPlan(pid); if (!x) return; const p = x.p;
@@ -7011,6 +7047,7 @@ function astLogOpen(gid) {
     ${g.auto ? `<div class="sub" style="margin-top:4px">من فاتورة موظف معتمدة. الحذف من السجل يفك اختيار الأصل من الفاتورة، والفاتورة تبقى.</div>` : ''}
     ${phs.length ? `<div class="pgrid" id="astph">${phs.map(f => `<div class="pph" data-f="${esc(f)}">جاري التحميل…</div>`).join('')}</div>` : ''}
     ${hasInv ? `<button class="btn2" onclick="openInvD('${g.inv}')">افتح الفاتورة</button>` : ''}
+    ${astLogLinked(g) ? `<button class="btn2" id="astunl" onclick="astLogUnlink('${gid}')">فك الربط بالموعد: ${esc(astLogLinked(g).p.name)}</button><div class="sub" style="margin-top:-2px">السطر يبقى في السجل، والموعد القادم يبقى كما هو وتعدّله من الموعد.</div>` : ''}
     <button class="btn2 rd ${arm ? 'arm' : ''}" onclick="astLogDel('${gid}')">${arm ? 'تأكيد الحذف' : 'حذف من السجل'}</button>
     <div class="err" id="asterr"></div><button class="clsb" onclick="ovClose()">إغلاق</button></div>`);
   if (phs.length) call('apiFileUrls', phs).then(m => { phs.forEach(f => { const el = document.querySelector('#astph [data-f="' + f + '"]'), u = m && m[f]; if (el && u) el.outerHTML = `<img src="${u}" alt="صورة مرفقة" onclick="showFull('${u}','${f}','صورة مرفقة')">`; }); }).catch(() => {});
@@ -7021,7 +7058,7 @@ async function astRun(op, a, msg, after, shots) {
 }
 async function astSave() {
   const f = S.asf, b = $('#astsv'), err = m => { const el = $('#asterr'); if (el) el.textContent = m; }; if (!f) return;
-  const car = f.kind === 'car'; let op, a, msg, after;
+  const car = f.kind === 'car'; let op, a, msg, after, noShots = false;
   if (f.mode === 'add') {
     if (!String(f.name || '').trim()) return err('اكتب الاسم');
     op = 'add'; msg = 'تمت الإضافة إلى الأصول';
@@ -7037,6 +7074,14 @@ async function astSave() {
     op = f.id ? 'plan_upd' : 'plan_add'; msg = f.id ? 'تم الحفظ' : 'تمت إضافة الموعد';
     a = f.kind === 'doc' ? {name: f.name, due: f.due, kind: 'doc'} : {name: f.name, m: f.m, km: f.km, due: f.due, dueKm: f.dueKm, kind: 'maint'};
     if (f.id) a.id = f.id; else a.asset = f.asset;
+  } else if (f.mode === 'ph') {
+    op = 'plan_ph'; msg = 'تم حفظ صورة الوثيقة'; a = {id: f.id, photos: f.keep.slice()};
+  } else if (f.mode === 'done' && f.src === 'log') { /* 150: مربوطة بسطر موجود في السجل. لو تغيّرت القائمة والنافذة مفتوحة لا يتحول الحفظ إلى كتابة مبلغ */
+    const px = astPlan(f.id), ls = px ? astDoneLogs(px.a) : [];
+    if (!ls.length) { f.src = 'amt'; f.log = ''; astDoneDraw(); return err('لم يعد في السجل سطر متاح للربط. اكتب المبلغ أو أغلق النافذة'); }
+    if (!f.log || !ls.some(v => v.id === f.log)) { f.log = ''; astDoneDraw(); return err('اختر السطر من السجل'); }
+    if (f.kind === 'doc' && !f.next) return err('اكتب تاريخ الانتهاء الجديد');
+    op = 'plan_done'; msg = f.kind === 'doc' ? 'سُجّل التجديد' : 'سُجّلت الصيانة وحُسب الموعد القادم'; a = {id: f.id, log: f.log, next: f.next, odo: f.odo}; noShots = true;
   } else if (f.mode === 'done') {
     if (!f.date) return err('اكتب التاريخ');
     if (f.kind === 'doc' && !f.next) return err('اكتب تاريخ الانتهاء الجديد');
@@ -7051,9 +7096,11 @@ async function astSave() {
     if (f.inv) after = () => { if (S.view !== 'set') go('set'); ssub('ast:' + f.asset); };
   } else return;
   if (b && b.disabled) return; if (b) { b.disabled = true; b.textContent = 'جاري الحفظ…'; }
-  if (!await astRun(op, a, msg, after, f.shots) && b) { b.disabled = false; b.textContent = 'حفظ'; }
+  if (!await astRun(op, a, msg, after, noShots ? null : f.shots) && b) { b.disabled = false; b.textContent = 'حفظ'; }
 }
 function astArch(id, on) { astRun('arch', {id: id, on: on}, on ? 'تمت الأرشفة' : 'أُعيد من الأرشيف'); }
+/* 150: تنبيه قبل حذف أصل عليه مواعيد أو صور وثائق. يُرسم مع الصفحة ما دام الزر على «تأكيد الحذف النهائي» */
+function astDelWarn(a) { const np = a.plans.length, nf = a.plans.reduce((s, p) => s + (p.photos || []).length, 0); return np ? 'تنبيه: سيُحذف مع هذا الأصل ' + (np === 1 ? 'موعد واحد' : np === 2 ? 'موعدان' : np + (np <= 10 ? ' مواعيد' : ' موعداً')) + (nf ? ' و' + (nf === 1 ? 'صورة وثيقة واحدة' : nf === 2 ? 'صورتا وثيقة' : nf + (nf <= 10 ? ' صور وثائق' : ' صورة وثيقة')) : '') + ' نهائياً. اضغط «تأكيد الحذف النهائي» للمتابعة.' : ''; }
 function astDel(id) {
   if (S.armed !== 'ast_' + id) { S.armed = 'ast_' + id; renderSet(); return; }
   astRun('del', {id: id}, 'حُذف الأصل', () => ssub('ast'));
@@ -7062,6 +7109,7 @@ function astPlanDel(pid) {
   if (S.armed !== 'pl_' + pid) { S.armed = 'pl_' + pid; astPlanEdit(pid, true); return; }
   astRun('plan_del', {id: pid}, 'حُذف الموعد');
 }
+async function astLogUnlink(gid) { const b = $('#astunl'); if (b && b.disabled) return; if (b) b.disabled = true; S.armed = null; if (!await astRun('log_unlink', {id: gid}, 'تم فك الربط بالموعد') && b) b.disabled = false; } /* 150 */
 function astLogDel(gid) {
   if (S.armed !== 'lg_' + gid) { S.armed = 'lg_' + gid; astLogOpen(gid); return; }
   astRun('log_del', {id: gid}, 'حُذف من السجل');
