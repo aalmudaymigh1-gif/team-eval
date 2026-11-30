@@ -624,12 +624,11 @@
       attend: !!emp.attend,
       alerts: (RAW.alerts || []).filter(a => a.kind === 'task'),
       lang: emp.lang || 'ar',
-      guideOn: !!emp.guide,
       guides: RAW.guides.map(g => {
         const r = RAW.greads.filter(x => x.guide === g.id && x.emp === emp.id)[0] || {};
-        return { id: g.id, ts: g.ts, title: g.title, points: g.points, q: g.q ? { text: g.q.text || '', opts: g.q.opts || [] } : null,
+        return { id: g.id, project: g.project || '', ts: g.ts, title: g.title, points: g.points, q: g.q ? { text: g.q.text || '', opts: g.q.opts || [] } : null, /* 155: مشروع التوجيه */
           done: r.done || '', opened: r.opened || '' };
-      }).filter(g => RAW.greads.some(x => x.guide === g.id && x.emp === emp.id)),
+      }).filter(g => RAW.greads.some(x => x.guide === g.id && x.emp === emp.id) && (!CRED.k || !g.project || !REPP || (REPP[emp.id] || []).indexOf(g.project) >= 0)), /* 155: معاينتي مثل اللي يوصله من القاعدة */
       att: RAW.attendance.filter(x => x.emp === emp.id),
       attCfg: attCfg_(),
       agrs: AGR, /* 145 */
@@ -656,7 +655,7 @@
       ideas: (RAW.ideas || []).map(x => ({ id: x.id, proj: x.proj, text: x.text || '', status: x.status, out: x.out || '', ts: Number(x.ts) || 0, archAt: Number(x.archAt) || 0 })),
       attCfg: attCfg_(),
       alerts: RAW.alerts || [],
-      guides: RAW.guides.map(g => ({ id: g.id, ts: g.ts, title: g.title, points: g.points, q: g.q,
+      guides: RAW.guides.map(g => ({ id: g.id, project: g.project || '', ts: g.ts, title: g.title, points: g.points, q: g.q, /* 155 */
         reads: RAW.greads.filter(x => x.guide === g.id).map(x => Object.assign({ name: (empById(x.emp) || {}).name || '' }, x)) })),
       projects: projects.map(p => ({ id: p.id, name: p.name, archived: p.archived, budget: Number((RAW.budgets || {})[p.id]) || 0 })),
       criteria: CRITERIA.map(c => ({ n: c.n, s: c.s, short: c.short })),
@@ -1286,14 +1285,13 @@
         const keep = opts.map((t, i) => ({ t: t, i: i })).filter(o => o.t);
         q = { text: text, opts: keep.map(o => o.t), ok: String(keep.findIndex(o => o.i === ok)) };
       }
-      const emps = (x.emps || []).filter(Boolean);
-      if (!emps.length) throw new Error('اختر الموظف');
-      const r = await gadmin(k, 'add', { title: title, points: points, q: q, emps: emps });
+      /* 155: التوجيه على مشروع، ويوصل اللي عندهم تقريره في «تقاريره» (القاعدة تختارهم) */
+      if (!x.project) throw new Error('اختر المشروع');
+      const r = await gadmin(k, 'add', { project: String(x.project), title: title, points: points, q: q });
       flush();
       return reloadAdmin(k, r);
     },
     async apiGuideDel(k, id) { await gadmin(k, 'del', { id: id }); return reloadAdmin(k); },
-    async apiGuideToggle(k, empId, on) { await gadmin(k, 'emp_guide', { emp: empId, on: !!on }); return reloadAdmin(k); },
     async apiGuideOpen(token, id) { await gemp(token, 'open', { id: id }); return true; },
     async apiGuideDone(token, id, secs, ans) {
       const r = await gemp(token, 'done', { id: id, secs: Math.round(Number(secs) || 0), ans: ans == null ? '' : String(ans) });

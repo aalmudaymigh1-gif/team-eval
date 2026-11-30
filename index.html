@@ -1771,9 +1771,9 @@ html:root .agil{margin-top:4px}
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=154"></script>
+<script src="api.js?v=155"></script>
 <script>
-const APP_VER = '154';
+const APP_VER = '155';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -2853,26 +2853,12 @@ function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return n
 function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
 
-function tvSeg(d) {
-  const n = (d.guides || []).filter(g => g.reads.some(r => !r.done)).length, nr = RP.reps ? rpNPend() : 0;
-  return `<div class="segc tvseg"><button data-r="1" class="${S.tview === 'r' ? 'on' : ''}" onclick="S.tview='r';S.gform=null;RP.open=null;RP.hist=null;renderTasks();toTop()">التقارير${nr ? ' (' + nr + ')' : ''}</button><button class="${S.tview === 'g' ? 'on' : ''}" onclick="S.tview='g';renderTasks()">التوجيهات${n ? ' (' + n + ')' : ''}</button></div>`;
-}
 function renderTasks() {
-  /* الإصدار 113: المهام انتقلت لتقارير مشاريعها. الصفحة «الأعمال»: التقارير والتوجيهات بس */
-  if (S.tview !== 'g') S.tview = 'r';
+  /* الإصدار 113: المهام انتقلت لتقارير مشاريعها. ومن 155 الصفحة التقارير بس، والتوجيهات داخل تقرير كل مشروع */
+  S.tview = 'r';
   rpEnsure();
-  if (S.tview === 'r') return rpAdminView();
-  if (S.tview === 'g') {
-    $('#view').innerHTML = tvSeg(S.data) + guidesHtml(S.data);
-    const fb = $('#fab'); fb.innerHTML = I('plus', 26, 2.5); fb.setAttribute('aria-label', 'توجيه جديد'); fb.classList.toggle('hide', !!S.gform || !S.data.employees.some(e => e.guide));
-    return;
-  }
+  return rpAdminView();
 }
-
-
-
-
-
 
 function ovOpen(html) {
   const o = $('#ov'), again = o.classList.contains('on'), old = again && o.querySelector('.sheet'), top = old ? old.scrollTop : 0;
@@ -2881,7 +2867,7 @@ function ovOpen(html) {
   document.documentElement.classList.add('lock');
   if (top) { const sh = o.querySelector('.sheet'); if (sh) sh.scrollTop = top; }
 }
-function ovClose() { if (typeof camStop === 'function') camStop(); const o = $('#ov'); o.innerHTML = ''; o.classList.remove('on'); document.documentElement.classList.remove('lock'); S.sheet = false; RP.form = null; RP.edit = null; RP.td = null; }
+function ovClose() { if (typeof camStop === 'function') camStop(); const o = $('#ov'); o.innerHTML = ''; o.classList.remove('on'); document.documentElement.classList.remove('lock'); S.sheet = false; RP.form = null; RP.edit = null; RP.td = null; S.gform = null; }
 
 async function addProject(from) {
   const inp = $('#pn_new'), err = $('#perr');
@@ -3053,7 +3039,7 @@ function invRowHtml(x, showEmp) {
 }
 
 function renderInv() { return renderFin(); }
-function fabTap() { if (S.view === 'fin') return askInvAdd(true); if (S.view === 'task') return S.tview === 'g' ? openGForm() : rpOpenForm(null, true); }
+function fabTap() { if (S.view === 'fin') return askInvAdd(true); if (S.view === 'task') return rpOpenForm(null, true); }
 const SV_UP = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>';
 const SV_DN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
 function finCtx() {
@@ -4120,62 +4106,71 @@ function gReadLine(r, hasQ) {
   if (r.opened) return `<span class="badge wait">فتحه ولم يُكمله</span><div class="gst">فتحه ${t12(r.opened)}${r.wrong ? ' · أجاب إجابة خاطئة ' + (r.wrong === 1 ? 'مرة' : r.wrong + ' مرات') : ''}</div>`;
   return `<span class="badge late">لم يفتحه</span><div class="gst">أُرسل ${dmy(r.sent.slice(0, 10))} ${t12(r.sent)}</div>`;
 }
-function guidesHtml(d) {
-  const on = d.employees.filter(e => e.guide), gs = d.guides || [];
-  if (!on.length && !gs.length) return '<div class="card" style="margin-top:12px">' + emptyHtml('clipboard-list', 'فعّل «التوجيهات» لموظف من إعداداته في الفريق أولاً') + '</div>';
-  const f = S.gform;
-  let h = '<div style="height:10px"></div>';
-  if (f) h += gFormHtml(d, on, f);
-  if (!gs.length && !f) return h + '<div class="card">' + emptyHtml('clipboard-list', 'لا توجد توجيهات بعد، اضغط + لإرسال أول توجيه') + '</div>';
-  h += gs.map(g => {
-    const arm = S.armed === 'gd_' + g.id;
-    return `<div class="card gcard">
+/* الإصدار 155: التوجيه من داخل تقرير المشروع ومرتبط فيه. يوصل الموظفين اللي عندهم تقرير المشروع في «تقاريره» (بدون مفتاح التوجيهات)،
+   ويطلع داخل التقرير في قسم «التوجيهات» (عندي مين قرأ، وعند الموظف توجيهاته). النموذج نافذة فوق التقرير */
+function gProjOn(p) { return rpArr((S.data || {}).projects).some(x => x.id === p && !x.archived); } /* التوجيه على مشروع نشط بس، مثل القاعدة */
+function gN(n) { return n === 1 ? 'توجيه واحد' : n === 2 ? 'توجيهان' : n <= 10 ? n + ' توجيهات' : n + ' توجيهاً'; }
+function gOfProj(p, isAdmin) { return rpArr(isAdmin ? (S.data || {}).guides : (S.empData || {}).guides).filter(g => g.project === p); }
+function gTo(p) { return rpArr((S.data || {}).employees).filter(e => e.active !== false && repPermOf(e.id).indexOf(p) >= 0); }
+function gOut(emp, p) { return !!p && repPermOk() && repPermOf(emp).indexOf(p) < 0; } /* المشروع طلع من «تقاريره» بعد الإرسال */
+function gCardHtml(g) {
+  const arm = S.armed === 'gd_' + g.id;
+  return `<div class="gcard">
       <div class="gch"><div class="gti"><b>${esc(g.title)}</b><small>${dmy(g.ts.slice(0, 10))} · ${g.points.length} ${g.points.length === 1 ? 'نقطة' : g.points.length === 2 ? 'نقطتين' : 'نقاط'}${g.q ? ' · يتضمن سؤالاً' : ''}</small></div>
         <button class="del ${arm ? 'arm' : ''}" onclick="delGuide('${g.id}')">${arm ? 'تأكيد الحذف' : I('trash-2', 15)}</button></div>
-      ${g.reads.map(r => `<div class="grd"><div class="grn"><b>${esc(r.name)}</b>${gReadLine(r, !!g.q)}</div></div>`).join('')}
+      ${g.reads.map(r => `<div class="grd"><div class="grn"><b>${esc(r.name)}</b>${!r.done && gOut(r.emp, g.project) ? '<span class="badge">خرج من تقاريره</span><div class="gst">لا يمكنه فتح التوجيه</div>' : gReadLine(r, !!g.q)}</div></div>`).join('')}
       <details class="gpts"><summary>النقاط${g.q ? ' والسؤال' : ''}</summary><ol>${g.points.map(p => `<li>${esc(p)}</li>`).join('')}</ol>
         ${g.q ? `<div class="gq"><b>${esc(g.q.text)}</b>${g.q.opts.map((o, i) => `<div class="${String(i) === String(g.q.ok) ? 'ok' : ''}">${String(i) === String(g.q.ok) ? I('check', 13, 3) : ''}${esc(o)}</div>`).join('')}</div>` : ''}</details>
     </div>`;
-  }).join('');
-  return h;
 }
-function gFormHtml(d, on, f) {
-  return `<div class="card gform">
-    ${ctitle('clipboard-list', 'توجيه جديد')}
+function gProjFold(p, isAdmin) {
+  const gs = gOfProj(p, isAdmin);
+  if (!gs.length) return '';
+  const nw = isAdmin ? gs.filter(g => g.reads.some(x => !x.done && !gOut(x.emp, g.project))).length : gs.filter(g => !g.done).length;
+  const meta = gN(gs.length) + (nw ? ' · ' + (isAdmin ? nw + ' بانتظار القراءة' : nw + ' جديد') : '');
+  const body = isAdmin ? `<div class="gfl">${gs.map(gCardHtml).join('')}</div>`
+    : `<div class="gfl">${gs.map(g => `<button class="grow" onclick="openGuide('${g.id}')">${I(g.done ? 'circle-check' : 'clipboard-list', 17)}<span>${esc(g.title)}</span>${g.done ? '' : '<span class="rchip new">جديد</span>'}${I('chevron-left', 16)}</button>`).join('')}</div>`;
+  return foldCard('gd' + p, 'clipboard-list', 'التوجيهات', meta, body, !isAdmin && nw > 0);
+}
+function gFormHtml(f) {
+  const to = repPermOk() ? gTo(f.proj) : null; /* null: تعذّر تحميل «تقاريره»، والقاعدة تحدد المستلمين */
+  return `<label class="shh">توجيه جديد</label>
+    <div class="sub" style="margin:-6px 0 8px">${esc(rpPName(f.proj))}</div>
     <div class="field" style="margin-top:12px"><span>العنوان</span><input id="g_title" value="${esc(f.title)}" oninput="S.gform.title=this.value" placeholder="عنوان التوجيه"></div>
     <div class="field"><span>النقاط (كل نقطة سطر قصير)</span>
       ${f.points.map((p, i) => `<div class="gpi"><i>${i + 1}</i><input value="${esc(p)}" oninput="S.gform.points[${i}]=this.value">${f.points.length > 1 ? `<button onclick="gPt(${i})" aria-label="إزالة">${I('x', 15)}</button>` : ''}</div>`).join('')}
       ${f.points.length < 20 ? `<button class="lnk gadd" onclick="gPt(-1)">${I('plus', 14)}نقطة</button>` : ''}</div>
-    <div class="trow"><div class="n"><b>سؤال في الآخر</b><small>للتوجيهات المهمة، ويجب أن يجيب إجابة صحيحة</small></div><button class="tg ${f.q ? 'on' : ''}" onclick="S.gform.q=!S.gform.q;renderTasks()" aria-label="سؤال"></button></div>
+    <div class="trow"><div class="n"><b>سؤال في الآخر</b><small>للتوجيهات المهمة، ويجب أن يجيب إجابة صحيحة</small></div><button class="tg ${f.q ? 'on' : ''}" onclick="S.gform.q=!S.gform.q;gDraw()" aria-label="سؤال"></button></div>
     ${f.q ? `<div class="field"><span>السؤال</span><input value="${esc(f.qt)}" oninput="S.gform.qt=this.value"></div>
       <div class="field"><span>الخيارات (اضغط الدائرة على الإجابة الصحيحة)</span>
-      ${f.opts.map((o, i) => `<div class="gpi go ${f.ok === i ? 'on' : ''}"><button class="gr" onclick="S.gform.ok=${i};renderTasks()" aria-label="الإجابة الصحيحة">${f.ok === i ? I('check', 13, 3) : ''}</button><input value="${esc(o)}" oninput="S.gform.opts[${i}]=this.value"></div>`).join('')}</div>` : ''}
-    <div class="field"><span>لمن</span><div class="dedch">${on.map(e => `<button class="${f.emps.indexOf(e.id) >= 0 ? 'on' : ''}" onclick="gEmp('${e.id}')">${esc(e.name)}</button>`).join('')}</div></div>
-    <div class="grid2"><button class="btn2 cu" onclick="sendGuide()">${I('send', 16)}أرسل</button><button class="btn2" onclick="S.gform=null;renderTasks()">إلغاء</button></div>
-    <div class="err" id="gerr"></div>
-  </div>`;
+      ${f.opts.map((o, i) => `<div class="gpi go ${f.ok === i ? 'on' : ''}"><button class="gr" onclick="S.gform.ok=${i};gDraw()" aria-label="الإجابة الصحيحة">${f.ok === i ? I('check', 13, 3) : ''}</button><input value="${esc(o)}" oninput="S.gform.opts[${i}]=this.value"></div>`).join('')}</div>` : ''}
+    <div class="rhint">${I('users', 13)}${!to ? 'يصل إلى من لديهم تقرير هذا المشروع في «تقاريره»' : to.length ? 'يصل إلى: ' + to.map(e => esc(shortName(e.name))).join('، ') + ' (من لديهم تقرير المشروع)' : 'لا يوجد موظف لديه تقرير هذا المشروع. شغّله له من «تقاريره» في إعداداته أولاً'}</div>
+    <div class="grid2"><button class="btn2 cu" onclick="sendGuide()" ${to && !to.length ? 'disabled' : ''}>${I('send', 16)}أرسل</button><button class="btn2" onclick="ovClose()">إلغاء</button></div>
+    <div class="err" id="gerr">${esc(f.err || '')}</div>`;
 }
-function openGForm() {
-  S.gform = {title: '', points: ['', ''], q: false, qt: '', opts: ['', '', ''], ok: -1, emps: S.data.employees.filter(e => e.guide).map(e => e.id)};
-  S.armed = null; renderTasks();
+function gOpen(p) {
+  S.gform = {proj: p, title: '', points: ['', ''], q: false, qt: '', opts: ['', '', ''], ok: -1, err: ''};
+  S.armed = null; gDraw();
   setTimeout(() => { const x = $('#g_title'); if (x) x.focus(); }, 50);
 }
-function gPt(i) { const p = S.gform.points; if (i < 0) p.push(''); else p.splice(i, 1); renderTasks(); }
-function gEmp(id) { const a = S.gform.emps, i = a.indexOf(id); if (i >= 0) a.splice(i, 1); else a.push(id); renderTasks(); }
+function gDraw() { if (!S.gform) return; ovOpen(gFormHtml(S.gform)); S.sheet = true; }
+function gPt(i) { const p = S.gform.points; if (i < 0) p.push(''); else p.splice(i, 1); gDraw(); }
 async function sendGuide() {
   const f = S.gform;
-  const x = {title: f.title, points: f.points, emps: f.emps, q: f.q ? {text: f.qt, opts: f.opts, ok: f.ok} : null};
-  if (!f.title.trim()) return $('#gerr').textContent = 'اكتب عنوان التوجيه';
-  if (!f.points.some(p => p.trim())) return $('#gerr').textContent = 'اكتب نقطة واحدة على الأقل';
-  if (f.q && f.ok < 0) return $('#gerr').textContent = 'اضغط الدائرة بجانب الإجابة الصحيحة';
-  const un = lockBtn('جاري الإرسال…');
-  try { S.data = await call('apiGuideAdd', BOOT.key, x); S.gform = null; renderAdmin(); toast('تم إرسال التوجيه'); }
-  catch (e) { un(); $('#gerr').textContent = e; }
+  if (!f) return;
+  const x = {project: f.proj, title: f.title, points: f.points, q: f.q ? {text: f.qt, opts: f.opts, ok: f.ok} : null};
+  const er = m => { f.err = m; const e = $('#gerr'); if (e) e.textContent = m; };
+  if (!f.title.trim()) return er('اكتب عنوان التوجيه');
+  if (!f.points.some(p => p.trim())) return er('اكتب نقطة واحدة على الأقل');
+  if (f.q && f.ok < 0) return er('اضغط الدائرة بجانب الإجابة الصحيحة');
+  const un = lockBtn('جاري الإرسال…'); f.busy = true;
+  try { S.data = await call('apiGuideAdd', BOOT.key, x); ovClose(); S.gform = null; S.fo = S.fo || {}; S.fo['gd' + x.project] = true; renderAdmin(); toast('تم إرسال التوجيه'); }
+  catch (e) { f.busy = false; un(); er(String((e && e.message) || e)); }
 }
 async function delGuide(id) {
-  if (S.armed !== 'gd_' + id) { S.armed = 'gd_' + id; renderTasks(); return; }
+  if (S.armed !== 'gd_' + id) { S.armed = 'gd_' + id; rerender(); return; }
   try { S.data = await call('apiGuideDel', BOOT.key, id); S.armed = null; renderAdmin(); toast('تم حذف التوجيه'); }
-  catch (e) { S.armed = null; renderTasks(); toastErr(e); }
+  catch (e) { S.armed = null; rerender(); toastErr(e); }
 }
 function payDue(e, mk) {
   if (!mk) return '';
@@ -4196,23 +4191,11 @@ async function setLang(id, lang, sel) {
   try { S.data = await call('apiEmpLang', BOOT.key, id, lang); renderAdmin(); lgAdminContent(); toast('أصبحت صفحته بـ' + ((LANGS.find(l => l[0] === lang) || [])[1] || lang)); }
   catch (err) { if (sel) { sel.value = old; sel.disabled = false; } $('#e_' + id).textContent = err; }
 }
-async function toggleGuide(id) {
-  const e = empById(id);
-  try { S.data = await call('apiGuideToggle', BOOT.key, id, !e.guide); renderAdmin(); toast(!e.guide ? 'فُعّلت التوجيهات له' : 'أُوقفت التوجيهات له'); }
-  catch (err) { $('#e_' + id).textContent = err; }
-}
 
 /* ---------- التوجيهات: عند الموظف ---------- */
 function guideBannerHtml(d) {
-  if (!d.guideOn) return '';
   return (d.guides || []).filter(g => !g.done).map(g => `<button class="gban" onclick="openGuide('${g.id}')">
     <span class="gbi">${I('clipboard-list', 20)}</span><span class="gbt"><small>توجيه جديد من المدير العام</small><b>${esc(g.title)}</b></span>${I('chevron-left', 18)}</button>`).join('');
-}
-function guideDoneHtml(d) {
-  const done = (d.guides || []).filter(g => g.done);
-  if (!d.guideOn || !done.length) return '';
-  return `<div class="sech">التوجيهات</div><div class="card" style="padding:4px 14px">${done.map(g => `<button class="grow" onclick="openGuide('${g.id}')">
-    ${I('circle-check', 17)}<span>${esc(g.title)}</span>${I('chevron-left', 16)}</button>`).join('')}</div>`;
 }
 function gWait(p) { return Math.max(3, Math.min(12, Math.ceil(String(p).length / 12) + 2)); }
 function openGuide(id) {
@@ -4292,7 +4275,6 @@ function renderSet() {
       <div class="lbl esl">الصلاحيات</div><div class="card esc">
       <div class="trow"><div class="n"><b>متابعة فقط</b><small>يتابع تقييمه بدون حافز</small></div><button class="tg ${e.track?'on':''}" onclick="toggleTrack('${e.id}')" aria-label="متابعة فقط"></button></div>
       <div class="trow"><div class="n"><b>حضور وانصراف</b><small>يصوّر عند خروجه من البيت ووصوله إلى المشروع وخروجه منه</small></div><button class="tg ${e.attend?'on':''}" onclick="toggleAtt('${e.id}')" aria-label="حضور وانصراف"></button></div>
-      <div class="trow"><div class="n"><b>التوجيهات</b><small>تصله توجيهاتك ويقرأها نقطة نقطة</small></div><button class="tg ${e.guide?'on':''}" onclick="toggleGuide('${e.id}')" aria-label="التوجيهات"></button></div>
       <div class="trow"><div class="n"><b>الأصول والصيانة</b><small>يطّلع على أصولك وسياراتك بدون تعديل، ويختارها في فواتيره</small></div><button class="tg ${astPerm(e.id)?'on':''}" onclick="toggleAst('${e.id}')" aria-label="الأصول والصيانة"></button></div>
       ${repPermRows(e)}
       <div class="trow" style="border-bottom:0"><div class="n"><b>لغة صفحته</b><small>يفتح رابطه بهذه اللغة</small></div><select class="lsel" onchange="setLang('${e.id}', this.value, this)" aria-label="لغة صفحته">${LANGS.map(l => `<option value="${l[0]}" ${(e.lang || 'ar') === l[0] ? 'selected' : ''}>${l[1]}</option>`).join('')}</select></div>
@@ -4561,7 +4543,6 @@ function renderEmp(d, isPreview) {
   S.empData = d; S.empPreview = isPreview;
   const nRetInv = ((d.inv || {}).items || []).filter(x => x.kind === 'inv' && x.status === 'returned' && !x.task).length;
   if (!['rep', 'inv', 'pay'].includes(S.etab)) S.etab = 'rep';
-  const mainTab = S.etab === 'rep';
   $('#app').classList.add('empv');
   if (NF.open && !isPreview) { $('#app').innerHTML = `<div class="top"><div><h1></h1></div><div class="topr">${nfBell()}</div></div><div id="view"></div>`; nfRender(); return; }
   if (!isPreview) nfEnsure();
@@ -4569,9 +4550,10 @@ function renderEmp(d, isPreview) {
   if (rsub) { $('#app').innerHTML = `<div class="top"><div><h1></h1></div></div><div id="view">${rsub}</div>`; rpHead(); rpAfterDetail(); return; }
   $('#app').innerHTML = `
     ${isPreview ? `<button class="back" onclick="closePreview()">${I('arrow-right', 17)}رجوع للفريق</button><div class="note info">${I('eye', 16)}هذه معاينة، ويرى الموظف الصفحة نفسها.</div>` : ''}
-    <div class="top"><div><h1>${esc(d.name)}</h1><div class="sub">${esc(S.etab === 'pay' ? d.month.label : dayLabel(d.today))}</div></div>${isPreview ? '' : `<div class="topr">${nfBell()}<button class="rf" onclick="refresh()" aria-label="تحديث">${I('refresh-cw', 18)}</button></div>`}</div>${isPreview ? '' : pushHtml()}${mainTab ? attCardHtml(d, isPreview) + guideBannerHtml(d) + violHtml(d) : ''}${mainTab || S.etab === 'pay' ? payMsgHtml(d) : ''}
+    <div class="top"><div><h1>${esc(d.name)}</h1><div class="sub">${esc(S.etab === 'pay' ? d.month.label : dayLabel(d.today))}</div></div>${isPreview ? '' : `<div class="topr">${nfBell()}<button class="rf" onclick="refresh()" aria-label="تحديث">${I('refresh-cw', 18)}</button></div>`}</div>${isPreview ? '' : pushHtml()}
     <div class="segc etabs e4 e3"><button class="${S.etab === 'rep' ? 'on' : ''}" onclick="S.etab='rep';RP.sent=null;RP.open=null;RP.hist=null;rerenderEmp()">تقاريري</button><button class="${S.etab === 'inv' ? 'on' : ''}" onclick="S.etab='inv';rerenderEmp()">فواتيري${nRetInv ? '<span class="nb">' + nRetInv + '</span>' : ''}</button><button class="${S.etab === 'pay' ? 'on' : ''}" onclick="S.etab='pay';rerenderEmp()">راتبي</button></div>
-    ${S.etab === 'inv' ? empInvHtml(d, isPreview) + astEmpRow(d) : S.etab === 'rep' ? rpEmpHtml(d, isPreview) + guideDoneHtml(d) : empPayHtml(d)}`;
+    ${S.etab === 'inv' ? empInvHtml(d, isPreview) + astEmpRow(d) : S.etab === 'rep' ? `<div class="etop">${attCardHtml(d, isPreview) + guideBannerHtml(d) + violHtml(d) + payMsgHtml(d)}</div>` + rpEmpHtml(d, isPreview) : payMsgHtml(d) + empPayHtml(d)}`;
+  /* الإصدار 155: الشريط تحت الاسم دايم، والحضور وبانر التوجيه ومخالفات اليوم ورسالة الراتب أول «تقاريري» تحته (كانت فوقه فينزل الشريط في «تقاريري» بس) */
   if (!isPreview) prefetchImgs();
 }
 
@@ -5030,12 +5012,7 @@ function rpRerender() {
     if (S.view === 'task' && S.tview === 'r') renderTasks(); else { rpSegCount(); shellSync(); }
   } else if (S.empData && S.etab === 'rep') rerenderEmp();
 }
-function rpSegCount() {
-  const b = document.querySelector('.tvseg button[data-r]');
-  if (!b || RP.reps === null) return;
-  const n = rpNPend();
-  b.textContent = 'التقارير' + (n ? ' (' + n + ')' : '');
-}
+function rpSegCount() { shellSync(); } /* 155: شريط التقارير | التوجيهات انشال، والعدد على تبويب «الأعمال» */
 function rpLoadingHtml() {
   if (RP.failed) return `<div class="empty"><div class="ei">${I('info', 24)}</div>تعذّر تحميل التقارير<br><button class="btn2" style="margin-top:12px" onclick="rpLoad(true)">${I('refresh-cw', 16)}إعادة المحاولة</button></div>`;
   return emptyHtml('file-text', 'جاري تحميل التقارير…');
@@ -5044,7 +5021,7 @@ function rpLoadingHtml() {
 function rpAdminView() {
   const fb = $('#fab');
   fb.classList.add('hide');
-  if (RP.reps === null) { $('#view').innerHTML = tvSeg(S.data) + rpLoadingHtml(); return; }
+  if (RP.reps === null) { $('#view').innerHTML = '<div style="height:10px"></div>' + rpLoadingHtml(); return; }
   if (RP.book) { $('#view').innerHTML = krPageHtml(); return; }
   if (RP.hist) { $('#view').innerHTML = rpHistHtml(true); rpAfterDetail(); return; }
   if (RP.open) {
@@ -5052,7 +5029,7 @@ function rpAdminView() {
     if (h) { $('#view').innerHTML = h; rpAfterDetail(); return; }
     if (!RP.loading) RP.open = null;
   }
-  $('#view').innerHTML = tvSeg(S.data) + rpSummaryHtml();
+  $('#view').innerHTML = rpSummaryHtml();
   fb.innerHTML = I('plus', 26, 2.5); fb.setAttribute('aria-label', 'إضافة تقرير'); fb.classList.remove('hide');
 }
 /* الإصدار 78: بطاقات التقارير مرتّبة: شارة الحالة، وأرقام الحالية واللاحقة والمنجزة، وأول عملين، و«بلا تقارير» سطر واحد */
@@ -5302,7 +5279,10 @@ function rpDetailHtml(isAdmin) {
     <div class="rpmeta">${I('file-text', 15)}<span>آخر تحديث: ${esc(rpUpdBy(r))} · ${esc(rpTickWhen(r.upd || r.ts * 1000))}${r.edited && rpUpdBy(r) !== 'المدير العام' ? ' · <span class="edt">عدّله المدير العام</span>' : ''}</span></div>`;
   /* الإصدار 134: تنبيه التقرير تحت «آخر تحديث» مباشرة، وأزرار التعديل والتنبيه في سطر لحالها تحتهم */
   h += rpAlertLine(r, null, isAdmin);
-  if (isAdmin) h += `<div class="rpacts"><button class="edl" onclick="rpOpenEdit('${r.id}')">${I('pencil', 15)}تعديل</button>${RP.pinged === r.id ? `<button class="edl ok">${I('check', 15, 2.5)}أُرسل التنبيه</button>` : `<button class="edl" onclick="rpShareOpen('${r.id}')">${I('bell-ring', 15)}تنبيه</button>`}</div>`;
+  if (isAdmin) h += `<div class="rpacts"><button class="edl" onclick="rpOpenEdit('${r.id}')">${I('pencil', 15)}تعديل</button>${RP.pinged === r.id ? `<button class="edl ok">${I('check', 15, 2.5)}أُرسل التنبيه</button>` : `<button class="edl" onclick="rpShareOpen('${r.id}')">${I('bell-ring', 15)}تنبيه</button>`}${gProjOn(r.proj) ? `<button class="edl" onclick="gOpen('${r.proj}')">${I('clipboard-list', 15)}توجيه</button>` : ''}</div>`;
+  /* الإصدار 155: «قرار أو مرفق» للموظف بدل زر «تحديث تقرير» (نفس النموذج على هالمشروع)، والتوجيهات داخل تقرير المشروع */
+  else if (!S.empPreview && (rpLast(r.proj) || {}).id === r.id) h += `<div class="rpacts"><button class="edl" onclick="rpOpenForm('${r.proj}',false)">${I('paperclip', 15)}قرار أو مرفق</button></div>`;
+  h += gProjFold(r.proj, isAdmin);
   /* الإصدار 94: الملاحظات أول الصفحة (كانت آخرها)، والمدير يحذف الملاحظة بضغطتين */
   const decWait = isAdmin && dec.length && !r.reply;
   const nRow = n => `<div class="note good rpn">${I('message-circle', 16)}<div style="flex:1;min-width:0"><b>المدير العام:</b> ${esc(n.text)}</div>${isAdmin ? `<button class="ndel ${RP.narm === n.at ? 'arm' : ''}" onclick="rpNoteDel('${r.id}',${Number(n.at) || 0})" aria-label="حذف الملاحظة">${RP.narm === n.at ? 'تأكيد الحذف' : I('x', 14, 2.5)}</button>` : ''}</div>`;
@@ -5430,7 +5410,7 @@ function rpEmpHtml(d, isPreview) {
   /* الإصدار 141: مربع «مواعيد اليوم» بنفس شكل مربع المدير العام، بمواعيد الموظف نفسه، ويفتح قائمته تحته */
   { const du = duToday(d.id), op = !!(S.fo && S.fo.dtd);
     h += `<div class="fxs one wft etd">${du.n ? `<button class="tap${du.late ? ' due' : ''}${op ? ' on' : ''}" onclick="foTog('dtd',0)" aria-expanded="${op}"><b>مواعيد اليوم</b><span class="tvn">${du.n}</span><small>${esc(du.sub)}</small><span class="chv">${I(op ? 'x' : 'chevron-left', 14)}</span></button>` : '<div><b>مواعيد اليوم</b><span class="tvn">0</span><small>لا مواعيد إنجاز اليوم</small></div>'}</div>${du.n && op ? `<div class="rpcard fo dtd"><div class="fob">${du.body}</div></div>` : ''}`; }
-  if (!isPreview) h += `<button class="btn2 cu qbig" style="margin-top:16px" onclick="rpOpenForm(null,false)">${I('file-text', 17)}تحديث تقرير</button>`;
+  /* الإصدار 155: زر «تحديث تقرير» انشال. القرار والمرفقات من «قرار أو مرفق» داخل التقرير، والأعمال من التقرير نفسه */
   const withR = ps.filter(p => rpLast(p.id)), none = ps.filter(p => !rpLast(p.id));
   rpSeedSeen();
   const rank = p => { const r = rpLast(p.id); return rpShareFor(p.id) ? 3 : rpIsNew(r, d.id) ? 2 : p.mine ? 1 : 0; };
@@ -5906,6 +5886,8 @@ function ovGuard() {
   if (e && !e.busy && rpEditSig(e) !== e.sig0) { rpLeaveAsk('لم تُحفظ التعديلات على التقرير، وستضيع عند الخروج.'); return true; }
   const td = RP.td;
   if (td && !td.busy && (td.files.length || String(td.note || '').trim())) { rpLeaveAsk('لم يُحفظ توثيق الإنجاز، وستضيع الصور والملاحظة عند الخروج.'); return true; }
+  const gf = S.gform; /* 155: نموذج التوجيه نافذة، فما يضيع اللي انكتب بلمسة */
+  if (gf && !gf.busy && (String(gf.title || '').trim() || gf.points.some(x => String(x || '').trim()))) { rpLeaveAsk('لم يُرسل التوجيه، وسيضيع ما كتبته عند الخروج.'); return true; }
   return false;
 }
 function ovTryClose() { if (ovGuard()) return; ovClose(); }
