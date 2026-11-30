@@ -1771,9 +1771,9 @@ html:root .agil{margin-top:4px}
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=153"></script>
+<script src="api.js?v=154"></script>
 <script>
-const APP_VER = '153';
+const APP_VER = '154';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -2452,6 +2452,7 @@ function rerender() { renderAdmin(); }
 /* ---------- تسجيل ---------- */
 
 function renderRec() {
+  recDate();
   const d = S.data, st = d.settings;
   const perf = d.criteria.filter(c => c.s === 'الأداء'), beh = d.criteria.filter(c => c.s === 'السلوك');
   const emp = empById(S.emp) || {};
@@ -2578,6 +2579,9 @@ function folTog(i) {
 function setEmp(id) { if (S.emp !== id) folReset(); S.emp = id; renderRec(); }
 function togMiss(i) { const n = S.data.criteria[i].n; S.misses = S.misses.includes(n) ? S.misses.filter(x => x !== n) : S.misses.concat(n); if (n === FOL && !S.misses.includes(n)) folReset(); renderRec(); }
 function togStar() { S.star = !S.star; renderRec(); }
+/* الإصدار 154: «اليوم» و«أمس» يمشون مع بيانات اليوم. التطبيق المفتوح من أمس كان يبقى بعد التحديث على تاريخ أول تحميل والزر مكتوب «اليوم»،
+   فملخص اليوم يعرض أمس، والتسجيل ينحفظ على أمس. «تاريخ آخر» يبقى مثل ما اختاره */
+function recDate() { if (!S.data) return; if (S.dateMode === 'today') S.date = S.data.today; else if (S.dateMode === 'yest') S.date = S.data.yesterday; }
 function setDate(m) {
   S.dateMode = m;
   if (m === 'today') S.date = S.data.today;
@@ -2588,6 +2592,7 @@ function setDate(m) {
 /* الإصدار 121: فيه تقصير؟ نافذة «تأكيد إصدار المخالفة» أول، وما ينسجل شي ولا ينرسل إلا بـ«تأكيد». «إلغاء» يلغي الكل (حتى الموقف المميز)
    ويرجع للتقييم بنفس الاختيارات. الموقف المميز لحاله ينحفظ على طول */
 function save() {
+  recDate();
   const err = $('#err');
   err.textContent = '';
   if (!S.emp) return err.textContent = 'اختر الموظف';
@@ -2611,17 +2616,19 @@ function save() {
     ${S.star ? row('موقف مميز', esc(S.starNote.trim()) + (e.track ? '' : ' · ' + M(st.star, '+', 't')), 'nw') : ''}
     ${e.track ? row('الخصم', 'متابعة فقط') : row('الخصم', ded ? M(ded, '', 't') : 'بدون خصم جديد', ded ? 'neg' : '')}
     ${!e.track && cryMonth(S.emp, S.date) ? row('يُحتسب في', 'حافز ' + esc(cryMonth(S.emp, S.date))) : ''}
-    <div class="g21"><button class="btn2 cu" onclick="ovClose();doSave()">${I('check', 16, 2.5)}تأكيد</button><button class="btn2" onclick="ovClose()">إلغاء</button></div>`);
+    <div class="g21"><button class="btn2 cu" onclick="ovClose();doSave('${S.date}')">${I('check', 16, 2.5)}تأكيد</button><button class="btn2" onclick="ovClose()">إلغاء</button></div>`);
 }
 
-async function doSave() {
+async function doSave(dt) {
   if (S.busy) return;
+  /* 154: نافذة التأكيد تثبّت التاريخ اللي عرضته، فلو تحدّث التطبيق وهي مفتوحة وتغيّر اليوم ما ينحفظ على يوم ثاني */
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(dt || '') ? dt : S.date;
   S.busy = true;
   const b = $('#saveBtn'); if (b) { b.disabled = true; b.textContent = 'جاري الحفظ…'; }
   try {
     const name = empById(S.emp).name, notes = {};
     if (S.misses.includes(FOL)) notes[FOL] = S.fnt || '';
-    const res = await call('apiAdd', BOOT.key, {emp:S.emp, date:S.date, misses:S.misses, note:S.note, notes:notes, star: S.star ? {note:S.starNote} : null});
+    const res = await call('apiAdd', BOOT.key, {emp:S.emp, date:day, misses:S.misses, note:S.note, notes:notes, star: S.star ? {note:S.starNote} : null});
     S.data = res; S.lastId = res.lastId; S.lastNote = res.lastNote || null;
     S.misses = []; S.star = false; S.starNote = ''; S.note = ''; folReset(); S.dateMode = 'today'; S.date = S.data.today;
     S.busy = false;
