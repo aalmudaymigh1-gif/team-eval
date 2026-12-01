@@ -114,6 +114,11 @@
   /* 151: «تقاريره»: المشاريع التي يرى الموظف تقاريرها ويعمل عليها ({موظف: [مشاريع]}). القاعدة هي التي تفلتر، وهذه للعرض في إعدادات الموظف والمعاينة */
   let REPP = null; /* null = لم تُحمَّل بعد أو تعذّر تحميلها */
   function repPerms_(m) { const o = {}; Object.keys(m && typeof m === 'object' ? m : {}).forEach(e => { o[String(e)] = (Array.isArray(m[e]) ? m[e] : []).map(String); }); REPP = o; }
+  /* 156: «ملاحظاتي» على الموظف، للمدير العام فقط ({id, emp, body, ts} من الأحدث). null = لم تُحمَّل أو تعذّر تحميلها */
+  let ENOTES = null;
+  function enotes_(l) { ENOTES = (Array.isArray(l) ? l : []).map(n => ({ id: String(n.id), emp: String(n.emp), body: String(n.body || ''), ts: String(n.ts || '') })); }
+  /* 156: تنحمّل مع التحميل الكامل بالتوازي (مو داخل astLoad_ اللي تتكرر بعد عمليات الفواتير). لو فشلت تبقى القائمة اللي قبل */
+  async function notesLoad_(k) { try { enotes_(await rpc('emp_note', { k: k, op: 'list', a: {} })); } catch (e) {} }
   async function astLoad_() {
     if (CRED.k) {
       try { astNorm_(await rpc('asset_list', { k: CRED.k })); } catch (e) {}
@@ -147,7 +152,7 @@
   /* الإصدار 60: التحميل الخفيف (آخر 90 يوم). من 118 ما فيه رجوع للدوال القديمة admin_raw و emp_raw */
   async function loadAdmin(k) {
     CRED = { k: k };
-    const r = await Promise.all([rpc('admin_raw2', { k: k, days: 90 }), agrLoad_(), astLoad_()]);
+    const r = await Promise.all([rpc('admin_raw2', { k: k, days: 90 }), agrLoad_(), astLoad_(), notesLoad_(k)]);
     RAW = norm(r[0]); return RAW;
   }
   async function loadEmp(t) {
@@ -668,6 +673,7 @@
       assets: AST, /* 148 */
       astPerms: ASTM.perms, astInvs: ASTM.invs, /* 148b */
       repPerms: REPP, /* 151 */
+      empNotes: ENOTES, /* 156 */
       employees: emps.map(e => {
         const mine = logs.filter(l => l.emp === e.id);
         const sal = salSt_(e, fin, logs, now);
@@ -1223,6 +1229,15 @@
     assets() { return AST; },
     /* 148b: صلاحية اطلاع الموظف على الأصول، واختيار أصل لفاتورة من المدير العام */
     /* 151: تشغيل أو إطفاء تقرير (مشروع) لموظف */
+    /* 156: «ملاحظاتي» على الموظف: إضافة وحذف (لا تعديل)، ثم تحديث القائمة. لو تعذّر التحديث بعد النجاح: __listFail والقائمة null (الصفحة تقول «تعذّر التحميل») */
+    async apiEmpNoteAdd(k, emp, body) {
+      await withRid(x => rpc('emp_note', { k: k, op: 'add', a: x }), 'note_add', { emp: String(emp), body: String(body || '') });
+      let lf = false; try { enotes_(await rpc('emp_note', { k: k, op: 'list', a: {} })); } catch (e) { ENOTES = null; lf = true; }
+      const out = adminPayload_(); if (lf) out.__listFail = true; return out; },
+    async apiEmpNoteDel(k, id) {
+      await rpc('emp_note', { k: k, op: 'del', a: { id: String(id) } });
+      let lf = false; try { enotes_(await rpc('emp_note', { k: k, op: 'list', a: {} })); } catch (e) { ENOTES = null; lf = true; }
+      const out = adminPayload_(); if (lf) out.__listFail = true; return out; },
     async apiEmpRepSet(k, id, proj, on) { await rpc('emp_rep_set', { k: k, id: String(id), proj: String(proj), allow: !!on });
       try { repPerms_(await rpc('emp_rep_meta', { k: k })); } catch (e) { REPP = null; throw new Error('تم الحفظ، لكن تعذّر تحديث القائمة. حدّث الصفحة قبل أي تغيير آخر'); }
       return adminPayload_(); },

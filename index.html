@@ -1771,9 +1771,9 @@ html:root .agil{margin-top:4px}
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=155"></script>
+<script src="api.js?v=156"></script>
 <script>
-const APP_VER = '155';
+const APP_VER = '156';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -2769,7 +2769,7 @@ function renderEmpFile(e) {
   const salV = e.stop && !f.un.length ? 'موقوف من ' + esc(ymName(e.stop)) : f.un.length > 1 ? f.un.length + ' شهور · المتبقي ' + M(f.leftAll, '', 't') + (f.lateSum ? bd('متأخر ' + fmN(f.lateSum), 1) : '') : f.cur ? M(f.left(f.cur), '', 't') + ' · ' + dueL(f.cur.due) : f.late.length ? M(f.lateSum, '', 't') + bd('متأخر', 1) : e.salary ? 'مصروف' : 'لم يُحدَّد له راتب';
   const cuV = f.p.c < 0 ? M(-f.p.c, '−', 'neg') + bd('بالسالب', 1) : f.p.c > 0 ? 'معه ' + M(f.p.c, '', 't') : 'لا توجد معه عهدة';
   const setV = (e.salary ? 'راتب ' + fmN(e.salary) : 'بدون راتب') + (m.track ? ' · متابعة فقط' : ' · حافز ' + fmN(e.max || 0));
-  h += `<div class="tbh2">العمل</div><div class="tbl2">${m.track ? tbRow('history', 'المواقف', lv || 'لا يوجد', `tsub('${id}','log')`) : tbRow('sparkles', 'الحافز والمواقف', M(m.bonus, '', 'pos') + (lv ? ` <span class="lv">· ${lv}</span>` : ''), `tsub('${id}','bonus')`)}${e.attend ? tbRow('map-pin', 'الحضور', teamAttVal(d, e), `openAttLog('${id}')`) : ''}</div>
+  h += `<div class="tbh2">العمل</div><div class="tbl2">${m.track ? tbRow('history', 'المواقف', lv || 'لا يوجد', `tsub('${id}','log')`) : tbRow('sparkles', 'الحافز والمواقف', M(m.bonus, '', 'pos') + (lv ? ` <span class="lv">· ${lv}</span>` : ''), `tsub('${id}','bonus')`)}${e.attend ? tbRow('map-pin', 'الحضور', teamAttVal(d, e), `openAttLog('${id}')`) : ''}${noteRow(e)}</div>
     <div class="tbh2">المالية</div><div class="tbl2">${tbRow('wallet', 'الراتب', salV, `tsub('${id}','sal')`)}${tbRow('hand-coins', 'العهدة', cuV, `tsub('${id}','cu')`)}</div>
     <div class="tbh2">الملف</div><div class="tbl2">${tbRow('settings', 'إعداداته', setV, `openEmpSet('${id}')`)}</div></div>`;
   $('#view').innerHTML = h;
@@ -2810,8 +2810,41 @@ function teamSub(d, e, k) {
   const m = e.month, nm = esc(shortName(e.name));
   let h = `<button class="back" onclick="tsub(null)">${I('arrow-right', 17)}${nm}</button>`;
   if (k === 'bonus') return h + `<h2>حافز ومواقف ${nm}</h2><div class="tsb">${teamBreak(m)}${impHtml(m)}<div class="tbh2">المواقف</div>${e.recent.length ? '<div class="tents">' + e.recent.map(x => entryHtml(x, true, m.track)).join('') + '</div>' : emptyHtml('history', 'لا توجد مواقف مسجلة')}</div>`;
+  if (k === 'notes') return h + noteHtml(e, nm);
   if (k === 'log') return h + `<h2>مواقف ${nm}</h2><div class="tsb">${impHtml(m)}${e.recent.length ? '<div class="tents">' + e.recent.map(x => entryHtml(x, true, m.track)).join('') + '</div>' : emptyHtml('history', 'لا توجد مواقف مسجلة')}</div>`;
   return h + `<h2>رابط ${nm}</h2><div class="tsb"><div class="tbl2">${tbRow('send', 'أرسله واتساب', '', `waEmp('${e.id}')`)}${tbRow('copy', 'انسخ الرابط', '', `copyEmp('${e.id}')`)}${tbRow('eye', 'عرض صفحته', '', `preview('${e.id}')`)}</div></div>`;
+}
+
+/* الإصدار 156: «ملاحظاتي» على الموظف. نص بس، لي أنا بس: ما يشوفها الموظف ولا توصله ولا تدخل الحسبة (جدول emp_notes ودالة emp_note للمدير العام).
+   إضافة وحذف بضغطتين، بدون تعديل (قراري). القائمة من الأحدث. المسودة في S.ndraft عشان ما تضيع لو انعادت الصفحة */
+function notesOf(id) { return rpArr((S.data || {}).empNotes).filter(n => n.emp === id); }
+function noteN(n) { return n === 1 ? 'ملاحظة واحدة' : n === 2 ? 'ملاحظتان' : n <= 10 ? n + ' ملاحظات' : n + ' ملاحظة'; }
+function noteRow(e) {
+  const ns = notesOf(e.id), ok = Array.isArray((S.data || {}).empNotes);
+  return tbRow('lock', 'ملاحظاتي', !ok ? '<span class="lv">تعذّر التحميل</span>' : ns.length ? noteN(ns.length) + ` <span class="lv">· آخرها ${ns[0].ts.slice(8, 10)}/${ns[0].ts.slice(5, 7)}</span>` : '<span class="lv">لا توجد</span>', `tsub('${e.id}','notes')`);
+}
+function noteHtml(e, nm) {
+  const ns = notesOf(e.id), ok = Array.isArray((S.data || {}).empNotes);
+  return `<h2>ملاحظاتي على ${nm}</h2><div class="tsb">
+    <div class="rhint" style="margin:0 0 12px">${I('lock', 13)}لا يراها ${nm}، ولا توصله، ولا تؤثر على حافزه</div>
+    <div class="card" style="padding:14px"><div class="field" style="margin:0"><span>ملاحظة جديدة</span><textarea id="n_body" rows="3" maxlength="1000" placeholder="اكتب ملاحظتك" oninput="S.ndraft={id:'${e.id}',v:this.value}">${S.ndraft && S.ndraft.id === e.id ? S.ndraft.v.replace(/&/g, '&amp;').replace(/</g, '&lt;') : ''}</textarea></div><div class="err" id="n_err" style="min-height:0;margin:6px 0 0"></div>
+      <button class="btn2 cu" style="margin-top:10px" onclick="noteSave('${e.id}')">${I('check', 16)}حفظ</button></div>
+    ${!ok ? emptyHtml('lock', 'تعذّر تحميل الملاحظات، حدّث الصفحة') : ns.length ? `<div class="tbh2">الملاحظات (${ns.length})</div><div class="tbl2">${ns.map(n => {
+      const arm = S.armed === 'nt_' + n.id;
+      return `<div class="tbr nrow" style="align-items:flex-start;gap:10px;padding:12px 14px"><div style="flex:1;min-width:0"><div data-notr style="font-size:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere">${esc(n.body)}</div><div style="font-size:13px;color:var(--muted);margin-top:4px">${dmyt(n.ts)}</div></div><button class="del ${arm ? 'arm' : ''}" style="flex:none" onclick="noteDel('${n.id}')" aria-label="حذف">${arm ? 'تأكيد الحذف' : I('trash-2', 15)}</button></div>`;
+    }).join('')}</div>` : emptyHtml('lock', 'لا توجد ملاحظات بعد')}</div>`;
+}
+async function noteSave(id) {
+  const t = $('#n_body'), body = (t ? t.value : '').trim(), er = $('#n_err');
+  if (!body) { if (er) er.textContent = 'اكتب الملاحظة'; return; }
+  const un = lockBtn('جاري الحفظ…');
+  try { S.data = await call('apiEmpNoteAdd', BOOT.key, id, body); S.armed = null; if (S.ndraft && S.ndraft.id === id && S.ndraft.v.trim() === body) S.ndraft = null; renderTeam(); if (S.data.__listFail) toast('تم الحفظ، لكن تعذّر تحديث القائمة', null, 'in'); else toast('تم حفظ الملاحظة'); }
+  catch (e) { un(); if (er) er.textContent = String((e && e.message) || e); }
+}
+async function noteDel(nid) {
+  if (S.armed !== 'nt_' + nid) { S.armed = 'nt_' + nid; renderTeam(); return; }
+  try { S.data = await call('apiEmpNoteDel', BOOT.key, nid); S.armed = null; renderTeam(); if (S.data.__listFail) toast('تم الحذف، لكن تعذّر تحديث القائمة', null, 'in'); else toast('تم حذف الملاحظة'); }
+  catch (e) { S.armed = null; renderTeam(); toastErr(e); }
 }
 
 function bonusTable(m) {
