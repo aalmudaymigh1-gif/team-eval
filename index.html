@@ -1762,6 +1762,11 @@ html:root .agp small{display:block;font-size:12px;color:var(--muted)}
 html:root .agw{color:var(--red)}
 html:root #agrbx:empty{display:none}
 html:root .agil{margin-top:4px}
+html:root .fxs.one.fxt7{display:block;margin:0 0 6px}
+html:root .tbr .k small.fxcm{display:block;font-size:13px;color:var(--muted);margin-top:2px;font-weight:400}
+html:root .tbl2.fxml .tbr{cursor:default}
+html:root .tbl2.fxml .tbr:active{background:none}
+html:root .fxs.two.fft>button.tap:not(.due){border-radius:20px}
 </style>
 </head>
 <body>
@@ -1771,9 +1776,9 @@ html:root .agil{margin-top:4px}
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=156"></script>
+<script src="api.js?v=157"></script>
 <script>
-const APP_VER = '156';
+const APP_VER = '157';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -2446,7 +2451,7 @@ function mountTabs() {
   if (old) old.remove();
   if (t) { t.id = 'tabsDock'; document.body.appendChild(t); }
 }
-function go(v) { S.ed = null; NF.open = false; RP.open = null; RP.hist = null; RP.book = null; S.tsub = null; S.tfile = null; S.tdue = false; S.tord = false; S.ssub = null; if (v === 'inv') v = 'fin'; if (v !== 'fin' || S.view === 'fin') Object.assign(S.fx, {emp: '', proj: null, rv: false, card: false, cdf: '', cdm: '', ord: false, all: false, lf: 'all', fp: '', fe: '', fs: ''}); S.view = v; lsSet('adm_view', v); S.attLog = null; S.armed = null; S.form = null; S.ret = null; if (S.sheet) ovClose(); renderAdmin(); toTop(); }
+function go(v) { S.ed = null; NF.open = false; RP.open = null; RP.hist = null; RP.book = null; S.tsub = null; S.tfile = null; S.tdue = false; S.tord = false; S.ssub = null; if (v === 'inv') v = 'fin'; if (v !== 'fin' || S.view === 'fin') Object.assign(S.fx, {emp: '', proj: null, rv: false, exp: false, card: false, cdf: '', cdm: '', ord: false, all: false, lf: 'all', fp: '', fe: '', fs: ''}); S.view = v; lsSet('adm_view', v); S.attLog = null; S.armed = null; S.form = null; S.ret = null; if (S.sheet) ovClose(); renderAdmin(); toTop(); }
 function rerender() { renderAdmin(); }
 
 /* ---------- تسجيل ---------- */
@@ -3083,10 +3088,11 @@ function finCtx() {
 function pickProj(cur, list) { const ok = id => id && list.some(p => p.id === id); return ok(cur) ? cur : ok(lsGet('tf_proj')) ? lsGet('tf_proj') : ((list[0] || {}).id || ''); }
 function shortName(n) { const w = String(n || '').trim().split(/\s+/); return /^(ابو|أبو|ام|أم|بن)$/.test(w[0]) && w[1] ? w[0] + ' ' + w[1] : w[0]; }
 function projName(k) { if (!k) return 'بدون مشروع'; const p = (S.data.projects || []).find(x => x.id === k); return p ? p.name : 'مشروع محذوف'; }
-function openFinProj(k) { Object.assign(S.fx, {proj: k, emp: '', rv: false, card: false, all: false}); S.armed = null; renderFin(); toTop(); }
-function openFinCard() { Object.assign(S.fx, {card: true, rv: false, emp: '', proj: null, all: false}); S.armed = null; renderFin(); toTop(); }
-function openFinRv() { Object.assign(S.fx, {rv: true, card: false, emp: '', proj: null}); S.armed = null; renderFin(); toTop(); }
-function finBack() { Object.assign(S.fx, {emp: '', proj: null, rv: false, card: false, all: false, pm: '', cm: false, rt: false}); S.form = null; S.armed = null; renderFin(); toTop(); }
+function openFinProj(k) { Object.assign(S.fx, {proj: k, emp: '', rv: false, card: false, exp: false, all: false}); S.armed = null; renderFin(); toTop(); }
+function openFinCard() { Object.assign(S.fx, {card: true, rv: false, exp: false, emp: '', proj: null, all: false}); S.armed = null; renderFin(); toTop(); }
+function openFinRv() { Object.assign(S.fx, {rv: true, card: false, exp: false, emp: '', proj: null}); S.armed = null; renderFin(); toTop(); }
+function openFinExp() { Object.assign(S.fx, {exp: true, rv: false, card: false, emp: '', proj: null}); S.armed = null; renderFin(); toTop(); } /* 157 */
+function finBack() { Object.assign(S.fx, {emp: '', proj: null, rv: false, card: false, exp: false, all: false, pm: '', cm: false, rt: false}); S.form = null; S.armed = null; renderFin(); toTop(); }
 function finBackBtn() { return `<button class="back" onclick="finBack()">${I('arrow-right', 17)}المالية</button>`; }
 
 function renderFin() {
@@ -3094,7 +3100,8 @@ function renderFin() {
   if (S.view === 'team') return renderTeam();
   const c = finCtx(), d = c.d;
   const fb = $('#fab'); fb.innerHTML = I('plus', 26, 2.5); fb.classList.remove('hide'); fb.setAttribute('aria-label', 'أضف فاتورة');
-  fb.classList.toggle('hide', !!(S.fx.rv || S.fx.card || (S.fx.proj !== null && S.fx.proj !== undefined)));
+  fb.classList.toggle('hide', !!(S.fx.rv || S.fx.card || S.fx.exp || (S.fx.proj !== null && S.fx.proj !== undefined)));
+  if (S.fx.exp) return renderFinExp(c); /* 157 */
   if (S.fx.rv) return renderFinRv(c);
   if (S.fx.card) return renderFinCard(c);
   if (S.fx.proj !== null && S.fx.proj !== undefined) return renderFinProj(c, S.fx.proj);
@@ -3110,7 +3117,7 @@ function renderFin() {
   const rvSum = Math.round(rv.reduce((a, x) => a + x.amount, 0) * 100) / 100, desk = isDesk();
   let h = `<div class="pg pg-fin"><div class="pside"><div class="fxs two fft">
       ${rv.length ? `<button class="due tap" onclick="openFinRv()"><b>تنتظر اعتمادك</b>${M(rvSum)}<small>${cnt(rv.length, 'فاتورة واحدة', 'فاتورتين', 'فواتير', 'فاتورة')}</small><span class="chv">${I('chevron-left', 14)}</span></button>` : `<div><b>تنتظر اعتمادك</b>${M(0)}<small>لا توجد فواتير تنتظر</small></div>`}
-      <div><b>مصاريف ${esc(d.month)}</b>${M(exp)}<small>${okM.length ? cnt(okM.length, 'فاتورة واحدة', 'فاتورتين', 'فواتير', 'فاتورة') : 'لا توجد فواتير'}</small></div>
+      <button class="tap" onclick="openFinExp()"><b>مصاريف ${esc(d.month)}</b>${M(exp)}<small>${okM.length ? cnt(okM.length, 'فاتورة واحدة', 'فاتورتين', 'فواتير', 'فاتورة') : 'لا توجد فواتير'}</small><span class="chv">${I('chevron-left', 14)}</span></button>
     </div>${cdAll.length ? `<div class="fxa fcd"><button class="r cdb" onclick="openFinCard()"><span class="ci">${I('credit-card', 16)}</span>مشتريات بطاقتي<em>${cdUn ? cdUn + ' بانتظار المطابقة' : 'كلها مطابقة'}${I('chevron-left', 15)}</em></button></div>` : ''}`;
   /* الإصدار 106: مشتريات بطاقتي، للمطابقة مع كشف البنك (من 132 داخل بطاقة المصاريف فوق) */
   const nAct = (d.projects || []).filter(p => !p.archived).length;
@@ -3252,6 +3259,18 @@ async function doExport(k, scope) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = x.name; document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
   toast('تم تنزيل الملف: ' + x.n + (x.n > 10 ? ' فاتورة' : ' فواتير'));
+}
+/* الإصدار 157: «المصاريف» من مربع «مصاريف الشهر»: إجمالي الفواتير المعتمدة منذ البداية، وكل شهر بمبلغه وعدد فواتيره (الأحدث أول).
+   نفس حسبة المربع: المعتمدة فقط، والشهر من تاريخ رفع الفاتورة (ts). عرض فقط، والأشهر ما تنضغط (قراري) */
+function renderFinExp(c) {
+  const ok = c.items.filter(x => x.kind === 'inv' && x.status === 'ok'), m = {};
+  ok.forEach(x => { const k = String(x.ts || '').slice(0, 7); if (!/^\d{4}-\d\d$/.test(k)) return; (m[k] = m[k] || {n: 0, s: 0}); m[k].n++; m[k].s += Number(x.amount) || 0; });
+  const ks = Object.keys(m).sort().reverse(), n = ks.reduce((a, k) => a + m[k].n, 0), tot = ks.reduce((a, k) => a + m[k].s, 0);
+  const ml = ymName, cn = v => v === 1 ? 'فاتورة واحدة' : v === 2 ? 'فاتورتان' : v <= 10 ? v + ' فواتير' : v + ' فاتورة';
+  $('#view').innerHTML = finBackBtn() + '<h2>المصاريف</h2>' + (!ks.length ? emptyHtml('receipt', 'لا توجد فواتير معتمدة بعد')
+    : `<div class="fxs one fxt7"><div><b>إجمالي المصاريف منذ البداية</b>${M(tot)}<small>${cn(n)} · منذ ${ml(ks[ks.length - 1])}</small></div></div>
+    <div class="tbh2">المصاريف الشهرية</div><div class="tbl2 fxml">${ks.map(k => `<div class="tbr"><span class="ic">${I('calendar', 16)}</span><span class="k">${ml(k)}${k === c.mk ? '<small class="fxcm">الشهر الحالي</small>' : ''}</span><span class="v">${M(m[k].s)} <span class="lv">· ${cn(m[k].n)}</span></span></div>`).join('')}</div>
+    <div class="sub" style="margin:10px 4px 0">تُحتسب الفواتير المعتمدة فقط، ويُحدَّد الشهر بتاريخ رفع الفاتورة.</div>`);
 }
 function renderFinRv(c) {
   const rv = c.items.filter(x => x.kind === 'inv' && x.status === 'review');
