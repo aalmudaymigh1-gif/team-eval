@@ -85,7 +85,9 @@
   const agrCat_ = c => c === 'wage' || c === 'mat';
   function agrNorm_(l) {
     AGR = (Array.isArray(l) ? l : []).map(a => ({ id: String(a.id), project: String(a.project || ''), item: String(a.item || ''), sup: String(a.sup || ''), unit: String(a.unit || ''), dur: String(a.dur || ''),
-      amount: Number(a.amount) || 0, st: a.st === 'closed' ? 'closed' : 'open', quote: String(a.quote || ''), at: String(a.at || ''), paid: Number(a.paid) || 0, pend: Number(a.pend) || 0,
+      amount: Number(a.amount) || 0, base: a.base !== undefined && a.base !== null && a.base !== '' ? Number(a.base) || 0 : Number(a.amount) || 0, /* 158: المتفق = الأساسي + الإضافات */
+      adds: (Array.isArray(a.adds) ? a.adds : []).map(x => ({ id: String(x.id), desc: String(x.desc || ''), amount: Number(x.amount) || 0, ts: String(x.ts || '') })),
+      st: a.st === 'closed' ? 'closed' : 'open', quote: String(a.quote || ''), at: String(a.at || ''), paid: Number(a.paid) || 0, pend: Number(a.pend) || 0,
       pays: (Array.isArray(a.pays) ? a.pays : []).map(p => ({ id: String(p.id), amount: Number(p.amount) || 0, st: String(p.st || ''), ts: String(p.ts || ''), desc: String(p.desc || ''), emp: String(p.emp || ''), paidBy: String(p.paidBy || '') })),
       mine: (Array.isArray(a.mine) ? a.mine : []).map(String) }));
     AGRMAP = {};
@@ -1192,9 +1194,12 @@
         a.item = String(a.item || '').trim().slice(0, 120); a.sup = String(a.sup || '').trim().slice(0, 80);
         if (!a.item) throw new Error('اكتب اسم الاتفاق');
       }
-      if (op === 'add' || op === 'upd') a.amount = String(cleanAmount_(a.amount));
+      if (op === 'xadd') { a.desc = String(a.desc || '').replace(/\s+/g, ' ').trim().slice(0, 120); if (!a.desc) throw new Error('اكتب وصف الإضافة'); } /* 158 */
+      if (op === 'add' || op === 'upd' || op === 'xadd') a.amount = String(cleanAmount_(a.amount));
       if (!RAW || CRED.k !== k) await loadAdmin(k);
-      await rpc('agr_exec', { k: k, op: String(op), a: a }); await agrLoad_();
+      if (op === 'xadd') await withRid(x => rpc('agr_exec', { k: k, op: 'xadd', a: x }), 'agr_xadd', a); /* 158: الضغط مرتين ما يضيفها مرتين */
+      else await rpc('agr_exec', { k: k, op: String(op), a: a });
+      await agrLoad_();
       return adminPayload_();
     },
     agrs() { return AGR; },

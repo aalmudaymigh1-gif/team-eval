@@ -1767,6 +1767,23 @@ html:root .tbr .k small.fxcm{display:block;font-size:13px;color:var(--muted);mar
 html:root .tbl2.fxml .tbr{cursor:default}
 html:root .tbl2.fxml .tbr:active{background:none}
 html:root .fxs.two.fft>button.tap:not(.due){border-radius:20px}
+html:root .agx b{display:flex;align-items:center;gap:8px}
+html:root .agx{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+html:root .agx>span{min-width:0}
+html:root .agx small{display:block;font-size:12px;color:var(--muted)}
+html:root .agxsp{display:inline-block;width:36px}
+html:root .agxd{background:none;border:0;color:var(--muted);display:flex;align-items:center;justify-content:center;min-width:36px;min-height:36px;padding:0 4px;font:inherit;font-size:13px;cursor:pointer}
+html:root .agxd.arm{color:var(--red);font-weight:600}
+html:root .agxt{border-top:2px solid var(--acc-ring)}
+html:root .agxt span{font-weight:600}
+html:root .agxb{width:100%;margin-top:10px}
+html:root .agib{background:var(--acc-soft);border-radius:16px;padding:12px 14px;margin-top:10px}
+html:root .agih{display:flex;align-items:center;gap:6px;color:var(--acc-dk);font-size:15px;font-weight:600}
+html:root .agig{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;font-size:14px;margin-top:8px}
+html:root .agig i{display:block;font-style:normal;font-size:13px;color:var(--muted)}
+html:root .agig b{font-weight:600}
+html:root .agiw{color:var(--red)}
+html:root .agio{width:100%;margin-top:10px;background:var(--surface)}
 </style>
 </head>
 <body>
@@ -1776,9 +1793,9 @@ html:root .fxs.two.fft>button.tap:not(.due){border-radius:20px}
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=157"></script>
+<script src="api.js?v=158"></script>
 <script>
-const APP_VER = '157';
+const APP_VER = '158';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -3415,7 +3432,7 @@ function agrSecHtml(k) {
 }
 function agrOpen(id, keep) {
   const a = agrById(id); if (!a) return toastErr('الاتفاق غير موجود، حدّث الصفحة');
-  if (!keep || !S.ag || S.ag.id !== id) S.ag = {id: id, ed: false, arm: false, amount: String(a.amount)};
+  if (!keep || !S.ag || S.ag.id !== id) S.ag = {id: id, ed: false, arm: false, amount: String(a.base), xf: false, xd: '', xa: '', xarm: ''};
   const g = S.ag, left = agrLeft(a), pct = a.amount ? Math.round(a.paid / a.amount * 100) : 0, d = S.data, items = (d.inv || {}).items || [];
   const stL = {review: 'بانتظار الاعتماد', returned: 'مُعادة'};
   const pay = p => { const e = d.employees.find(v => v.id === p.emp), has = items.some(v => v.id === p.id);
@@ -3425,24 +3442,64 @@ function agrOpen(id, keep) {
     <div class="agn3"><div><b>المتفق</b>${M(a.amount, '', 't')}</div><div><b>المدفوع</b>${M(a.paid, '', 't')}</div><div><b>${left < 0 ? 'زيادة' : 'المتبقي'}</b>${M(Math.abs(left), '', 't')}</div></div>
     <div class="cbt"><i class="${left < 0 ? 'r' : a.paid ? '' : 'n'}" style="width:${Math.max(Math.min(pct, 100), 1)}%"></i></div>
     ${a.pend ? `<div class="sub" style="margin-top:8px">بانتظار الاعتماد ${M(a.pend, '', 't')}</div>` : ''}
+    ${agrAddsHtml(a, g, id)}
     <div class="sech">الدفعات<span>${a.pays.length}</span></div>
     ${a.pays.length ? a.pays.map(pay).join('') : '<div class="sub">لا توجد دفعات بعد. تُربط من فاتورة ببند «أجور» أو «مواد».</div>'}
-    ${g.ed ? `<div class="sub" style="margin:14px 0 4px">المبلغ المتفق</div><input id="agam" class="qtt" inputmode="decimal" value="${esc(g.amount)}" oninput="S.ag.amount=this.value;amtPv(this.value,'apv_ag')" onkeydown="if(event.key==='Enter')agrSave()">${amtPvHtml(g.amount, 'apv_ag')}
+    ${g.ed ? `<div class="sub" style="margin:14px 0 4px">المبلغ الأساسي</div><input id="agam" class="qtt" inputmode="decimal" value="${esc(g.amount)}" oninput="S.ag.amount=this.value;amtPv(this.value,'apv_ag')" onkeydown="if(event.key==='Enter')agrSave()">${amtPvHtml(g.amount, 'apv_ag')}
       <div class="g21" style="margin-top:10px"><button class="btn2 cu" id="agsv" onclick="agrSave()">حفظ</button><button class="btn2" onclick="S.ag.ed=false;agrOpen('${id}',true)">إلغاء</button></div>`
-    : `<div class="grid2" style="margin-top:14px"><button class="btn2" onclick="S.ag.ed=true;S.ag.amount='${a.amount}';agrOpen('${id}',true)">${I('pencil', 15)}تعديل المبلغ المتفق</button><button class="btn2" onclick="agrDo('${a.st === 'open' ? 'close' : 'open'}',{id:'${id}'},'${id}')">${a.st === 'open' ? 'إقفال الاتفاق' : 'إعادة فتح الاتفاق'}</button></div>
+    : `<div class="grid2" style="margin-top:14px"><button class="btn2" onclick="S.ag.ed=true;S.ag.xf=false;S.ag.amount='${a.base}';agrOpen('${id}',true)">${I('pencil', 15)}تعديل المبلغ الأساسي</button><button class="btn2" onclick="agrDo('${a.st === 'open' ? 'close' : 'open'}',{id:'${id}'},'${id}')">${a.st === 'open' ? 'إقفال الاتفاق' : 'إعادة فتح الاتفاق'}</button></div>
       ${!a.quote && !a.pays.length ? `<button class="btn2 rd" style="width:100%;margin-top:8px" onclick="agrDel('${id}')">${g.arm ? 'تأكيد حذف الاتفاق' : 'حذف الاتفاق'}</button>` : ''}`}
     <div class="err" id="agerr"></div>
     <button class="clsb" onclick="ovClose()">إغلاق</button></div>`);
 }
 async function agrDo(op, a, reopen, okMsg) {
-  try { S.data = await call('apiAgrExec', BOOT.key, op, a); renderAdmin(); if (reopen && agrById(reopen)) agrOpen(reopen); else ovClose(); toast(okMsg || {close: 'أُقفل الاتفاق', open: 'أُعيد فتح الاتفاق', upd: 'تم حفظ المبلغ المتفق', add: 'تمت إضافة الاتفاق', del: 'حُذف الاتفاق'}[op] || 'تم الحفظ'); return true; }
+  try { S.data = await call('apiAgrExec', BOOT.key, op, a); renderAdmin(); if (reopen && agrById(reopen)) agrOpen(reopen); else ovClose(); toast(okMsg || {close: 'أُقفل الاتفاق', open: 'أُعيد فتح الاتفاق', upd: 'تم حفظ المبلغ الأساسي', add: 'تمت إضافة الاتفاق', del: 'حُذف الاتفاق'}[op] || 'تم الحفظ'); return true; }
   catch (e) { const el = $('#agerr'); if (el) el.textContent = String((e && e.message) || e); else toastErr(e); return false; }
 }
 async function agrSave() {
   const g = S.ag, b = $('#agsv'); if (!g) return;
-  if (!(API.parseAmt(g.amount) > 0)) { $('#agerr').textContent = 'اكتب المبلغ المتفق'; return; }
+  if (!(API.parseAmt(g.amount) > 0)) { $('#agerr').textContent = 'اكتب المبلغ الأساسي'; return; }
   if (b && b.disabled) return; if (b) { b.disabled = true; b.textContent = 'جاري الحفظ…'; }
   if (!await agrDo('upd', {id: g.id, amount: g.amount}, g.id) && b) { b.disabled = false; b.textContent = 'حفظ'; }
+}
+/* الإصدار 158: إضافات تحت الاتفاق. الأساسي (base) ثابت، وكل زيادة سطر (agr_adds)، والمتفق = الأساسي + الإضافات (amount من القاعدة).
+   الإضافة لي أنا بس، على اتفاق جارٍ، والحذف بضغطتين. والموظف يوصله الإجمالي بس */
+function agrAddsN(n) { return n === 1 ? 'إضافة واحدة' : n === 2 ? 'إضافتان' : n <= 10 ? n + ' إضافات' : n + ' إضافة'; }
+function agrAddsHtml(a, g, id) {
+  const sp = a.st === 'open' && a.adds.length ? '<span class="agxsp"></span>' : ''; /* محاذاة المبالغ مع سطور فيها زر حذف */
+  const row = (t, s, v) => `<div class="agx"><span>${t}<small>${s}</small></span><b>${v}</b></div>`;
+  let h = `<div class="sech">المبلغ المتفق${a.adds.length ? `<span>${agrAddsN(a.adds.length)}</span>` : ''}</div>`
+    + row('الاتفاق الأساسي', (a.quote ? 'اعتُمد ' : 'أُضيف ') + dmy(String(a.at).slice(0, 10)) + (a.quote ? ' من التقرير' : ''), M(a.base, '', 't') + sp)
+    + a.adds.map(x => { const arm = g.xarm === x.id;
+        return row(esc(x.desc), dmy(x.ts.slice(0, 10)) + ' · أُضيفت', `${M(x.amount, '+', 't')}${a.st === 'open' ? `<button class="agxd${arm ? ' arm' : ''}" onclick="agrXDel('${id}','${x.id}')" aria-label="حذف الإضافة">${arm ? 'تأكيد الحذف' : I('trash-2', 15)}</button>` : ''}`); }).join('')
+    + (a.adds.length ? `<div class="agx agxt"><span>المتفق الإجمالي</span><b>${M(a.amount, '', 't')}${sp}</b></div>` : '');
+  if (a.st !== 'open') return h;
+  return h + (g.xf ? `<div class="sub" style="margin:12px 0 4px">إضافة على الاتفاق</div><input id="agxd" placeholder="وصف الإضافة" maxlength="120" value="${esc(g.xd)}" oninput="S.ag.xd=this.value" style="margin-bottom:8px">
+      <input id="agxa" class="qtt" inputmode="decimal" placeholder="المبلغ" value="${esc(g.xa)}" oninput="S.ag.xa=this.value;amtPv(this.value,'apv_agx')" onkeydown="if(event.key==='Enter')agrXSave()">${amtPvHtml(g.xa, 'apv_agx')}<div class="err" id="agxerr"></div>
+      <div class="g21" style="margin-top:10px"><button class="btn2 cu" id="agxsv" onclick="agrXSave()">حفظ الإضافة</button><button class="btn2" onclick="S.ag.xf=false;agrOpen('${id}',true)">إلغاء</button></div>`
+    : `<button class="btn2 agxb" onclick="agrXOpen('${id}')">${I('plus', 15)}إضافة على الاتفاق</button>`);
+}
+function agrXOpen(id) { if (!S.ag) return; Object.assign(S.ag, {xf: true, ed: false, xarm: '', xd: '', xa: ''}); agrOpen(id, true); const e = $('#agxd'); if (e) e.focus(); }
+async function agrXSave() {
+  const g = S.ag, b = $('#agxsv'); if (!g) return;
+  const er = $('#agxerr') || $('#agerr');
+  if (!String(g.xd || '').trim()) { er.textContent = 'اكتب وصف الإضافة'; return; }
+  if (!(API.parseAmt(g.xa) > 0)) { er.textContent = 'اكتب مبلغ الإضافة'; return; }
+  if (b && b.disabled) return; if (b) { b.disabled = true; b.textContent = 'جاري الحفظ…'; }
+  if (!await agrDo('xadd', {id: g.id, desc: g.xd, amount: g.xa}, g.id, 'أُضيفت على الاتفاق') && b) { b.disabled = false; b.textContent = 'حفظ الإضافة'; }
+}
+function agrXDel(id, xid) { if (!S.ag || S.ag.xbusy) return; if (S.ag.xarm !== xid) { S.ag.xarm = xid; return agrOpen(id, true); } S.ag.xbusy = true; agrDo('xdel', {id: id, xid: xid}, id, 'حُذفت الإضافة').then(r => { if (!r && S.ag) S.ag.xbusy = false; }); }
+/* الإصدار 158: صندوق الاتفاق في تفاصيل الفاتورة: المتفق، ودُفع غيرها (المعتمد)، وهذه الدفعة، والمتبقي بعدها (المتفق − المعتمد غيرها − هذه)، وسطر للي تنتظر غيرها.
+   الفاتورة المُعادة: الأرقام للعلم بدون سطر الزيادة لأنها مو دفعة قائمة */
+function agrInvBox(x) {
+  const a = agrById(x.agr); if (!a) return '';
+  const r2 = v => Math.round(v * 100) / 100, oth = r2(a.paid - (x.status === 'ok' ? x.amount : 0)), pendO = r2(a.pend - (x.status === 'review' ? x.amount : 0)), after = r2(a.amount - oth - x.amount), live = x.status === 'ok' || x.status === 'review';
+  return `<div class="agib"><div class="agih">${I('wallet', 16)}<span>مربوطة باتفاق: ${esc(a.item)}</span></div>
+    <div class="sub">${[a.sup, x.pname, a.st !== 'open' ? 'مقفل' : ''].filter(Boolean).map(esc).join(' · ')}</div>
+    <div class="agig"><div><i>المتفق</i>${M(a.amount, '', 't')}</div><div><i>دُفع غيرها</i>${M(oth, '', 't')}</div><div><i>هذه الدفعة</i><b>${M(x.amount, '', 't')}</b></div><div><i>${after < 0 ? 'زيادة بعدها' : 'المتبقي بعدها'}</i><b>${M(Math.abs(after), after < 0 ? '−' : '', 't')}</b></div></div>
+    ${pendO > 0 ? `<div class="sub" style="margin-top:6px">وبانتظار الاعتماد غيرها ${M(pendO, '', 't')}</div>` : ''}
+    ${after < 0 && live ? `<div class="sub agiw" style="margin-top:6px">هذه الدفعة أكثر من المتبقي بـ ${agrN(-after)} ريال</div>` : ''}
+    <button class="btn2 agio" onclick="ovClose();agrOpen('${a.id}')">عرض الاتفاق</button></div>`;
 }
 function agrDel(id) { if (!S.ag || !S.ag.arm) { S.ag.arm = true; return agrOpen(id, true); } agrDo('del', {id: id}, ''); }
 function agrAddOpen(k) {
@@ -3631,7 +3688,7 @@ function openInvD(id) {
   const e = d.employees.find(v => v.id === x.emp);
   S.armed = null;
   ovOpen(`<div class="ivd${invCanEdit(x) ? ' wed' : ''}">${invEditBtn(x, 'd')}<h3>${esc(x.desc)}</h3><div class="amt">${M(x.amount, '', 'big')}</div>${invFixTag(x)}
-    <div class="sub">${esc(e ? e.name : 'أنت')} · ${esc(x.pname || 'عام')}${x.vendor ? ' · ' + esc(x.vendor) : ''} · ${dmyt(x.ts)}</div>${agrInvLine(x)}
+    <div class="sub">${esc(e ? e.name : 'أنت')} · ${esc(x.pname || 'عام')}${x.vendor ? ' · ' + esc(x.vendor) : ''} · ${dmyt(x.ts)}</div>${agrInvBox(x)}
     ${x.warrantyUntil ? `<div class="sub" style="margin-top:4px">ضمان حتى ${dmy(x.warrantyUntil)} · ${wLeft(x.warrantyUntil, d.today)[1]}</div>` : ''}
     ${x.taskDeleted ? `<div class="note info" style="margin-top:8px">${I('info', 16)}<div>كانت فاتورة مهمة «${esc(x.desc)}»، والمهمة حُذفت. الفاتورة وسجلّها باقيان.</div></div>` : ''}
     ${x.status === 'review' && x.kind === 'inv' ? `<div class="grid2" style="margin-top:10px"><button class="btn2 cu" onclick="ovClose();invApprove('${id}')">${I('check', 16, 2.5)}اعتمدها</button><button class="btn2 rd" onclick="ovClose();askInvReturn('${id}')">أعدها</button></div>` : ''}
