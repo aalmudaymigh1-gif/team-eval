@@ -1180,8 +1180,11 @@
       x = x || {};
       const desc = String(x.desc || '').trim().slice(0, 200);
       if (!desc) throw new Error('اكتب وصف المشتريات');
-      const out = await adminDo(k, 'inv_upd', { id: String(id), amount: String(cleanAmount_(x.amount)), desc: desc, project: String(x.project || ''), vendor: String(x.vendor || '').trim(), cat: String(x.cat || ''),
-        paidBy: x.paidBy === 'card' || x.paidBy === 'own' ? x.paidBy : 'cash', warranty: /^\d{4}-\d{2}-\d{2}$/.test(String(x.warranty || '')) ? x.warranty : '' });
+      const a = { id: String(id), amount: String(cleanAmount_(x.amount)), desc: desc, project: String(x.project || ''), vendor: String(x.vendor || '').trim(), cat: String(x.cat || ''),
+        paidBy: x.paidBy === 'card' || x.paidBy === 'own' ? x.paidBy : 'cash', warranty: /^\d{4}-\d{2}-\d{2}$/.test(String(x.warranty || '')) ? x.warranty : '' };
+      /* 161: مرفقات جديدة (صور أو PDF) تنرفع أول وتنضاف للموجودة، والقاعدة تتحقق إنها في المخزن وحدها 6 */
+      if (Array.isArray(x.addShots) && x.addShots.length) { const ps = []; for (const d of x.addShots.slice(0, 6)) ps.push(d && d.pdf ? await pdfUp_(k, '', d.pdf) : await API.apiUploadImg(k, d)); a.addPhotos = ps; }
+      const out = await adminDo(k, 'inv_upd', a);
       return agrAfter_(out, { k: k }, String(id), x.agr === undefined ? undefined : (agrCat_(x.cat) ? x.agr : ''), adminPayload_); /* 145 */
     },
     /* الإصدار 145: الاتفاقات. ربط فاتورة باتفاق بدون تعديل غيره، وعمليات الاتفاق (إضافة، تعديل المبلغ، إقفال، إعادة فتح، حذف) */
@@ -1369,6 +1372,8 @@
     /* v142: موعد مجدول (emp فاضي = بدون موظف)، و«تم الموعد» */
     async apiMeetSet(id, item, emp, due, note, rid) { const r = await rpc('rep_meet_set', { k: CRED.k || '', id: String(id || ''), item: String(item || ''), emp: String(emp || ''), due: String(due || ''), note: String(note || ''), rid: String(rid || '') }); flush(); return r; },
     async apiMeetDone(did) { const r = await rpc('rep_meet_done', { k: CRED.k || '', t: CRED.t || '', did: String(did || '') }); flush(); return r; },
+    /* 161: تكرار تذكير موعد الإنجاز للموظف (10 أو 30 أو 60 أو 180 دقيقة) */
+    async apiDueRem(did, mins) { return rpc('rep_due_rem', { k: CRED.k || '', did: String(did || ''), mins: Number(mins) || 180 }); },
     async apiDueDel(did) { const r = await rpc('rep_due_del', { k: CRED.k || '', did: String(did || '') }); flush(); return r; },
     /* 159: الموظف يطلب تأكيد التركيب على اتفاق (أو يلغي طلبه)، والقائمة تتحدّث */
     async apiAgrInst(id, undo) { const r = await rpc('agr_emp', { t: CRED.t || '', op: undo ? 'icancel' : 'ireq', a: { id: String(id || '') } }); if (!undo) flush(); await agrLoad_(); return r; },

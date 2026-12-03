@@ -1791,6 +1791,8 @@ html:root .agit{margin-top:12px}
 html:root .agin{background:var(--fill)}
 html:root .agiwt .agih{color:var(--amber)}
 html:root .agrqt{font-size:14px;margin-top:8px}
+/* 161: زر «إضافة صورة أو ملف» في تعديل الفاتورة (label بشكل btn2) */
+html:root .ieadd{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:8px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -1800,9 +1802,9 @@ html:root .agrqt{font-size:14px;margin-top:8px}
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=160"></script>
+<script src="api.js?v=161"></script>
 <script>
-const APP_VER = '160';
+const APP_VER = '161';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -3710,7 +3712,7 @@ function invEditBtn(x, from) { return invCanEdit(x) ? `<button class="ivde" aria
 function askInvEdit(id, from) {
   const d = S.data, x = ((d.inv || {}).items || []).find(v => v.id === id);
   if (!invCanEdit(x)) return toastErr('الفاتورة غير موجودة، حدّث الصفحة');
-  if (!S.ie || S.ie.id !== id) S.ie = {id: id, from: from || 'd', amount: String(x.amount), desc: x.desc || '', project: x.project || '', vendor: x.vendor || '', cat: x.cat || '', paidBy: x.paidBy || 'cash', warranty: x.warrantyUntil || '', agr: x.agr || ''};
+  if (!S.ie || S.ie.id !== id) S.ie = {id: id, from: from || 'd', amount: String(x.amount), desc: x.desc || '', project: x.project || '', vendor: x.vendor || '', cat: x.cat || '', paidBy: x.paidBy || 'cash', warranty: x.warrantyUntil || '', agr: x.agr || '', add: []};
   const f = S.ie, ps = (d.projects || []).filter(p => !p.archived || p.id === x.project), e = d.employees.find(v => v.id === x.emp);
   ovOpen(`<label class="shh">تعديل الفاتورة</label>
     <div class="grid2"><input class="qtt" inputmode="decimal" aria-label="المبلغ" placeholder="المبلغ" value="${esc(f.amount)}" oninput="S.ie.amount=this.value;amtPv(this.value,'apv_ie');agrRef()"><input aria-label="المحل" placeholder="المحل" value="${esc(f.vendor)}" oninput="S.ie.vendor=this.value"></div>${amtPvHtml(f.amount, 'apv_ie')}
@@ -3722,9 +3724,47 @@ function askInvEdit(id, from) {
     ${x.emp ? `<div class="sub" style="margin:6px 0 4px">دفعها من</div><div class="segc">${[['cash', 'العهدة'], ['own', 'من حسابه الخاص'], ['card', 'أنا']].map(o => `<button class="${f.paidBy === o[0] ? 'on' : ''}" onclick="S.ie.paidBy='${o[0]}';askInvEdit('${id}')">${o[1]}</button>`).join('')}</div>` : ''}
     <div class="sub" style="margin:6px 0 4px">الضمان حتى (اختياري)</div>
     <div class="iewr"><input type="date" aria-label="الضمان حتى" value="${esc(f.warranty)}" onchange="S.ie.warranty=this.value">${f.warranty ? `<button class="btn2" onclick="S.ie.warranty='';askInvEdit('${id}')">بدون ضمان</button>` : ''}</div>
+    ${ieAttHtml(x)}
     ${e ? `<div class="sub" style="margin-top:8px">يصل ${esc(shortName(e.name))} إشعار بما تغيّر.</div>` : ''}
     <div class="err" id="ieerr"></div>
     <div class="g21"><button class="btn2 cu" id="iebtn" onclick="doInvEdit()">حفظ التعديل</button><button class="btn2" onclick="invEditBack()">إلغاء</button></div>`);
+  ieLoad(x);
+}
+/* الإصدار 161: مرفقات تنضاف من «تعديل الفاتورة» (صورة أو PDF)، إضافة بس، والفاتورة حدها 6. الجديدة في S.ie.add وتنشال بـ× قبل الحفظ */
+const IE_MAX = 6;
+function ieTile(p) {
+  if (isPdfPath(p)) return pdfTile('ملف PDF');
+  return S.ic[p] && S.ic[p] !== 'loading' ? `<img src="${S.ic[p]}" alt="مرفق الفاتورة">` : '<div class="pph" style="width:100%;height:100%;font-size:12px">جاري التحميل…</div>';
+}
+function ieAttHtml(x) {
+  /* قراري: المرفقات تنضاف على المعتمدة بس (اللي تنتظر ممكن ترجع للموظف، وتصحيحه يقبل صوره هو بس) */
+  if (x.status !== 'ok') return `<div class="sub" style="margin:10px 0 4px">تُضاف المرفقات بعد اعتماد الفاتورة.</div>`;
+  const f = S.ie, ph = x.photos || [], k = f.add.length, n = ph.length + k;
+  const note = (!k ? (ph.length ? 'يُضاف إلى المرفقات الحالية ولا يحذفها.' : 'يُضاف المرفق عند الحفظ.') : (k === 1 ? 'المرفق الجديد يُضاف' : k === 2 ? 'المرفقان الجديدان يُضافان' : 'المرفقات الجديدة تُضاف') + ' عند الحفظ' + (ph.length ? '، والمرفقات الحالية لا تُحذف.' : '.'))
+    + (x.emp ? ' إضافة مرفق وحدها لا يصل عنها إشعار للموظف.' : '');
+  return `<div class="sub" style="margin:10px 0 4px">المرفقات (${n} من ${IE_MAX})</div>
+    ${n ? `<div class="shots" id="ieph">${ph.map(p => `<div class="shot${isPdfPath(p) ? ' pdf' : ''}" data-f="${esc(p)}">${ieTile(p)}</div>`).join('')}${f.add.map((d, i) => shotTile(d, `S.ie.add.splice(${i},1);askInvEdit('${x.id}')`, 'مرفق جديد')).join('')}</div>` : ''}
+    ${n < IE_MAX ? `<label class="btn2 ieadd">${I('paperclip', 15)}إضافة صورة أو ملف<input type="file" accept="${ACC_INV}" multiple style="display:none" onchange="pickIe(this)"></label>` : ''}
+    <div class="sub" style="margin-top:4px">${note}</div>`;
+}
+function ieLoad(x) {
+  (x.photos || []).filter(p => !isPdfPath(p) && !S.ic[p]).forEach(async p => {
+    S.ic[p] = 'loading';
+    try { S.ic[p] = await call('apiInvImgAdmin', BOOT.key, x.id, p); } catch (e) { delete S.ic[p]; return; }
+    const el = document.querySelector('#ieph [data-f="' + p + '"]'); if (el) el.innerHTML = ieTile(p);
+  });
+}
+async function pickIe(input) {
+  const files = Array.from(input.files || []); input.value = '';
+  const f = S.ie, x = f && invList().find(v => v.id === f.id); if (!x) return;
+  let cut = false;
+  for (const v of files) {
+    if ((x.photos || []).length + f.add.length >= IE_MAX) { cut = true; break; }
+    try { const d = await shotFrom(v); if ((x.photos || []).length + f.add.length < IE_MAX) f.add.push(d); else cut = true; } catch (e) { toastErr(e); }
+  }
+  if (cut) toastErr('الحد ' + IE_MAX + ' مرفقات للفاتورة');
+  const b = $('#iebtn');
+  if (S.ie === f && b && !b.disabled) askInvEdit(f.id);
 }
 function invEditBack() { const f = S.ie; S.ie = null; if (f && f.from === 'd') openInvD(f.id); else ovClose(); }
 async function doInvEdit() {
@@ -3737,12 +3777,13 @@ async function doInvEdit() {
   if (x.project && !f.project) return err('اختر المشروع');
   const same = amt === x.amount && f.desc.trim() === (x.desc || '') && f.project === (x.project || '') && f.vendor.trim() === (x.vendor || '') && f.cat === (x.cat || '') && (!x.emp || f.paidBy === (x.paidBy || 'cash')) && f.warranty === (x.warrantyUntil || '');
   const ag = agrVal(f), agSame = ag === (x.agr || '');
-  if (same && agSame) return err('لم يتغيّر شيء');
+  const add = f.add || [];
+  if (same && agSame && !add.length) return err('لم يتغيّر شيء');
   if (b && b.disabled) return;
   if (b) { b.disabled = true; b.textContent = 'جاري الحفظ…'; }
   try {
     /* 145: تغيير الاتفاق وحده لا يمر على inv_upd (بدون إشعار «عُدّلت فاتورتك») */
-    S.data = same ? await call('apiInvAgr', BOOT.key, f.id, ag) : await call('apiInvUpd', BOOT.key, f.id, {amount: f.amount, desc: f.desc, project: f.project, vendor: f.vendor, cat: f.cat, paidBy: f.paidBy, warranty: f.warranty, agr: ag});
+    S.data = same && !add.length ? await call('apiInvAgr', BOOT.key, f.id, ag) : await callT(add.length ? 120000 + Math.round(add.reduce((n, d) => n + (d && d.pdf ? d.pdf.size : String(d || '').length * 0.75), 0) / 1048576 * 15000) : 30000, 'apiInvUpd', BOOT.key, f.id, {amount: f.amount, desc: f.desc, project: f.project, vendor: f.vendor, cat: f.cat, paidBy: f.paidBy, warranty: f.warranty, agr: ag, addShots: add}); /* 161 */
     const ae = S.data.__agrErr; S.ie = null; ovClose(); renderAdmin();
     if (f.from === 'd') openInvD(f.id);
     if (ae) toastErr('حُفظ التعديل، وتعذّر ربطها بالاتفاق'); else toast('تم حفظ التعديل');
@@ -6246,9 +6287,13 @@ function duOpen(id, j, kind) {
   if (on) { day = nfDay(on.due); time = duHM(on.due); }
   else { const n = Date.now(), h = +duHM(n).slice(0, 2) + 3 + (duHM(n).slice(3) !== '00' ? 1 : 0); if (h <= 20) { day = nfDay(n); time = String(h).padStart(2, '0') + ':00'; } else { day = duDayAdd(nfDay(n), 1); time = '12:00'; } }
   const e0 = on ? (on.emp === 'admin' ? '' : on.emp) : '';
-  RP.du = {id: id, item: item, did: on ? on.id : '', emp0: e0, day: day, time: time, dx: false, emp: on ? e0 : duEmpDef(r, item), err: '', busy: false, arm: false, rid: duRid(), kind: mt ? 'meet' : 'due', note: on && mt ? on.note || '' : ''};
+  const rm0 = on && !mt && DU_REM.some(o => o[0] === on.rem) ? on.rem : 180; /* 161 */
+  RP.du = {id: id, item: item, did: on ? on.id : '', emp0: e0, day: day, time: time, dx: false, emp: on ? e0 : duEmpDef(r, item), err: '', busy: false, arm: false, rid: duRid(), kind: mt ? 'meet' : 'due', note: on && mt ? on.note || '' : '', rem: rm0, rem0: rm0};
   duDraw();
 }
+/* الإصدار 161: تكرار تذكير موعد الإنجاز للموظف وقت الدوام (الافتراضي كل 3 ساعات). التنبيه الأخير قبل الموعد بساعة دايماً */
+const DU_REM = [[180, 'كل 3 ساعات'], [60, 'كل ساعة'], [30, 'كل 30 دقيقة'], [10, 'كل 10 دقائق']];
+function duRemLbl(m) { return (DU_REM.find(o => o[0] === m) || DU_REM[0])[1]; }
 function duSet(k, v) { const f = RP.du; if (!f || f.busy) return; f[k] = v; f.err = ''; f.arm = false; f.rid = duRid(); duDraw(); }
 function duDayChips(f, set) {
   const t = nfDay(Date.now()), days = [[t, 'اليوم'], [duDayAdd(t, 1), 'غداً'], [duDayAdd(t, 2), 'بعد غد']], oth = f.dx || !days.some(x => x[0] === f.day);
@@ -6268,7 +6313,7 @@ function duDraw() {
     <small>${ra > Date.now() + 6e4 ? `${f.emp ? 'يصلكما' : 'يصلك'} تذكير ${esc(duWhen(ra))}${hr ? '، وتنبيه قبل الموعد بساعة' : ''}` : hr ? `${f.emp ? 'يصلكما' : 'يصلك'} تنبيه قبل الموعد بساعة` : 'الموعد قريب، بدون تذكير'}</small>
     <small>لا تُسجَّل مخالفة تلقائياً. عند الموعد يظهر زر «تم الموعد»${f.emp ? ' للموظف ولك' : ''}</small>
     ${f.did && f.emp0 && f.emp !== f.emp0 ? `<small>يُلغى الموعد عن ${esc(nm(f.emp0))} ويصله إشعار</small>` : ''}</div>` : `<div class="dupv"><div><b>${esc(nm(f.emp))}</b>: <span>${esc(duWhen(ms))}</span></div>
-    <small>${wa > Date.now() + 6e4 ? `يصله تذكير كل 3 ساعات وقت الدوام، وتنبيه أخير ${esc(duWhen(wa))}` : 'يصله التنبيه الأخير الآن'}، ويصلك إشعار معه</small>
+    <small>${wa > Date.now() + 6e4 ? `يصله تذكير ${duRemLbl(f.rem)} وقت الدوام${f.rem < 60 ? ' حتى الموعد' : ''}، وتنبيه أخير ${esc(duWhen(wa))}` : `يصله التنبيه الأخير الآن ويصلك إشعار معه${f.rem < 60 ? '، ثم يصله تذكير ' + duRemLbl(f.rem) + ' وقت الدوام حتى الموعد' : ''}`}${wa > Date.now() + 6e4 ? '، ويصلك إشعار معه' : ''}</small>
     <small>إذا ما أنجزه قبل الموعد تنزل عليه مخالفة «متابعة الأعمال الموكلة» تلقائياً، وتقدر تتراجع عنها من صفحة التقييم</small>
     ${f.did && f.emp !== f.emp0 ? `<small>ينلغي الموعد عن ${esc(nm(f.emp0))} ويصله إشعار</small>` : ''}</div>`;
   ovOpen(`<label class="shh">${mt ? (f.did ? 'تعديل الموعد المجدول' : 'تحديد موعد مجدول') : f.did ? 'تعديل موعد الإنجاز' : 'تحديد موعد الإنجاز'}</label>
@@ -6278,6 +6323,7 @@ function duDraw() {
     ${duDayChips(f, 'duSet')}
     <div class="qlab">${I('user', 14)}الموظف المسؤول</div>
     <div class="qch">${es.map(e => `<button class="${f.emp === e.id ? 'on' : ''}" onclick="duSet('emp','${e.id}')">${esc(shortName(e.name))}</button>`).join('')}${mt ? `<button class="${!f.emp ? 'on' : ''}" onclick="duSet('emp','')">بدون موظف</button>` : ''}</div>
+    ${mt ? '' : `<div class="qlab">${I('bell', 14)}تكرار التذكير</div><div class="qch durem">${DU_REM.map(o => `<button class="${f.rem === o[0] ? 'on' : ''}" onclick="duSet('rem',${o[0]})">${o[1]}</button>`).join('')}</div>`}
     ${pv}
     <div class="err">${esc(f.err)}</div>
     <button class="btn2 cu qbig" ${f.busy ? 'disabled' : ''} onclick="duSave()">${f.busy && !f.arm ? 'جاري الحفظ…' : I(mt ? 'calendar' : 'alarm-clock', 17) + (f.did || mt ? 'حفظ الموعد' : 'تحديد الموعد')}</button>
@@ -6293,11 +6339,21 @@ async function duSave() {
   let res;
   try { res = (f.kind === 'meet' ? await call('apiMeetSet', f.id, f.item, f.emp, f.day + ' ' + f.time, f.note || '', f.rid) : await call('apiDueSet', f.id, f.item, f.emp, f.day + ' ' + f.time, f.rid)) || {}; }
   catch (e) { f.busy = false; f.err = String(e); if (RP.du === f) duDraw(); else toastErr(e); return; }
+  /* 161: التكرار ينحفظ بعد الموعد. الموعد الجديد (أو لموظف ثاني) يبدأ بالافتراضي، والقديم بنفس تكراره */
+  let remSaved = false, remErr = false;
+  if (f.kind !== 'meet' && res.id && !res.dup && f.rem !== (res.ext || res.same ? f.rem0 : 180)) {
+    try { await call('apiDueRem', res.id, f.rem); remSaved = true; } catch (e) { remErr = true; }
+  }
   RP.du = null; ovClose();
   try { await rpTickReload(); } catch (e) {}
+  if (f.kind !== 'meet' && res.dup) { /* 161: الطلب وصل قبل وضاع رده: التكرار على الموعد الشغّال لو يختلف */
+    const r2 = (RP.reps || []).find(x => x.id === f.id), d2 = r2 && duOf(r2, f.item);
+    if (d2 && d2.st === 'on' && d2.kind !== 'meet' && (d2.rem || 180) !== f.rem) { try { await call('apiDueRem', d2.id, f.rem); await rpTickReload(); } catch (e) { remErr = true; } }
+  }
   rpRerender();
   const nm = shortName(((S.data.employees || []).find(e => e.id === f.emp) || {}).name || '');
-  toast(res.same ? 'الموعد نفسه، ما تغيّر شي' : res.dup || (f.kind === 'meet' && !f.emp) ? 'تم حفظ الموعد' : (res.ext ? 'تغيّر الموعد، ووصل ' : 'تحدّد الموعد، ووصل ') + nm + ' إشعار');
+  if (remErr) toastErr(res.same ? 'تعذّر حفظ تكرار التذكير' : 'حُفظ الموعد، وتعذّر حفظ تكرار التذكير');
+  else toast(res.same ? (remSaved ? 'تم حفظ تكرار التذكير' : 'الموعد نفسه، ما تغيّر شي') : res.dup || (f.kind === 'meet' && !f.emp) ? 'تم حفظ الموعد' : (res.ext ? 'تغيّر الموعد، ووصل ' : 'تحدّد الموعد، ووصل ') + nm + ' إشعار');
 }
 async function duDel() {
   const f = RP.du; if (!f || f.busy || !f.did) return;
