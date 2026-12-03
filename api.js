@@ -82,11 +82,13 @@
   /* الإصدار 145: اتفاقات المقاولين والفنيين. قائمة مستقلة (agr_list في القاعدة)، وفشلها لا يوقف التحميل */
   let AGR = [], AGRMAP = {};
   /* 146: الاتفاق يُربط بفاتورة «أجور» أو «مواد» (اتفاقات التفصيل والتوريد تُسجَّل مواد) */
-  const agrCat_ = c => c === 'wage' || c === 'mat';
+  const agrCat_ = c => c === 'wage' || c === 'mat' || c === 'supinst'; /* 159: «توريد وتركيب» مثل index.html agrCat */
   function agrNorm_(l) {
     AGR = (Array.isArray(l) ? l : []).map(a => ({ id: String(a.id), project: String(a.project || ''), item: String(a.item || ''), sup: String(a.sup || ''), unit: String(a.unit || ''), dur: String(a.dur || ''),
       amount: Number(a.amount) || 0, base: a.base !== undefined && a.base !== null && a.base !== '' ? Number(a.base) || 0 : Number(a.amount) || 0, /* 158: المتفق = الأساسي + الإضافات */
       adds: (Array.isArray(a.adds) ? a.adds : []).map(x => ({ id: String(x.id), desc: String(x.desc || ''), amount: Number(x.amount) || 0, ts: String(x.ts || '') })),
+      inst: !!a.inst, instSet: a.instSet === true || a.instSet === false ? a.instSet : null, instDone: String(a.instDone || ''), /* 159: التركيب */
+      instReq: a.instReq && a.instReq.by ? { by: String(a.instReq.by), name: String(a.instReq.name || ''), at: Number(a.instReq.at) || 0 } : null,
       st: a.st === 'closed' ? 'closed' : 'open', quote: String(a.quote || ''), at: String(a.at || ''), paid: Number(a.paid) || 0, pend: Number(a.pend) || 0,
       pays: (Array.isArray(a.pays) ? a.pays : []).map(p => ({ id: String(p.id), amount: Number(p.amount) || 0, st: String(p.st || ''), ts: String(p.ts || ''), desc: String(p.desc || ''), emp: String(p.emp || ''), paidBy: String(p.paidBy || '') })),
       mine: (Array.isArray(a.mine) ? a.mine : []).map(String) }));
@@ -1368,6 +1370,8 @@
     async apiMeetSet(id, item, emp, due, note, rid) { const r = await rpc('rep_meet_set', { k: CRED.k || '', id: String(id || ''), item: String(item || ''), emp: String(emp || ''), due: String(due || ''), note: String(note || ''), rid: String(rid || '') }); flush(); return r; },
     async apiMeetDone(did) { const r = await rpc('rep_meet_done', { k: CRED.k || '', t: CRED.t || '', did: String(did || '') }); flush(); return r; },
     async apiDueDel(did) { const r = await rpc('rep_due_del', { k: CRED.k || '', did: String(did || '') }); flush(); return r; },
+    /* 159: الموظف يطلب تأكيد التركيب على اتفاق (أو يلغي طلبه)، والقائمة تتحدّث */
+    async apiAgrInst(id, undo) { const r = await rpc('agr_emp', { t: CRED.t || '', op: undo ? 'icancel' : 'ireq', a: { id: String(id || '') } }); if (!undo) flush(); await agrLoad_(); return r; },
     async apiDueReq(did, due, note, undo) { const r = await rpc('rep_due_req', { t: CRED.t || '', did: String(did || ''), due: String(due || ''), note: String(note || ''), undo: !!undo }); if (!undo) flush(); return r; },
     async apiDueRev(did, ok, note) { const r = await rpc('rep_due_rev', { k: CRED.k || '', did: String(did || ''), ok: !!ok, note: String(note || '') }); flush(); return r; },
     async apiAlertSeen(id) { const r = await rpc('alert_seen', { t: CRED.t || '', id: String(id || '') }); flush(); return r; },
