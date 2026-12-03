@@ -1800,9 +1800,9 @@ html:root .agrqt{font-size:14px;margin-top:8px}
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=159"></script>
+<script src="api.js?v=160"></script>
 <script>
-const APP_VER = '159';
+const APP_VER = '160';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -4739,6 +4739,8 @@ function foldCard(key, icon, title, meta, body, def, cls) {
 }
 function foTog(k, def) {
   S.fo = S.fo || {}; S.fo[k] = !(k in S.fo ? S.fo[k] : !!def);
+  /* الإصدار 160: قائمة الاتفاقات نافذة، فالقسم المطوي داخلها يعيد رسم النافذة نفسها مو الصفحة اللي تحتها */
+  if (S.agBack && document.querySelector('#ov .aglist')) return agrProjOpen(S.agBack);
   /* الإصدار 131: صفحات المدير ترسم الجزء نفسه بس عشان ما يرجع التمرير فوق */
   if (BOOT.page === 'admin' && !S.preview && !NF.open) { if (S.view === 'rec') return renderRec(); if (S.view === 'task' && (RP.open || RP.hist)) return rpRerender(); if (S.view === 'team') return renderTeam(); if (S.view === 'fin') return renderFin(); }
   redrawAny();
