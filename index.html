@@ -1793,6 +1793,10 @@ html:root .agiwt .agih{color:var(--amber)}
 html:root .agrqt{font-size:14px;margin-top:8px}
 /* 161: زر «إضافة صورة أو ملف» في تعديل الفاتورة (label بشكل btn2) */
 html:root .ieadd{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:8px;cursor:pointer}
+/* 162: سطر البند في «حسب البند» زر يفتح فواتيره */
+html:root button.cbr{display:block;width:100%;background:none;border:0;padding:6px 0;margin:0;min-height:44px;text-align:inherit;color:inherit;font:inherit;cursor:pointer}
+html:root button.cbr .cbl svg{vertical-align:-2px;margin-inline-start:4px;color:var(--muted)}
+html:root button.cbr+button.cbr{margin-top:0}
 </style>
 </head>
 <body>
@@ -1802,9 +1806,9 @@ html:root .ieadd{display:flex;align-items:center;justify-content:center;gap:6px;
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=161"></script>
+<script src="api.js?v=162"></script>
 <script>
-const APP_VER = '161';
+const APP_VER = '162';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -3669,7 +3673,7 @@ function invDaysHtml(list, showEmp, noProj, lim, allLabel, fold) {
   return h + (more || (S.fx.all && L.length > lim && days.length > 1) ? `<button class="dtog dya" onclick="S.fx.all=!S.fx.all;renderFin()">${S.fx.all ? 'أقل' : allLabel + ' (' + L.length + ')'}</button>` : '');
 }
 /* الإصدار 105: بند الفاتورة. اختياري، والضغط على المختار يشيله */
-const INV_CATS = [['mat', 'مواد'], ['tool', 'عدة'], ['food', 'أكل وشرب'], ['move', 'نقل'], ['wage', 'أجور'], ['supinst', 'توريد وتركيب'] /* 159 */, ['other', 'أخرى']];
+const INV_CATS = [['mat', 'مواد'], ['tool', 'عدة'], ['food', 'أكل وشرب'], ['move', 'نقل'], ['wage', 'أجور'], ['supinst', 'توريد وتركيب'] /* 159 */, ['maint', 'صيانة'] /* 162: بدون اتفاقات */, ['other', 'أخرى']];
 /* الإصدار 116: «راتب موظف» بند في فاتورة الموظف بس (يختار مين)، ولما تنعتمد تنحسب دفعة من راتب الشخص */
 const SAL_CAT = ['sal', 'راتب موظف'];
 function catName(c) { const o = INV_CATS.concat([SAL_CAT]).find(v => v[0] === c); return o ? o[1] : ''; }
@@ -3704,7 +3708,17 @@ function catBreak(list) {
   list.forEach(x => { const c = catName(x.cat) ? x.cat : ''; by[c] = (by[c] || 0) + x.amount; });
   if (!tot || !Object.keys(by).some(c => c)) return '';
   const rows = INV_CATS.concat([['', 'بدون بند']]).filter(o => by[o[0]]).sort((a, b) => by[b[0]] - by[a[0]]);
-  return `<div class="sech">حسب البند</div><div class="card catb">${rows.map(o => { const p = Math.round(by[o[0]] / tot * 100); return `<div class="cbr"><div class="cbl"><span>${o[1]}</span><span>${M(by[o[0]], '', 't')} · <bdi dir="ltr">${p}%</bdi></span></div><div class="cbt"><i class="${o[0] ? '' : 'n'}" style="width:${Math.max(p, 1)}%"></i></div></div>`; }).join('')}</div>`;
+  return `<div class="sech">حسب البند</div><div class="card catb">${rows.map(o => { const p = Math.round(by[o[0]] / tot * 100); return `<button class="cbr" onclick="finCatOpen('${o[0]}')"><div class="cbl"><span>${o[1]}</span><span>${M(by[o[0]], '', 't')} · <bdi dir="ltr">${p}%</bdi>${I('chevron-left', 14)}</span></div><div class="cbt"><i class="${o[0] ? '' : 'n'}" style="width:${Math.max(p, 1)}%"></i></div></button>`; }).join('')}</div>`;
+}
+/* الإصدار 162: الضغط على بند في «حسب البند» (صفحة المشروع في المالية) يفتح فواتيره المعتمدة في المشروع، الأحدث أول، والفاتورة تنفتح منها */
+function finCatOpen(c) {
+  const k = (S.fx || {}).proj; if (k == null) return;
+  /* نفس فواتير السطر في catBreak (finCtx فيها اسم الموظف)، ومقسومة بالأيام مثل قائمة المشروع بدون حد */
+  const L = finCtx().items.filter(x => x.kind === 'inv' && x.status === 'ok' && (x.project || '') === k && (catName(x.cat) ? x.cat : '') === c), n = L.length;
+  const t = L.reduce((a, x) => a + x.amount, 0), nm = c ? catName(c) : 'بدون بند';
+  ovOpen(`<label class="shh">${esc(nm)}</label><div class="sub" style="margin:-6px 0 10px">${esc(projName(k))} · ${M(t, '', 't')} · ${n === 1 ? 'فاتورة واحدة' : n === 2 ? 'فاتورتان' : n + (n > 10 ? ' فاتورة' : ' فواتير')}</div>
+    <div class="fvl">${invDaysHtml(L, true, true, Infinity, '')}</div>
+    <button class="clsb" onclick="ovClose()">إغلاق</button>`);
 }
 /* الإصدار 108: تعديل الفاتورة كاملة من المدير. القلم في زاوية بطاقة الفاتورة وتفاصيلها، والموظف يوصله إشعار بأي تعديل */
 function invCanEdit(x) { return BOOT.page === 'admin' && !S.preview && x && x.kind === 'inv' && (x.status === 'review' || x.status === 'ok'); }
