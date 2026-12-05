@@ -1797,6 +1797,11 @@ html:root .ieadd{display:flex;align-items:center;justify-content:center;gap:6px;
 html:root button.cbr{display:block;width:100%;background:none;border:0;padding:6px 0;margin:0;min-height:44px;text-align:inherit;color:inherit;font:inherit;cursor:pointer}
 html:root button.cbr .cbl svg{vertical-align:-2px;margin-inline-start:4px;color:var(--muted)}
 html:root button.cbr+button.cbr{margin-top:0}
+/* 163: البنوك في الإعدادات، وأزرار البنك في المطابقة */
+html:root .bkac{display:flex;gap:8px;flex-shrink:0}
+html:root .bkadd{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:12px}
+html:root .bkn{margin-top:8px}
+html:root .qch.cdbk{margin:0 0 10px}
 </style>
 </head>
 <body>
@@ -1806,9 +1811,9 @@ html:root button.cbr+button.cbr{margin-top:0}
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=162"></script>
+<script src="api.js?v=163"></script>
 <script>
-const APP_VER = '162';
+const APP_VER = '163';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -2917,6 +2922,43 @@ function closePreview() { S.preview = null; renderAdmin(); toTop(); }
 
 function addDays(s, n) { const d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
 
+/* الإصدار 163: صفحة «البنوك» في الإعدادات: الاسم، ومع مين البطاقة، وعدد الفواتير. الحذف لبنك بدون فواتير ولا مع موظف، بضغطتين */
+function bankRowV(d) { const n = (d.banks || []).length; return !d.banks ? '' : n === 0 ? 'لا توجد بنوك' : n === 1 ? 'بنك واحد' : n === 2 ? 'بنكان' : n + (n > 10 ? ' بنكاً' : ' بنوك'); }
+function bankWho(d, b) { const es = (d.employees || []).filter(e => (d.empBank || {})[e.id] === b.id).map(e => shortName(e.name)); return es.length ? 'البطاقة مع ' + es.join(' و') : 'البطاقة معك'; }
+function bankPageHtml(d) {
+  if (!d.banks) return `<div class="card"><div class="sub">تعذّر تحميل البنوك، حدّث الصفحة.</div></div>`;
+  const L = d.banks, nTx = n => n === 0 ? 'بدون فواتير' : n === 1 ? 'فاتورة واحدة' : n === 2 ? 'فاتورتان' : n + (n > 10 ? ' فاتورة' : ' فواتير');
+  const canDel = b => !b.legacy && !b.n && !(d.employees || []).some(e => (d.empBank || {})[e.id] === b.id);
+  return `${L.length ? `<div class="card">${L.map((b, i) => `<div class="trow"${i === L.length - 1 ? ' style="border-bottom:0"' : ''}><div class="n"><b>${esc(b.name)}</b><small>${esc(bankWho(d, b))} · ${nTx(b.n)}</small></div><div class="bkac">${canDel(b) ? `<button class="btn2 rd" onclick="bankDel('${b.id}')">${S.armed === 'bk' + b.id ? 'تأكيد الحذف' : 'حذف'}</button>` : ''}<button class="btn2" onclick="bankForm('${b.id}')">تعديل الاسم</button></div></div>`).join('')}</div>` : ''}
+    <button class="btn2 cu bkadd" onclick="bankForm('')">${I('plus', 16)}إضافة بنك</button>
+    <div class="sub bkn">يظهر الاسم في «من الدافع؟» لديك، ولدى الموظف الذي معه بطاقة البنك بدلاً من «المدير العام». البنك الذي عليه فواتير لا يُحذف.</div>`;
+}
+function bankForm(id) {
+  const b = bankList().find(v => v.id === id);
+  ovOpen(`<label class="shh">${b ? 'تعديل اسم البنك' : 'إضافة بنك'}</label>
+    <input id="bkname" maxlength="40" placeholder="اسم البنك" value="${esc(b ? b.name : '')}">
+    <div class="err" id="bkerr"></div>
+    <div class="g21"><button class="btn2 cu" id="bkbtn" onclick="bankSave('${id}')">حفظ</button><button class="btn2" onclick="ovClose()">إلغاء</button></div>`);
+  setTimeout(() => { const i = $('#bkname'); if (i) i.focus(); }, 50);
+}
+async function bankSave(id) {
+  const nm = ($('#bkname') || {}).value || '', b = $('#bkbtn');
+  if (!nm.trim()) return $('#bkerr').textContent = 'اكتب اسم البنك';
+  if (b && b.disabled) return; if (b) { b.disabled = true; b.textContent = 'جاري الحفظ…'; }
+  try { const o = await call('apiBank', BOOT.key, id ? 'ren' : 'add', id ? {id: id, name: nm} : {name: nm}); S.data = o.d; ovClose(); renderAdmin(); toast(id ? 'تم تعديل الاسم' : 'تمت إضافة البنك'); }
+  catch (e) { if (b) { b.disabled = false; b.textContent = 'حفظ'; } $('#bkerr').textContent = String(e && e.message ? e.message : e); }
+}
+async function bankDel(id) {
+  if (S.armed !== 'bk' + id) { S.armed = 'bk' + id; return renderAdmin(); }
+  S.armed = null;
+  try { const o = await call('apiBank', BOOT.key, 'del', {id: id}); S.data = o.d; renderAdmin(); toast('تم حذف البنك'); }
+  catch (e) { renderAdmin(); toastErr(e); }
+}
+async function setEmpBank(emp, bank, sel) {
+  if (sel) sel.disabled = true;
+  try { const o = await call('apiBank', BOOT.key, 'emp', {emp: emp, bank: bank}); S.data = o.d; renderAdmin(); toast(bank ? 'البطاقة مع الموظف: ' + bankNm(bank) : 'لا توجد بطاقة مع الموظف'); }
+  catch (e) { if (sel) sel.disabled = false; renderAdmin(); toastErr(e); }
+}
 function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
@@ -2977,10 +3019,15 @@ function wLeft(until, today) {
   const m = Math.floor(n / 30.4);
   return ['ok', 'المتبقي ' + (m === 1 ? 'شهر واحد' : m === 2 ? 'شهران' : m + (m <= 10 ? ' أشهر' : ' شهراً'))];
 }
+/* الإصدار 163: البنوك بأسمائها. البطاقة = اسم بنكها (bankName من القاعدة)، و«بطاقتي/المدير العام» لو ما تحمّلت */
+function bankList() { return (S.data && S.data.banks) || []; }
+function bankNm(id) { const b = bankList().find(v => v.id === id); return b ? b.name : ''; }
+function cardLbl(x, me) { return x.bankName || bankNm(x.bank) || (me ? 'بطاقتي' : 'المدير العام'); }
+function bankDef() { const L = bankList(), v = lsGet('tf_bank'); return L.some(b => b.id === v) ? v : ((L[0] || {}).id || ''); }
 function wBadge(x) {
   const me = BOOT.page === 'admin' && !S.preview;
   let b = '';
-  if (x.kind === 'inv' && x.paidBy === 'card') b = '<span class="cb">' + (me ? 'بطاقتي' : 'المدير العام') + '</span>';
+  if (x.kind === 'inv' && x.paidBy === 'card') b = '<span class="cb">' + esc(cardLbl(x, me)) + '</span>';
   else if (x.kind === 'inv' && x.paidBy === 'own') b = '<span class="ob">' + (me ? 'من حسابه الخاص' : 'من حسابي الخاص') + '</span>';
   else if (me && x.kind === 'inv' && x.emp && (x.paidBy || 'cash') === 'cash') b = '<span class="gb">من العهدة</span>'; /* الإصدار 95 */
   return b + (x.warrantyUntil ? '<span class="wb">ضمان</span>' : '');
@@ -3148,7 +3195,7 @@ function renderFin() {
   let h = `<div class="pg pg-fin"><div class="pside"><div class="fxs two fft">
       ${rv.length ? `<button class="due tap" onclick="openFinRv()"><b>تنتظر اعتمادك</b>${M(rvSum)}<small>${cnt(rv.length, 'فاتورة واحدة', 'فاتورتين', 'فواتير', 'فاتورة')}</small><span class="chv">${I('chevron-left', 14)}</span></button>` : `<div><b>تنتظر اعتمادك</b>${M(0)}<small>لا توجد فواتير تنتظر</small></div>`}
       <button class="tap" onclick="openFinExp()"><b>مصاريف ${esc(d.month)}</b>${M(exp)}<small>${okM.length ? cnt(okM.length, 'فاتورة واحدة', 'فاتورتين', 'فواتير', 'فاتورة') : 'لا توجد فواتير'}</small><span class="chv">${I('chevron-left', 14)}</span></button>
-    </div>${cdAll.length ? `<div class="fxa fcd"><button class="r cdb" onclick="openFinCard()"><span class="ci">${I('credit-card', 16)}</span>مشتريات بطاقتي<em>${cdUn ? cdUn + ' بانتظار المطابقة' : 'كلها مطابقة'}${I('chevron-left', 15)}</em></button></div>` : ''}`;
+    </div>${cdAll.length ? `<div class="fxa fcd"><button class="r cdb" onclick="openFinCard()"><span class="ci">${I('credit-card', 16)}</span>مشتريات البطاقات<em>${cdUn ? cdUn + ' بانتظار المطابقة' : 'كلها مطابقة'}${I('chevron-left', 15)}</em></button></div>` : ''}`;
   /* الإصدار 106: مشتريات بطاقتي، للمطابقة مع كشف البنك (من 132 داخل بطاقة المصاريف فوق) */
   const nAct = (d.projects || []).filter(p => !p.archived).length;
   /* الإصدار 97: «الفواتير | المشاريع». الفواتير أول، من الأحدث، بفلتر المشروع والموظف والحالة */
@@ -3202,7 +3249,10 @@ async function projMove(id, dir) {
 function cardInv(c) { return c.items.filter(x => x.kind === 'inv' && x.status === 'ok' && x.paidBy === 'card'); }
 function ymName(mk) { return MONTHS_AR[Number(mk.slice(5, 7)) - 1] + ' ' + mk.slice(0, 4); }
 function renderFinCard(c) {
-  const d = c.d, all = cardInv(c), months = [...new Set(all.map(x => x.ts.slice(0, 7)))].sort().reverse();
+  /* الإصدار 163: كل بنك مطابقته مع كشفه لحاله. الافتراضي أول بنك عليه مشتريات */
+  const bks = bankList(), lg = (bks.find(b => b.legacy) || {}).id || '', bkOf = x => x.bank || lg, allC = cardInv(c);
+  const cb = bks.some(b => b.id === S.fx.cdb) ? S.fx.cdb : ((bks.find(b => allC.some(x => bkOf(x) === b.id && !x.matched)) || bks.find(b => allC.some(x => bkOf(x) === b.id)) || bks[0] || {}).id || '');
+  const d = c.d, all = bks.length ? allC.filter(x => bkOf(x) === cb) : allC, months = [...new Set(all.map(x => x.ts.slice(0, 7)))].sort().reverse();
   const cm = S.fx.cdm === 'all' ? 'all' : months.includes(S.fx.cdm) ? S.fx.cdm : months.includes(c.mk) ? c.mk : (months[0] || 'all');
   const inM = all.filter(x => cm === 'all' || x.ts.slice(0, 7) === cm), un = S.fx.cdf === 'un';
   const sum = L => Math.round(L.reduce((a, x) => a + x.amount, 0) * 100) / 100;
@@ -3210,7 +3260,7 @@ function renderFinCard(c) {
   /* الإصدار 132: الملخص (طابقتها، المتبقي) والفلتر ثابتين فوق وانت تنزل. المجموع في السطر تحت */
   const pc = inM.length ? Math.round(ok.length / inM.length * 100) : 0;
   const nInv = n => n + (n > 10 ? ' فاتورة' : n > 2 ? ' فواتير' : n === 2 ? ' فاتورتين' : ' فاتورة');
-  let h = finBackBtn() + `<div class="fxh"><h2>مشتريات بطاقتي</h2><span>${inM.length || ''}</span></div>
+  let h = finBackBtn() + `<div class="fxh"><h2>مشتريات البطاقات</h2><span>${inM.length || ''}</span></div>${bks.length > 1 ? `<div class="qch cdbk">${bks.map(b => `<button class="${b.id === cb ? 'on' : ''}" onclick="S.fx.cdb='${b.id}';renderFin()">${esc(b.name)}</button>`).join('')}</div>` : ''}
     <div class="cdtop"><div class="cdpg"><span>طابقتها <b>${M(sum(ok), '', 't')}</b> <small>${ok.length} من ${inM.length}</small></span><span>المتبقي <b>${M(sum(no), '', 't')}</b> <small>${no.length ? nInv(no.length) : 'لم يتبقَّ شيء'}</small></span></div>
     <div class="slbar cdbar"><i style="width:${pc}%"></i></div>
     <div class="fvf cdfl"><select aria-label="الشهر" onchange="S.fx.cdm=this.value;renderFin()">${months.map(m => `<option value="${m}" ${cm === m ? 'selected' : ''}>${ymName(m)}</option>`).join('')}<option value="all" ${cm === 'all' ? 'selected' : ''}>كل الشهور</option></select>
@@ -3273,7 +3323,7 @@ function exportCsv(k, scope) {
   const mk = S.data.today.slice(0, 7), PB = {card: 'بطاقتي', own: 'من حسابه الخاص', cash: 'العهدة'};
   const list = S.data.inv.items.filter(x => x.kind === 'inv' && x.status === 'ok' && (x.project || '') === k && (scope !== 'm' || x.ts.slice(0, 7) === mk)).sort((a, b) => a.ts < b.ts ? -1 : 1);
   const rows = [['التاريخ', 'الوقت', 'الوصف', 'المبلغ', 'البند', 'الدافع', 'الموظف', 'المحل', 'طابقتها مع البنك']];
-  list.forEach(x => rows.push([x.ts.slice(0, 10), x.ts.slice(11, 16), x.desc, x.amount, catName(x.cat), PB[x.paidBy] || '', x.ename || 'المدير العام', x.vendor || '', x.paidBy === 'card' ? (x.matched ? 'نعم' : 'لا') : '']));
+  list.forEach(x => rows.push([x.ts.slice(0, 10), x.ts.slice(11, 16), x.desc, x.amount, catName(x.cat), x.paidBy === 'card' ? cardLbl(x, true) : PB[x.paidBy] || '', x.ename || 'المدير العام', x.vendor || '', x.paidBy === 'card' ? (x.matched ? 'نعم' : 'لا') : '']));
   rows.push(['', '', 'المجموع', Math.round(list.reduce((a, x) => a + x.amount, 0) * 100) / 100, '', '', '', '', '']);
   return {n: list.length, name: 'فواتير-' + projName(k).replace(/[\\/:*?"<>|\s]+/g, '-') + '-' + (scope === 'm' ? mk : 'الكل') + '.csv', text: '\uFEFF' + rows.map(r => r.map((v, i) => i === 3 && typeof v === 'number' ? v : csvCell(v)).join(',')).join('\r\n') + '\r\n'};
 }
@@ -3350,7 +3400,7 @@ function renderFinEmp(c, id, mode) {
   if (!sal) h += `<div class="sech">${lgT}<span>${L.length}</span></div>`;
   else h = '';
   h += `<div class="segc fxlf">${[['all', 'الكل'], ['c', 'العهدة'], ['s', 'الراتب']].map(o => `<button class="${lf === o[0] ? 'on' : ''}" onclick="S.fx.lf='${o[0]}';S.fx.all=false;renderFin()">${o[1]}</button>`).join('')}</div>`
-    + (lf === 'c' && LA.some(x => x.k === 'c' && !x.dc) ? '<div class="sub fxln">فواتير «بطاقتي» و«من حسابه الخاص» لا تغيّر العهدة، وتظهر في «الكل»</div>' : '');
+    + (lf === 'c' && LA.some(x => x.k === 'c' && !x.dc) ? '<div class="sub fxln">فواتير البطاقات و«من حسابه الخاص» لا تغيّر العهدة، وتظهر في «الكل»</div>' : '');
   if (L.length) {
     const days = [], by = {};
     L.forEach(x => { const k = (x.ts || '').slice(0, 10); if (!by[k]) { by[k] = []; days.push(k); } by[k].push(x); });
@@ -3649,7 +3699,7 @@ function invDayLabel(dt, today) {
 function payWord(x) {
   if (x.kind !== 'inv') return '';
   const me = BOOT.page === 'admin' && !S.preview;
-  if (x.paidBy === 'card') return ` · <span class="pwd c">${me ? 'بطاقتي' : 'المدير العام'}</span>`;
+  if (x.paidBy === 'card') return ` · <span class="pwd c">${esc(cardLbl(x, me))}</span>`;
   if (x.paidBy === 'own') return ` · <span class="pwd o">${me ? 'من حسابه الخاص' : 'من حسابي الخاص'}</span>`;
   if (me && x.emp && (x.paidBy || 'cash') === 'cash') return ' · <span class="pwd g">من العهدة</span>';
   return '';
@@ -3726,7 +3776,7 @@ function invEditBtn(x, from) { return invCanEdit(x) ? `<button class="ivde" aria
 function askInvEdit(id, from) {
   const d = S.data, x = ((d.inv || {}).items || []).find(v => v.id === id);
   if (!invCanEdit(x)) return toastErr('الفاتورة غير موجودة، حدّث الصفحة');
-  if (!S.ie || S.ie.id !== id) S.ie = {id: id, from: from || 'd', amount: String(x.amount), desc: x.desc || '', project: x.project || '', vendor: x.vendor || '', cat: x.cat || '', paidBy: x.paidBy || 'cash', warranty: x.warrantyUntil || '', agr: x.agr || '', add: []};
+  if (!S.ie || S.ie.id !== id) S.ie = {id: id, from: from || 'd', amount: String(x.amount), desc: x.desc || '', project: x.project || '', vendor: x.vendor || '', cat: x.cat || '', paidBy: x.paidBy || 'cash', bank: x.bank || '', warranty: x.warrantyUntil || '', agr: x.agr || '', add: []};
   const f = S.ie, ps = (d.projects || []).filter(p => !p.archived || p.id === x.project), e = d.employees.find(v => v.id === x.emp);
   ovOpen(`<label class="shh">تعديل الفاتورة</label>
     <div class="grid2"><input class="qtt" inputmode="decimal" aria-label="المبلغ" placeholder="المبلغ" value="${esc(f.amount)}" oninput="S.ie.amount=this.value;amtPv(this.value,'apv_ie');agrRef()"><input aria-label="المحل" placeholder="المحل" value="${esc(f.vendor)}" oninput="S.ie.vendor=this.value"></div>${amtPvHtml(f.amount, 'apv_ie')}
@@ -3735,7 +3785,7 @@ function askInvEdit(id, from) {
     ${x.task ? '<div class="sub" style="margin-top:-4px">فاتورة مهمة، مشروعها يتغير من المهمة.</div>' : ''}
     ${catPick(f.cat || '', v => `S.ie.cat='${v}';askInvEdit('${id}')`)}
     ${agrBox('S.ie', id)}
-    ${x.emp ? `<div class="sub" style="margin:6px 0 4px">دفعها من</div><div class="segc">${[['cash', 'العهدة'], ['own', 'من حسابه الخاص'], ['card', 'أنا']].map(o => `<button class="${f.paidBy === o[0] ? 'on' : ''}" onclick="S.ie.paidBy='${o[0]}';askInvEdit('${id}')">${o[1]}</button>`).join('')}</div>` : ''}
+    ${payChips(x, f.paidBy, f.bank, (by, bk) => `S.ie.paidBy='${by}';S.ie.bank='${bk}';askInvEdit('${id}')`)}
     <div class="sub" style="margin:6px 0 4px">الضمان حتى (اختياري)</div>
     <div class="iewr"><input type="date" aria-label="الضمان حتى" value="${esc(f.warranty)}" onchange="S.ie.warranty=this.value">${f.warranty ? `<button class="btn2" onclick="S.ie.warranty='';askInvEdit('${id}')">بدون ضمان</button>` : ''}</div>
     ${ieAttHtml(x)}
@@ -3789,7 +3839,7 @@ async function doInvEdit() {
   if (!(amt > 0)) return err('اكتب المبلغ');
   if (!String(f.desc || '').trim()) return err('اكتب وصف المشتريات');
   if (x.project && !f.project) return err('اختر المشروع');
-  const same = amt === x.amount && f.desc.trim() === (x.desc || '') && f.project === (x.project || '') && f.vendor.trim() === (x.vendor || '') && f.cat === (x.cat || '') && (!x.emp || f.paidBy === (x.paidBy || 'cash')) && f.warranty === (x.warrantyUntil || '');
+  const same = amt === x.amount && f.desc.trim() === (x.desc || '') && f.project === (x.project || '') && f.vendor.trim() === (x.vendor || '') && f.cat === (x.cat || '') && (!x.emp || f.paidBy === (x.paidBy || 'cash')) && ((x.emp && f.paidBy !== 'card') || (f.bank || '') === (x.bank || '')) && f.warranty === (x.warrantyUntil || '');
   const ag = agrVal(f), agSame = ag === (x.agr || '');
   const add = f.add || [];
   if (same && agSame && !add.length) return err('لم يتغيّر شيء');
@@ -3797,7 +3847,7 @@ async function doInvEdit() {
   if (b) { b.disabled = true; b.textContent = 'جاري الحفظ…'; }
   try {
     /* 145: تغيير الاتفاق وحده لا يمر على inv_upd (بدون إشعار «عُدّلت فاتورتك») */
-    S.data = same && !add.length ? await call('apiInvAgr', BOOT.key, f.id, ag) : await callT(add.length ? 120000 + Math.round(add.reduce((n, d) => n + (d && d.pdf ? d.pdf.size : String(d || '').length * 0.75), 0) / 1048576 * 15000) : 30000, 'apiInvUpd', BOOT.key, f.id, {amount: f.amount, desc: f.desc, project: f.project, vendor: f.vendor, cat: f.cat, paidBy: f.paidBy, warranty: f.warranty, agr: ag, addShots: add}); /* 161 */
+    S.data = same && !add.length ? await call('apiInvAgr', BOOT.key, f.id, ag) : await callT(add.length ? 120000 + Math.round(add.reduce((n, d) => n + (d && d.pdf ? d.pdf.size : String(d || '').length * 0.75), 0) / 1048576 * 15000) : 30000, 'apiInvUpd', BOOT.key, f.id, {amount: f.amount, desc: f.desc, project: f.project, vendor: f.vendor, cat: f.cat, paidBy: f.paidBy, bank: !x.emp || f.paidBy === 'card' ? f.bank : '', warranty: f.warranty, agr: ag, addShots: add}); /* 161 */
     const ae = S.data.__agrErr; S.ie = null; ovClose(); renderAdmin();
     if (f.from === 'd') openInvD(f.id);
     if (ae) toastErr('حُفظ التعديل، وتعذّر ربطها بالاتفاق'); else toast('تم حفظ التعديل');
@@ -3814,7 +3864,7 @@ function openInvD(id) {
     ${x.taskDeleted ? `<div class="note info" style="margin-top:8px">${I('info', 16)}<div>كانت فاتورة مهمة «${esc(x.desc)}»، والمهمة حُذفت. الفاتورة وسجلّها باقيان.</div></div>` : ''}
     ${x.status === 'review' && x.kind === 'inv' ? `<div class="grid2" style="margin-top:10px"><button class="btn2 cu" onclick="ovClose();invApprove('${id}')">${I('check', 16, 2.5)}اعتمدها</button><button class="btn2 rd" onclick="ovClose();askInvReturn('${id}')">أعدها</button></div>` : ''}
     <div class="pgrid" id="ivdph">${x.photos.map(f => `<div class="pph" data-f="${esc(f)}">جاري التحميل…</div>`).join('')}</div>
-    ${x.emp ? `<div class="sub" style="margin:6px 0 4px">دفعها من</div><div class="segc">${[['cash', 'العهدة'], ['own', 'من حسابه الخاص'], ['card', 'أنا']].map(o => `<button class="${(x.paidBy || 'cash') === o[0] ? 'on' : ''}" onclick="${(x.paidBy || 'cash') === o[0] ? '' : `setPaidBy('${id}','${o[0]}',true)`}">${o[1]}</button>`).join('')}</div>` : '<div class="sub" style="margin:6px 0">دفعتها أنت</div>'}
+    ${x.kind !== 'inv' ? '' : payChips(x, x.paidBy || 'cash', x.bank || '', (by, bk) => `setPaidBy('${id}','${by}',true,'${bk}')`, true)}
     ${x.kind === 'inv' && x.cat === 'sal' && x.salEmp ? salInvNote(x) : x.kind === 'inv' ? catPick(x.cat || '', v => `setInvCat('${id}','${v}')`, 'البند') : ''}
     ${x.status === 'ok' && x.kind === 'inv' ? '<div class="g2b">' : ''}${x.status === 'ok' && x.kind === 'inv' ? `<button class="btn2" onclick="askInvFix('${id}')">${I('pencil', 15)}تصحيح المبلغ</button>` : ''}
     <button class="btn2" onclick="askWarranty('${id}')">${x.warrantyUntil ? 'عدّل الضمان' : 'أضف ضمان'}</button>${x.status === 'ok' && x.kind === 'inv' ? '</div>' : ''}
@@ -3905,7 +3955,7 @@ function askInvAdd() {
     ${catPick(f.cat || '', v => `S.ai.cat='${v}';askInvAdd()`)}
     ${agrBox('S.ai', '')}
     <div class="sub" style="margin:6px 0 4px">من الدافع؟</div>
-    <div class="segc wr">${[['', 'أنا']].concat(d.employees.map(e => [e.id, 'عهدة ' + shortName(e.name)])).map(o => `<button class="${f.emp === o[0] ? 'on' : ''}" onclick="S.ai.emp='${o[0]}';askInvAdd()">${esc(o[1])}</button>`).join('')}</div>
+    <div class="segc wr">${bankList().length ? bankList().map(b => `<button class="${!f.emp && (f.bank || bankDef()) === b.id ? 'on' : ''}" onclick="S.ai.emp='';S.ai.bank='${b.id}';askInvAdd()">${esc(b.name)}</button>`).join('') : `<button class="${!f.emp ? 'on' : ''}" onclick="S.ai.emp='';askInvAdd()">أنا</button>`}${d.employees.map(e => `<button class="${f.emp === e.id ? 'on' : ''}" onclick="S.ai.emp='${e.id}';askInvAdd()">${esc('عهدة ' + shortName(e.name))}</button>`).join('')}</div>
     <label class="tgl"><span>عليها ضمان؟</span><input type="checkbox" ${f.wOn ? 'checked' : ''} onchange="S.ai.wOn=this.checked;if(this.checked&&!S.ai.w)S.ai.w=12;askInvAdd()"></label>
     ${f.wOn ? `<div class="wchips">${WCH.map(c => `<button class="${!f.wc && f.w === c[0] ? 'on' : ''}" onclick="S.ai.w=${c[0]};S.ai.wc=false;askInvAdd()">${c[1]}</button>`).join('')}<button class="${f.wc ? 'on' : ''}" onclick="S.ai.wc=true;askInvAdd()">غيره</button></div>
       ${f.wc ? `<input inputmode="numeric" placeholder="كم شهر؟" value="${f.w || ''}" oninput="S.ai.w=Number(String(this.value).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)))||0">` : ''}` : ''}
@@ -3927,7 +3977,8 @@ async function doInvAdd() {
   if (b && b.disabled) return;
   if (b) { b.disabled = true; b.textContent = 'جاري الحفظ…'; }
   try {
-    S.data = await callT(120000, 'apiInvAddAdmin', BOOT.key, {amount: f.amount, vendor: f.vendor, cat: f.cat || '', desc: f.desc, project: f.project, emp: f.emp, warranty: f.wOn ? f.w : 0, agr: agrVal(f)}, f.shots);
+    S.data = await callT(120000, 'apiInvAddAdmin', BOOT.key, {amount: f.amount, vendor: f.vendor, cat: f.cat || '', desc: f.desc, project: f.project, emp: f.emp, bank: f.emp ? '' : (f.bank || bankDef()), warranty: f.wOn ? f.w : 0, agr: agrVal(f)}, f.shots);
+    if (!f.emp && (f.bank || bankDef())) lsSet('tf_bank', f.bank || bankDef()); /* 163 */
     const ae = S.data.__agrErr; S.ai = null; ovClose(); renderAdmin(); if (ae) toastErr('حُفظت الفاتورة، وتعذّر ربطها بالاتفاق'); else toast('تم حفظ الفاتورة');
   } catch (e) { $('#aierr').textContent = e; if (b) { b.disabled = false; b.textContent = 'حفظ'; } }
 }
@@ -3979,11 +4030,19 @@ function askWarranty(id) {
     <div class="g21"><button class="btn2 cu" onclick="doWarranty('${id}', false)">حفظ</button><button class="btn2" onclick="ovClose()">إلغاء</button></div>
     ${x.warrantyUntil ? `<button class="btn2 rd" style="width:100%;margin-top:8px" onclick="doWarranty('${id}', true)">إزالة الضمان</button>` : ''}`);
 }
-async function setPaidBy(id, by, reopen) {
+/* الإصدار 163: «دفعها من» (فاتورة الموظف: العهدة، من حسابه الخاص، والبنوك) و«دفعتها من» (فاتورتي: البنوك بس). on: نفس الحالي ما يسوي شي */
+function payChips(x, pb, bk, act, quick) {
+  const L = bankList(), cur = (b, k) => pb === b && (b !== 'card' || !L.length || (bk || '') === k);
+  const o = (x.emp ? [['cash', '', 'العهدة'], ['own', '', 'من حسابه الخاص']] : []).concat(L.length ? L.map(b => ['card', b.id, b.name]) : [['card', '', x.emp ? 'أنا' : 'البطاقة']]);
+  if (!x.emp && o.length < 2) return '<div class="sub" style="margin:6px 0">دفعتها ' + (L.length ? 'من ' + esc(L[0].name) : 'أنت') + '</div>';
+  return `<div class="sub" style="margin:6px 0 4px">${x.emp ? 'دفعها من' : 'دفعتها من'}</div><div class="segc${o.length > 3 ? ' wr' : ''}">${o.map(v => `<button class="${cur(v[0], v[1]) ? 'on' : ''}" onclick="${quick && cur(v[0], v[1]) ? '' : act(v[0], v[1])}">${esc(v[2])}</button>`).join('')}</div>`;
+}
+async function setPaidBy(id, by, reopen, bank) {
   try {
-    S.data = await call('apiInvPaidBy', BOOT.key, id, by); renderAdmin();
+    S.data = await call('apiInvPaidBy', BOOT.key, id, by, bank || ''); renderAdmin();
     if (reopen) openInvD(id);
-    toast(by === 'card' ? 'أصبحت على حسابك، ولا تُخصم من العهدة' : by === 'own' ? 'أصبحت على حسابه الخاص، وتُضاف إلى مستحقاته لديك' : 'أصبحت من العهدة');
+    const mine = !((S.data.inv || {}).items || []).some(v => v.id === id && v.emp);
+    toast(by === 'card' ? 'أصبحت على ' + (bankNm(bank) || 'حسابك') + (mine ? '' : '، ولا تُخصم من العهدة') : by === 'own' ? 'أصبحت على حسابه الخاص، وتُضاف إلى مستحقاته لديك' : 'أصبحت من العهدة');
   } catch (e) { toastErr(e); }
 }
 async function doWarranty(id, clear) {
@@ -4506,6 +4565,7 @@ function renderSet() {
       <div class="trow"><div class="n"><b>متابعة فقط</b><small>يتابع تقييمه بدون حافز</small></div><button class="tg ${e.track?'on':''}" onclick="toggleTrack('${e.id}')" aria-label="متابعة فقط"></button></div>
       <div class="trow"><div class="n"><b>حضور وانصراف</b><small>يصوّر عند خروجه من البيت ووصوله إلى المشروع وخروجه منه</small></div><button class="tg ${e.attend?'on':''}" onclick="toggleAtt('${e.id}')" aria-label="حضور وانصراف"></button></div>
       <div class="trow"><div class="n"><b>الأصول والصيانة</b><small>يطّلع على أصولك وسياراتك بدون تعديل، ويختارها في فواتيره</small></div><button class="tg ${astPerm(e.id)?'on':''}" onclick="toggleAst('${e.id}')" aria-label="الأصول والصيانة"></button></div>
+      ${d.banks ? `<div class="trow"><div class="n"><b>البطاقة التي معه</b><small>تظهر في «دفعت من؟» لديه بدلاً من «المدير العام»</small></div><select class="lsel" onchange="setEmpBank('${e.id}', this.value, this)" aria-label="البطاقة التي معه"><option value="">بدون</option>${d.banks.map(b => `<option value="${b.id}" ${(d.empBank || {})[e.id] === b.id ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}</select></div>` : ''}
       ${repPermRows(e)}
       <div class="trow" style="border-bottom:0"><div class="n"><b>لغة صفحته</b><small>يفتح رابطه بهذه اللغة</small></div><select class="lsel" onchange="setLang('${e.id}', this.value, this)" aria-label="لغة صفحته">${LANGS.map(l => `<option value="${l[0]}" ${(e.lang || 'ar') === l[0] ? 'selected' : ''}>${l[1]}</option>`).join('')}</select></div>
       </div>
@@ -4525,6 +4585,7 @@ function renderSet() {
     </div></div>
     <div class="blk"><div class="lab">${I('folder', 14)}العمل</div><div class="tbl2">
       ${row('proj', 'folder', 'المشاريع', ps === 1 ? 'مشروع واحد' : ps === 2 ? 'مشروعين' : ps + ' مشاريع')}
+      ${row('bank', 'credit-card', 'البنوك', bankRowV(d))}
       ${row('ast', 'wrench', 'الأصول والصيانة', astDueTx())}
       ${row('att', 'clock', 'الحضور والانصراف', esc(ac.start) + ' · سماح ' + ac.grace + ' د')}
     </div></div>
@@ -4552,6 +4613,7 @@ function renderSet() {
       <button class="btn2 cu" style="width:100%" onclick="saveTarget()">${I('check', 16, 2.5)}حفظ</button>
       <div class="err" id="terr"></div></div>`);
   if (k === 'att') return page('الحضور والانصراف', attSetCard(d).replace(/^<div class="card">\s*<div class="ctitle">.*?<\/div>/s, '<div class="card">'));
+  if (k === 'bank') return page('البنوك', bankPageHtml(d));
   if (k === 'proj') return page('المشاريع', projectsCard(d).replace(/^<div class="card"><div class="ctitle">.*?<\/div>/s, '<div class="card">'));
   if (k === 'add' && inT) return page('إضافة موظف', `<div class="card">
       <div class="field"><span>الاسم</span><input id="n_new"></div>
@@ -4873,7 +4935,7 @@ function empInvHtml(d, isPreview) {
   /* الإصدار 130: المرتجعة اللي تحتاج تصحيح فوق، والباقي بالأيام (أحدث يوم مفتوح والقديم مطوي بعدده ومجموعه).
      الصورة أيقونة على يمين المبلغ، وطريقة الدفع كلمة في سطر التفاصيل بدل الشريحة */
   const adm = BOOT.page === 'admin';
-  const pw = x => x.kind !== 'inv' ? '' : x.paidBy === 'card' ? ' · <span class="pwd c">الدفع: المدير العام</span>' : x.paidBy === 'own' ? ' · <span class="pwd o">الدفع: من حسابي الخاص</span>' : '';
+  const pw = x => x.kind !== 'inv' ? '' : x.paidBy === 'card' ? ' · <span class="pwd c">الدفع: ' + esc(cardLbl(x, false)) + '</span>' : x.paidBy === 'own' ? ' · <span class="pwd o">الدفع: من حسابي الخاص</span>' : '';
   const row = x => {
     const st = invSt(x, true), give = x.kind === 'give', op = !!S.iopen[x.id];
     const pb = x.nph ? `<button class="ivph ${op ? 'on' : ''}" onclick="openInvPh('${x.id}', ${adm})" aria-label="صورة الفاتورة${x.nph > 1 ? ' (' + x.nph + ')' : ''}" aria-expanded="${op}">${I('image', 16)}${x.nph > 1 ? `<small>${x.nph}</small>` : ''}</button>` : '';
@@ -4932,7 +4994,7 @@ function invFormHtml(d) {
     ${projPick(ps, f.project, 'S.inv')}
     ${agrBox('S.inv', f.edit || '')}
     <div class="sub" style="margin:4px 0 -2px">دفعت من؟</div>
-    <div class="segc">${[['cash', 'العهدة'], ['own', 'من حسابي الخاص'], ['card', 'المدير العام']].map(o => `<button class="${(f.paidBy || 'cash') === o[0] ? 'on' : ''}" onclick="S.inv.paidBy='${o[0]}';rerenderEmp()">${o[1]}</button>`).join('')}</div>
+    <div class="segc">${[['cash', 'العهدة'], ['own', 'من حسابي الخاص']].concat(d.myBank || f.paidBy === 'card' ? [['card', d.myBank ? d.myBank.name : 'المدير العام']] : []).map(o => /* 163: البطاقة باسم بنكها، وتظهر لمن معه بطاقة */ `<button class="${(f.paidBy || 'cash') === o[0] ? 'on' : ''}" onclick="S.inv.paidBy='${o[0]}';rerenderEmp()">${esc(o[1])}</button>`).join('')}</div>
     <div class="sub" style="margin-top:-4px">${f.paidBy === 'card' ? 'لا تُخصم من عهدتك' : f.paidBy === 'own' ? 'تُعاد لك بعد اعتماد المدير العام' : 'تُخصم من العهدة التي معك'}</div>
     ${ed ? '' : `<label class="tgl"><span>عليها ضمان؟</span><input type="checkbox" ${f.wOn ? 'checked' : ''} onchange="S.inv.wOn=this.checked;if(this.checked&&!S.inv.w)S.inv.w=12;rerenderEmp()"></label>`}
     ${!ed && f.wOn ? `<div class="wchips">${WCH.map(c => `<button class="${!f.wc && f.w === c[0] ? 'on' : ''}" onclick="S.inv.w=${c[0]};S.inv.wc=false;rerenderEmp()">${c[1]}</button>`).join('')}<button class="${f.wc ? 'on' : ''}" onclick="S.inv.wc=true;rerenderEmp()">غيره</button></div>

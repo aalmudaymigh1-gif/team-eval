@@ -119,6 +119,13 @@
   let REPP = null; /* null = لم تُحمَّل بعد أو تعذّر تحميلها */
   function repPerms_(m) { const o = {}; Object.keys(m && typeof m === 'object' ? m : {}).forEach(e => { o[String(e)] = (Array.isArray(m[e]) ? m[e] : []).map(String); }); REPP = o; }
   /* 156: «ملاحظاتي» على الموظف، للمدير العام فقط ({id, emp, body, ts} من الأحدث). null = لم تُحمَّل أو تعذّر تحميلها */
+  /* 163: البنوك بأسمائها. للمدير العام: القائمة بعدد فواتيرها والبطاقة اللي مع كل موظف. للموظف: البطاقة اللي معه أو null */
+  let BANKS = null, MYBANK = null;
+  function banks_(r) { if (!r || typeof r !== 'object') return; BANKS = { banks: (Array.isArray(r.banks) ? r.banks : []).map(b => ({ id: String(b.id), name: String(b.name || ''), legacy: !!b.legacy, n: Number(b.n) || 0 })), emps: r.emps && typeof r.emps === 'object' ? r.emps : {} }; }
+  async function bankLoad_() {
+    if (CRED.k) { try { banks_(await rpc('bank_list', { k: CRED.k })); } catch (e) {} }
+    else if (CRED.t) { try { const r = await rpc('bank_me', { t: CRED.t }); MYBANK = r && r.id ? { id: String(r.id), name: String(r.name || '') } : null; } catch (e) {} }
+  }
   let ENOTES = null;
   function enotes_(l) { ENOTES = (Array.isArray(l) ? l : []).map(n => ({ id: String(n.id), emp: String(n.emp), body: String(n.body || ''), ts: String(n.ts || '') })); }
   /* 156: تنحمّل مع التحميل الكامل بالتوازي (مو داخل astLoad_ اللي تتكرر بعد عمليات الفواتير). لو فشلت تبقى القائمة اللي قبل */
@@ -156,12 +163,12 @@
   /* الإصدار 60: التحميل الخفيف (آخر 90 يوم). من 118 ما فيه رجوع للدوال القديمة admin_raw و emp_raw */
   async function loadAdmin(k) {
     CRED = { k: k };
-    const r = await Promise.all([rpc('admin_raw2', { k: k, days: 90 }), agrLoad_(), astLoad_(), notesLoad_(k)]);
+    const r = await Promise.all([rpc('admin_raw2', { k: k, days: 90 }), agrLoad_(), astLoad_(), notesLoad_(k), bankLoad_()]);
     RAW = norm(r[0]); return RAW;
   }
   async function loadEmp(t) {
     CRED = { t: t };
-    const r = await Promise.all([rpc('emp_raw2', { t: t, days: 90 }), agrLoad_(), astLoad_()]);
+    const r = await Promise.all([rpc('emp_raw2', { t: t, days: 90 }), agrLoad_(), astLoad_(), bankLoad_()]);
     RAW = norm(r[0]); return RAW;
   }
 
@@ -597,7 +604,8 @@
     return { id: x.id, ts: x.ts, emp: x.emp, kind: x.kind, amount: x.amount, desc: x.desc, project: x.project,
       pname: x.project ? (pmap[x.project] || '') : '', nph: x.photos.length, photos: x.photos, status: x.status, reason: x.reason,
       method: x.method || '', warrantyUntil: x.warrantyUntil || '', vendor: x.vendor || '', cat: x.cat || '', salEmp: x.cat === 'sal' ? (x.salEmp || '') : '', task: x.task || '', taskDeleted: !!x.taskDeleted,
-      paidBy: ['card', 'own', 'ret'].indexOf(x.paidBy) >= 0 ? x.paidBy : 'cash', oldAmount: x.oldAmount == null ? null : Number(x.oldAmount), agr: AGRMAP[x.id] || '' /* 145 */ };
+      paidBy: ['card', 'own', 'ret'].indexOf(x.paidBy) >= 0 ? x.paidBy : 'cash', oldAmount: x.oldAmount == null ? null : Number(x.oldAmount), agr: AGRMAP[x.id] || '' /* 145 */,
+      bank: x.paidBy === 'card' ? String(x.bank || '') : '', bankName: x.paidBy === 'card' ? String(x.bankName || '') : '' /* 163 */ };
   }
 
   function empPayload_(emp) {
@@ -629,6 +637,7 @@
       team: (RAW.team || []).filter(t => t.id !== emp.id).map(t => ({ id: t.id, name: t.name })),
       projects: RAW.projects.filter(p => !p.archived).map(p => ({ id: p.id, name: p.name })),
       /* 152: مشاريع الفاتورة = «تقاريره». للموظف العلامة rep من القاعدة، وفي معاينة المدير العام من قائمة «تقاريره» */
+      myBank: CRED.k ? (() => { const b = BANKS && BANKS.emps[emp.id] && BANKS.banks.find(v => v.id === BANKS.emps[emp.id]); return b ? { id: b.id, name: b.name } : null; })() : MYBANK, /* 163 */
       invProjects: RAW.projects.filter(p => !p.archived && (CRED.k ? (!REPP || (REPP[emp.id] || []).indexOf(p.id) >= 0) : p.rep !== false)).map(p => ({ id: p.id, name: p.name })),
       attend: !!emp.attend,
       alerts: (RAW.alerts || []).filter(a => a.kind === 'task'),
@@ -678,6 +687,7 @@
       astPerms: ASTM.perms, astInvs: ASTM.invs, /* 148b */
       repPerms: REPP, /* 151 */
       empNotes: ENOTES, /* 156 */
+      banks: BANKS ? BANKS.banks : null, empBank: BANKS ? BANKS.emps : {}, /* 163 */
       employees: emps.map(e => {
         const mine = logs.filter(l => l.emp === e.id);
         const sal = salSt_(e, fin, logs, now);
@@ -716,7 +726,7 @@
   async function adminDo(k, op, a) {
     const x2 = await exec2('admin_exec2', { k: k }, op, a);
     CRED = { k: k }; RAW = norm(x2.raw);
-    if (/^inv_|^del_restore$/.test(op)) { await agrLoad_(); await astLoad_(); } /* 145: المدفوع يتغير مع الاعتماد والحذف. 149: وسجل الأصل يتبع اعتماد الفاتورة */
+    if (/^inv_|^del_restore$/.test(op)) { await agrLoad_(); await astLoad_(); if (op !== 'inv_match') await bankLoad_(); } /* 145: المدفوع يتغير مع الاعتماد والحذف. 149: وسجل الأصل يتبع اعتماد الفاتورة */
     if (NOTIFY.indexOf(op) >= 0) flush();
     const out = adminPayload_();
     if (x2.r && x2.r.dup) out.__dup = true;
@@ -725,7 +735,7 @@
   async function empDo(t, op, a) {
     const x2 = await exec2('emp_exec2', { t: t }, op, a);
     CRED = { t: t }; RAW = norm(x2.raw);
-    if (/^inv_/.test(op)) { await agrLoad_(); await astLoad_(); } /* 145، 149 */
+    if (/^inv_/.test(op)) { await agrLoad_(); await astLoad_(); await bankLoad_(); } /* 145، 149، 163 */
     flush();
     const emp = empById(RAW.me);
     if (!emp) throw new Error('الرابط غير صالح');
@@ -1165,7 +1175,7 @@
       const w = Math.round(Number(x.warranty) || 0);
       const before = new Set(RAW.invoices.map(v => v.id));
       const out = await adminDo(k, 'inv_add', { emp: x.emp || '', amount: amount, desc: desc, vendor: String(x.vendor || '').trim(), cat: String(x.cat || ''), project: x.project || '',
-        photos: paths, paidBy: x.emp ? 'cash' : 'card', warranty: w >= 1 && w <= 120 ? addMonths_(RAW.today, w) : '' });
+        photos: paths, paidBy: x.emp ? 'cash' : 'card', bank: x.emp ? '' : String(x.bank || '') /* 163 */, warranty: w >= 1 && w <= 120 ? addMonths_(RAW.today, w) : '' });
       if (!x.agr || !agrCat_(x.cat)) return out;
       /* 145: الفاتورة الجديدة تُعرف بالفرق عن القائمة قبل الحفظ، ثم تُربط بالاتفاق */
       const nw = RAW.invoices.filter(v => !before.has(v.id) && v.kind === 'inv' && v.project === x.project && Math.abs(v.amount - amount) < 0.005)[0];
@@ -1182,6 +1192,7 @@
       if (!desc) throw new Error('اكتب وصف المشتريات');
       const a = { id: String(id), amount: String(cleanAmount_(x.amount)), desc: desc, project: String(x.project || ''), vendor: String(x.vendor || '').trim(), cat: String(x.cat || ''),
         paidBy: x.paidBy === 'card' || x.paidBy === 'own' ? x.paidBy : 'cash', warranty: /^\d{4}-\d{2}-\d{2}$/.test(String(x.warranty || '')) ? x.warranty : '' };
+      if (x.bank) a.bank = String(x.bank); /* 163: بنك البطاقة (فاتورتي أو فاتورة موظف على البطاقة) */
       /* 161: مرفقات جديدة (صور أو PDF) تنرفع أول وتنضاف للموجودة، والقاعدة تتحقق إنها في المخزن وحدها 6 */
       if (Array.isArray(x.addShots) && x.addShots.length) { const ps = []; for (const d of x.addShots.slice(0, 6)) ps.push(d && d.pdf ? await pdfUp_(k, '', d.pdf) : await API.apiUploadImg(k, d)); a.addPhotos = ps; }
       const out = await adminDo(k, 'inv_upd', a);
@@ -1264,7 +1275,9 @@
     async apiInvMatch(k, id, on) { return adminDo(k, 'inv_match', { id: id, on: !!on }); },
     async apiProjBudget(k, id, budget) { return adminDo(k, 'proj_budget', { id: id, budget: String(budget == null ? '' : budget) }); },
     async apiInvCat(k, id, cat) { return adminDo(k, 'inv_cat', { id: id, cat: String(cat || '') }); },
-    async apiInvPaidBy(k, id, by) { return adminDo(k, 'inv_paidby', { id: id, by: by === 'card' || by === 'own' ? by : 'cash' }); },
+    async apiInvPaidBy(k, id, by, bank) { return adminDo(k, 'inv_paidby', { id: id, by: by === 'card' || by === 'own' ? by : 'cash', bank: by === 'card' ? String(bank || '') : '' }); },
+    /* 163: البنوك: add (name) · ren (id, name) · del (id) · emp (emp, bank) */
+    async apiBank(k, op, a) { const r = await rpc('bank_exec', { k: k, op: String(op), a: a || {} }); await bankLoad_(); return { r: r, d: adminPayload_() }; },
     async apiInvWarranty(k, id, until) {
       if (until && !/^\d{4}-\d{2}-\d{2}$/.test(until)) throw new Error('التاريخ غير صحيح');
       return adminDo(k, 'inv_warranty', { id: id, until: until || '' });
