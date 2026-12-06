@@ -10,6 +10,8 @@
   /* الإصدار 109: تعديل الفاتورة وإضافة فاتورة المدير والميزانية واعتماد المهمة يكتبون إشعار (للموظف أو تنبيه ميزانية)، فينرسل فورًا */
   /* الإصدار 121: المخالفة والموقف المميز وحذفها وإضافة عمل لمخالفة اليوم وحذف يوم الحضور كلها ترسل فورًا (بدون مهلة الدقيقتين) */
   const NOTIFY = ['fin_add', 'sal_part', 'inv_approve', 'inv_return', 'inv_fix', 'inv_upd', 'inv_edit', 'inv_add', 'proj_budget', 'att_bad', 'att_bad_undo', 'log_add', 'log_del', 'log_note_add', 'att_del'];
+  /* 164: طول سبب التقصير = الحروف والأرقام بس (بدون التشكيل والتطويل والمسافات والعلامات الخفية) */
+  function reasonLen_(s) { return (String(s || '').replace(/[\u064B-\u065F\u0670\u0640\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g, '').match(/[\p{L}\p{N}]/gu) || []).length; }
   function flush() {
     fetch(FN_URL, { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: '{"op":"flush"}', keepalive: true }).catch(() => {});
   }
@@ -814,6 +816,9 @@
       const before = misses.length;
       misses = misses.filter(c => sameDay.indexOf(c) < 0);
       const skipped = before - misses.length - (append ? 1 : 0);
+      /* 164: سبب التقصير إجباري لكل معيار جديد (5 أحرف على الأقل) */
+      const lack = misses.find(c => reasonLen_(noteOf(c)) < 5);
+      if (lack) throw new Error('اكتب سبب التقصير: ' + lack);
       if (!misses.length && !starNote && !append) throw new Error(skipped ? 'هذا التقصير مسجّل له في اليوم نفسه' : 'لا يوجد ما يُسجَّل');
       let out = null, grp = null;
       if (append) out = await adminDo(k, 'log_note_add', append);
@@ -830,6 +835,7 @@
 
     /* الإصدار 121: «تراجع» بعد إضافة عمل لمخالفة اليوم: يشيل السطر المضاف بس */
     /* معايير التقصير المسجلة للموظف بهاليوم (للتنبيه في نافذة التأكيد) */
+    reasonLen: s => reasonLen_(s),
     dayMisses(emp, date) { return RAW ? RAW.logs.filter(l => l.emp === emp && logDay_(l) === date && l.type === '-').map(l => l.crit) : []; },
     /* 147: شهر احتساب ما يُسجَّل في هذا اليوم لو راتب شهره مصروف، وإلا '' */
     carryMonth(emp, date) { const m = RAW ? carryTo_(empById(emp), RAW.fin, date) : ''; return m ? monthLabel_(m) : ''; },

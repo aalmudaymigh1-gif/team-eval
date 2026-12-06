@@ -1658,7 +1658,6 @@ html:root .pg-fin .fvf select{-webkit-appearance:none;appearance:none;background
   html:root.adm .pg-rec .r-perf{grid-column:1;grid-row:1}
   html:root.adm .pg-rec .r-beh{grid-column:2;grid-row:1}
   html:root.adm .pg-rec .r-fol{grid-column:1 / -1;grid-row:2}
-  html:root.adm .pg-rec .r-note{grid-column:1 / -1;grid-row:3}
   html:root.adm .pg-rec .dock{position:static!important;background:none!important;padding:16px 0 0!important}
   html:root.adm .pg-rec .dock .in{max-width:none}
   /* الفريق: جدول */
@@ -1802,6 +1801,12 @@ html:root .bkac{display:flex;gap:8px;flex-shrink:0}
 html:root .bkadd{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:12px}
 html:root .bkn{margin-top:8px}
 html:root .qch.cdbk{margin:0 0 10px}
+/* 164: سبب التقصير تحت المعيار المختار، وأسباب نافذة التأكيد */
+html:root .gcard .rsn{background:var(--red-row);padding:0 14px 12px}
+html:root .gcard .rsn+.gr:before{content:"";position:absolute;top:0;right:58px;left:0;height:1px;background:var(--line)}
+html[dir=ltr]:root .gcard .rsn+.gr:before{left:58px;right:0}
+html:root .cfv .cfi{display:block}html:root .cfv .cfi+.cfi{margin-top:10px}
+html:root .cfv .cfr{display:block;font-weight:400;margin-top:2px}
 </style>
 </head>
 <body>
@@ -1811,9 +1816,9 @@ html:root .qch.cdbk{margin:0 0 10px}
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=163"></script>
+<script src="api.js?v=164"></script>
 <script>
-const APP_VER = '163';
+const APP_VER = '164';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -1849,7 +1854,7 @@ const BOOT = (function () {
   if (k && !e) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (x) {} }
   return {page: page, key: page === 'admin' ? s : '', legacy: page === 'admin' ? k : '', token: page === 'emp' ? e : '', url: location.origin + location.pathname, firstRun: false};
 })();
-const S = {view:'rec', data:null, emp:null, type:null, crits:[], misses:[], fws:[], fnt:'', star:false, starNote:'', date:null, dateMode:'today', note:'', busy:false, armed:null, lastId:null, form:null, preview:null, photos:{}, pf:'all', mopen:{}, mc:{}, upN:0, ret:null, upload:null, empData:null, empPreview:false, eopen:{}, iv:{f:''}, fx:{seg:'e', emp:'', proj:null, rv:false, ord:false, all:false}, iopen:{}, ic:{}, invForm:false, ishots:[], ishotLoading:false, inv:{amount:'', desc:'', project:''}, sheet:false, sheetMore:false, pc:{}, popen:{}, etab:'tasks', eShowDone:false, cm:'', shotLoading:false, vu:{}, vreq:{},};
+const S = {view:'rec', data:null, emp:null, type:null, crits:[], misses:[], fws:[], fnt:'', star:false, starNote:'', date:null, dateMode:'today', note:'', rn:{}, busy:false, armed:null, lastId:null, form:null, preview:null, photos:{}, pf:'all', mopen:{}, mc:{}, upN:0, ret:null, upload:null, empData:null, empPreview:false, eopen:{}, iv:{f:''}, fx:{seg:'e', emp:'', proj:null, rv:false, ord:false, all:false}, iopen:{}, ic:{}, invForm:false, ishots:[], ishotLoading:false, inv:{amount:'', desc:'', project:''}, sheet:false, sheetMore:false, pc:{}, popen:{}, etab:'tasks', eShowDone:false, cm:'', shotLoading:false, vu:{}, vreq:{},};
 const $ = s => document.querySelector(s);
 const toEn = s => String(s == null ? '' : s).replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x660)).replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x6F0));
 const esc = s => toEn(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2497,13 +2502,17 @@ function renderRec() {
   const perf = d.criteria.filter(c => c.s === 'الأداء'), beh = d.criteria.filter(c => c.s === 'السلوك');
   const emp = empById(S.emp) || {};
   const trk = emp.track;
+  /* 164: كل معيار مختار تحته «سبب التقصير» إجباري (غير «متابعة الأعمال» لها خانتها، والمسجّل اليوم ما يتكرر) */
+  const had = emp.id ? API.dayMisses(emp.id, S.date) : [];
+  const rsn = (c, i) => c.n === FOL ? '' : had.includes(c.n) ? `<div class="rsn"><span class="sub">مسجّل عليه في هذا اليوم، لا يتكرر</span></div>`
+    : `<div class="rsn"><input id="rsn${i}" maxlength="300" placeholder="اكتب سبب التقصير" aria-label="سبب التقصير: ${esc(critL(c.n))}" value="${esc(S.rn[c.n] || '')}" oninput="rnSet(${i},this.value)"></div>`;
   const row = (c, cls) => {
     const miss = S.misses.includes(c.n);
     const amt = heavy(c.n) ? st.trust : st.miss;
     return `<button class="gr ${miss ? 'off' : ''}" onclick="togMiss(${d.criteria.indexOf(c)})">
       <span class="gi ${cls}">${I(CRIT_IC[c.n] || 'check', 17, 2.2)}</span><span class="n">${esc(critL(c.n))}</span>
       ${miss ? `<span class="pill r">تقصير${trk ? '' : ' · <bdi dir="ltr">−' + amt + '</bdi>'}</span>` : ''}
-      <span class="mk ${miss ? 'no' : 'ok'}">${I(miss ? 'circle-x' : 'circle-check', 26, 2)}</span></button>`;
+      <span class="mk ${miss ? 'no' : 'ok'}">${I(miss ? 'circle-x' : 'circle-check', 26, 2)}</span></button>${miss ? rsn(c, d.criteria.indexOf(c)) : ''}`;
   };
   let ded = 0;
   S.misses.forEach(c => { ded += heavy(c) ? st.trust : st.miss; });
@@ -2523,7 +2532,7 @@ function renderRec() {
     <div class="pmain"><div class="blk r-perf"><div class="lab">${I('sparkles', 14)}الأداء — اضغط على ما قصّر فيه</div><div class="gcard">${perf.map(c => row(c, '')).join('')}</div></div>
     ${emp.id && S.misses.includes(FOL) ? folHtml(emp) : ''}
     <div class="blk r-beh"><div class="lab">${I('users', 14)}السلوك</div><div class="gcard">${beh.map(c => row(c, 'b')).join('')}</div></div>
-    ${S.misses.some(c => c !== FOL) ? `<div class="blk r-note"><input placeholder="ملاحظة (اختياري)" value="${esc(S.note)}" oninput="S.note=this.value"></div>` : ''}</div>
+</div>
     <div class="pend"><div class="blk"><div class="gcard"><div class="gr" onclick="togStar()"><span class="gi s">${I('star', 17, 2.4)}</span>
       <span class="n">موقف مميز <small>فوق الواجب${trk ? '' : ' · ' + M(st.star, '+', 't')}</small></span>
       <span class="tg st ${S.star ? 'on' : ''}"></span></div></div>
@@ -2606,7 +2615,7 @@ function folHtml(emp) {
         }).join('')}`).join('')}</div>`;
   }
   return `<div class="blk r-fol"><div class="lab">${I('list-checks', 14)}أعمال ${esc(shortName(emp.name))} الحالية — اختر ما لم ينجزه</div>${list}
-    <textarea class="fnt" rows="2" placeholder="ملاحظة متابعة الأعمال (اختياري)" oninput="S.fnt=this.value">${esc(S.fnt || '')}</textarea>
+    <textarea class="fnt" rows="2" placeholder="ملاحظة متابعة الأعمال" oninput="S.fnt=this.value">${esc(S.fnt || '')}</textarea>
     <div class="sub fwn">${had ? 'مسجّلة عليه اليوم: الأعمال التي تختارها تُضاف إلى ملاحظتها دون خصم جديد' : 'التقصير ليس على عمل محدد؟ اكتب الملاحظة بنفسك'}</div></div>`;
 }
 function folTog(i) {
@@ -2616,8 +2625,17 @@ function folTog(i) {
   else { S.fws = (S.fws || []).concat(ln); if (!lines.includes(ln)) S.fnt = lines.concat(ln).join('\n'); }
   renderRec();
 }
-function setEmp(id) { if (S.emp !== id) folReset(); S.emp = id; renderRec(); }
-function togMiss(i) { const n = S.data.criteria[i].n; S.misses = S.misses.includes(n) ? S.misses.filter(x => x !== n) : S.misses.concat(n); if (n === FOL && !S.misses.includes(n)) folReset(); renderRec(); }
+function setEmp(id) { if (S.emp !== id) { folReset(); S.rn = {}; } S.emp = id; renderRec(); }
+function togMiss(i) {
+  const n = S.data.criteria[i].n, on = !S.misses.includes(n);
+  S.misses = on ? S.misses.concat(n) : S.misses.filter(x => x !== n); if (n === FOL && !on) folReset(); renderRec();
+  if (on) { const f = $('#rsn' + i); if (f) f.focus(); }
+}
+function rnSet(i, v) { S.rn[S.data.criteria[i].n] = v; }
+/* 164: السبب إجباري لكل معيار جديد (5 حروف أو أرقام على الأقل، API.reasonLen). «متابعة الأعمال» سببها خانتها (الأعمال المختارة أو الملاحظة) */
+function rnMissing(had) {
+  return S.misses.find(c => !had.includes(c) && API.reasonLen(c === FOL ? S.fnt : S.rn[c]) < 5);
+}
 function togStar() { S.star = !S.star; renderRec(); }
 /* الإصدار 154: «اليوم» و«أمس» يمشون مع بيانات اليوم. التطبيق المفتوح من أمس كان يبقى بعد التحديث على تاريخ أول تحميل والزر مكتوب «اليوم»،
    فملخص اليوم يعرض أمس، والتسجيل ينحفظ على أمس. «تاريخ آخر» يبقى مثل ما اختاره */
@@ -2641,18 +2659,23 @@ function save() {
   if (S.busy) return;
   if (!S.misses.length) return doSave();
   const d = S.data, st = d.settings, e = empById(S.emp), had = API.dayMisses(S.emp, S.date);
-  const gen = S.note.trim(), fnt = (S.fnt || '').trim();
+  const fnt = (S.fnt || '').trim(), lack = rnMissing(had);
+  if (lack) {
+    err.textContent = 'اكتب سبب التقصير: ' + critL(lack);
+    const f = lack === FOL ? $('.r-fol .fnt') : $('#rsn' + d.criteria.findIndex(c => c.n === lack));
+    if (f) { f.focus(); f.scrollIntoView({block: 'center'}); }
+    return;
+  }
   let ded = 0;
   const crit = S.misses.map(c => {
-    const dup = had.includes(c);
+    const dup = had.includes(c), why = c === FOL ? fnt : String(S.rn[c] || '').trim();
     if (!dup) ded += heavy(c) ? st.trust : st.miss;
-    return esc(critL(c)) + (dup ? (c === FOL && fnt ? ' <small>(مسجّلة اليوم، يُضاف إليها)</small>' : ' <small>(مسجّل اليوم، لا يتكرر)</small>') : '');
+    return `<span class="cfi">${esc(critL(c))}${dup ? (c === FOL && fnt ? ' <small>(مسجّلة اليوم، يُضاف إليها)</small>' : ' <small>(مسجّل اليوم، لا يتكرر)</small>') : ''}${why && !(dup && c !== FOL) ? `<span class="cfr">${esc(why).replace(/\n/g, '<br>')}</span>` : ''}</span>`;
   });
   const row = (l, v, cls) => `<div class="cfv"><span>${l}</span><b class="${cls || ''}">${v}</b></div>`;
   ovOpen(`<label class="shh">تأكيد إصدار المخالفة</label>
     <div class="sub" style="margin:-6px 0 6px">بعد التأكيد توصله المخالفة فورًا</div>
-    ${row('الموظف', esc(e.name))}${row('اليوم', esc(dayLabel(S.date)))}${row('المعيار', crit.join('<br>'))}
-    ${gen && S.misses.some(c => c !== FOL) ? row('الملاحظة', esc(gen), 'nw') : ''}${S.misses.includes(FOL) && fnt ? row(S.misses.length > 1 ? 'متابعة الأعمال' : 'الملاحظة', esc(fnt).replace(/\n/g, '<br>'), 'nw') : ''}
+    ${row('الموظف', esc(e.name))}${row('اليوم', esc(dayLabel(S.date)))}${row(S.misses.length > 1 ? 'المعايير' : 'المعيار', crit.join(''))}
     ${S.star ? row('موقف مميز', esc(S.starNote.trim()) + (e.track ? '' : ' · ' + M(st.star, '+', 't')), 'nw') : ''}
     ${e.track ? row('الخصم', 'متابعة فقط') : row('الخصم', ded ? M(ded, '', 't') : 'بدون خصم جديد', ded ? 'neg' : '')}
     ${!e.track && cryMonth(S.emp, S.date) ? row('يُحتسب في', 'حافز ' + esc(cryMonth(S.emp, S.date))) : ''}
@@ -2667,10 +2690,10 @@ async function doSave(dt) {
   const b = $('#saveBtn'); if (b) { b.disabled = true; b.textContent = 'جاري الحفظ…'; }
   try {
     const name = empById(S.emp).name, notes = {};
-    if (S.misses.includes(FOL)) notes[FOL] = S.fnt || '';
-    const res = await call('apiAdd', BOOT.key, {emp:S.emp, date:day, misses:S.misses, note:S.note, notes:notes, star: S.star ? {note:S.starNote} : null});
+    S.misses.forEach(c => { notes[c] = c === FOL ? S.fnt || '' : String(S.rn[c] || '').trim(); });
+    const res = await call('apiAdd', BOOT.key, {emp:S.emp, date:day, misses:S.misses, note:'', notes:notes, star: S.star ? {note:S.starNote} : null});
     S.data = res; S.lastId = res.lastId; S.lastNote = res.lastNote || null;
-    S.misses = []; S.star = false; S.starNote = ''; S.note = ''; folReset(); S.dateMode = 'today'; S.date = S.data.today;
+    S.misses = []; S.rn = {}; S.star = false; S.starNote = ''; S.note = ''; folReset(); S.dateMode = 'today'; S.date = S.data.today;
     S.busy = false;
     renderAdmin();
     toast((res.appended ? 'أُضيف إلى مخالفة اليوم عند ' + name : 'تم الحفظ لـ ' + name) + (res.skipped ? ' (' + res.skipped + ' مسجّل اليوم مسبقاً)' : '') + (res.carry ? ' · يُحتسب في حافز ' + res.carry : ''), undoLast);
