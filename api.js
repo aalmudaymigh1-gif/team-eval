@@ -335,7 +335,7 @@
   }
   function attCfg_() {
     const s = RAW.settings || {};
-    return { start: s.WORK_START || '07:00', grace: Number(s.GRACE_MIN || 15), auto: (s.ATT_AUTO || '1') === '1' };
+    return { start: s.WORK_START || '07:00', grace: Number(s.GRACE_MIN || 15), auto: (s.ATT_AUTO || '1') === '1', nout: (s.ATT_NOUT || '1') === '1' /* 166 */ };
   }
   function projMap_(ps) { const m = {}; ps.forEach(p => { m[p.id] = p.name; }); return m; }
   /* الإصدار 83: موعد صرف راتب الشهر لكل موظف (يوم + نفس الشهر أو الشهر اللي بعده) */
@@ -1365,7 +1365,7 @@
       if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(st)) throw new Error('وقت بداية الدوام غير صحيح');
       const g = Math.round(Number(x.grace));
       if (!(g >= 0 && g <= 180)) throw new Error('السماح بالدقائق من 0 إلى 180');
-      return adminDo(k, 'settings_save', { WORK_START: st, GRACE_MIN: String(g), ATT_AUTO: x.auto ? '1' : '0' });
+      return adminDo(k, 'settings_save', { WORK_START: st, GRACE_MIN: String(g), ATT_AUTO: x.auto ? '1' : '0', ATT_NOUT: (x.nout === undefined ? attCfg_().nout : x.nout) ? '1' : '0' });
     },
     attPhoto: imgUrl,
 

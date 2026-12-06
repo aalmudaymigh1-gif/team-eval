@@ -1828,9 +1828,9 @@ html:root .hwpl{font-size:13px;padding:0}
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=165"></script>
+<script src="api.js?v=166"></script>
 <script>
-const APP_VER = '165';
+const APP_VER = '166';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -2234,18 +2234,25 @@ function attSetCard(d) {
       <div class="field"><span>سماح التأخير (دقيقة)</span><input id="at_grace" type="number" inputmode="numeric" value="${c.grace}"></div>
     </div>
     <div class="trow"><div class="n"><b>التأخير يُحتسب تقصيراً</b><small>يُسجَّل «الحضور والمواعيد» تلقائياً إذا تأخر بعد مدة السماح</small></div><button class="tg ${c.auto ? 'on' : ''}" onclick="toggleAttAuto()" aria-label="التأخير يُحتسب تقصيراً"></button></div>
+    <div class="trow"><div class="n"><b>عدم تسجيل الخروج يُحتسب تقصيراً</b><small>إذا وصل المشروع يصله تذكير الساعة 3:00 م، وإذا لم يسجّل «خرجت من المشروع» حتى الساعة 5:00 م تُسجَّل عليه «الالتزام بالتعليمات» تلقائياً</small></div><button class="tg ${c.nout !== false ? 'on' : ''}" onclick="toggleAttNout()" aria-label="عدم تسجيل الخروج يُحتسب تقصيراً"></button></div>
     <div class="sub" style="margin:-4px 0 10px">يُحتسب التأخير على وقت وصوله إلى المشروع. الجمعة إجازة. وإذا لم يسجّل «خرجت من البيت» خلال نصف ساعة من بداية الدوام يصلك إشعار.</div>
     <button class="btn2 cu" style="width:100%" onclick="saveAttSet()">${I('check', 16, 2.5)}حفظ</button><div class="err" id="aterr"></div></div>`;
 }
 async function saveAttSet() {
   const c = S.data.attCfg || {auto: true};
-  try { S.data = await call('apiAttSettings', BOOT.key, {start: $('#at_start').value, grace: $('#at_grace').value, auto: c.auto}); renderAdmin(); toast('تم الحفظ'); }
+  try { S.data = await call('apiAttSettings', BOOT.key, {start: $('#at_start').value, grace: $('#at_grace').value, auto: c.auto, nout: c.nout !== false}); renderAdmin(); toast('تم الحفظ'); }
   catch (e) { $('#aterr').textContent = e; }
 }
 /* الإصدار 91: مفتاح «التأخير ينحسب تقصير» يحفظ فوراً مثل باقي المفاتيح، واللي مكتوب في خانتي الوقت والسماح يبقى */
 async function toggleAttAuto() {
   const c = S.data.attCfg || {start: '07:00', grace: 15, auto: true}, ks = ($('#at_start') || {}).value, kg = ($('#at_grace') || {}).value;
-  try { S.data = await call('apiAttSettings', BOOT.key, {start: c.start, grace: c.grace, auto: !c.auto}); renderAdmin(); const a = $('#at_start'), b = $('#at_grace'); if (a && ks != null) a.value = ks; if (b && kg != null) b.value = kg; toast(!c.auto ? 'أصبح التأخير يُحتسب تقصيراً' : 'لم يعد التأخير يُحتسب تقصيراً'); }
+  try { S.data = await call('apiAttSettings', BOOT.key, {start: c.start, grace: c.grace, auto: !c.auto, nout: c.nout !== false}); renderAdmin(); const a = $('#at_start'), b = $('#at_grace'); if (a && ks != null) a.value = ks; if (b && kg != null) b.value = kg; toast(!c.auto ? 'أصبح التأخير يُحتسب تقصيراً' : 'لم يعد التأخير يُحتسب تقصيراً'); }
+  catch (e) { const x = $('#aterr'); if (x) x.textContent = e; }
+}
+/* 166: مفتاح «عدم تسجيل الخروج يُحتسب تقصيراً» (ATT_NOUT): تذكير الساعة 3:00 م ومخالفة الساعة 5:00 م من القاعدة (att_out_tick) */
+async function toggleAttNout() {
+  const c = S.data.attCfg || {start: '07:00', grace: 15, auto: true, nout: true}, on = c.nout === false, ks = ($('#at_start') || {}).value, kg = ($('#at_grace') || {}).value;
+  try { S.data = await call('apiAttSettings', BOOT.key, {start: c.start, grace: c.grace, auto: c.auto, nout: on}); renderAdmin(); const a = $('#at_start'), b = $('#at_grace'); if (a && ks != null) a.value = ks; if (b && kg != null) b.value = kg; toast(on ? 'أصبح عدم تسجيل الخروج يُحتسب تقصيراً' : 'لم يعد عدم تسجيل الخروج يُحتسب تقصيراً'); }
   catch (e) { const x = $('#aterr'); if (x) x.textContent = e; }
 }
 async function toggleAtt(id) {
