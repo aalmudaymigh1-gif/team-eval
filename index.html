@@ -1807,6 +1807,18 @@ html:root .gcard .rsn+.gr:before{content:"";position:absolute;top:0;right:58px;l
 html[dir=ltr]:root .gcard .rsn+.gr:before{left:58px;right:0}
 html:root .cfv .cfi{display:block}html:root .cfv .cfi+.cfi{margin-top:10px}
 html:root .cfv .cfr{display:block;font-weight:400;margin-top:2px}
+/* 165: التعليمات */
+html:root .hwi{margin:12px 0 8px}
+html:root .ivd.how .hwp{position:relative;width:100%;padding-top:56.25%;border-radius:16px;overflow:hidden;background:#000;margin-top:4px}
+html:root .ivd.how .hwp:empty{display:none}
+html:root .ivd.how .hwp iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+html:root .ivd.how .hwt{font-size:15px;font-weight:600;margin-top:10px}
+html:root .ivd.how .hwl{display:inline-block;margin:4px 0 6px;font-size:13px}
+html:root .ivd.how .hwv{margin:10px 0 12px}
+html:root .ivd.how .tbr.on{background:var(--acc-soft)}
+html:root .ivd.how .tbr.on .k{color:var(--acc-dk)}
+html:root .hwa{margin-top:16px}
+html:root .hwpl{font-size:13px;padding:0}
 </style>
 </head>
 <body>
@@ -1816,9 +1828,9 @@ html:root .cfv .cfr{display:block;font-weight:400;margin-top:2px}
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=164"></script>
+<script src="api.js?v=165"></script>
 <script>
-const APP_VER = '164';
+const APP_VER = '165';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -2976,6 +2988,101 @@ async function bankDel(id) {
   S.armed = null;
   try { const o = await call('apiBank', BOOT.key, 'del', {id: id}); S.data = o.d; renderAdmin(); toast('تم حذف البنك'); }
   catch (e) { renderAdmin(); toastErr(e); }
+}
+/* ===== 165: التعليمات: بنود الاستلام وفيديوهاتها (روابط يوتيوب). أضيفها من الإعدادات، والموظف اللي أشغّل له «التعليمات» يشوفها في تبويب «تعليمات» ===== */
+function howItem(L, id) { return (L || []).find(i => i.id === id); }
+function howVN(n) { return n === 0 ? 'بدون فيديو' : n === 1 ? 'فيديو واحد' : n === 2 ? 'فيديوهان' : n + (n > 10 ? ' فيديو' : ' فيديوهات'); }
+function howIN(n) { return n === 0 ? 'لا توجد بنود' : n === 1 ? 'بند واحد' : n === 2 ? 'بندان' : n + (n > 10 ? ' بنداً' : ' بنود'); }
+function howRowV(d) { if (!d.howto) return ''; const nv = d.howto.reduce((t, i) => t + i.vids.length, 0); return howIN(d.howto.length) + (nv ? ' · ' + howVN(nv) : ''); }
+function howYt(u) {
+  let x; try { x = new URL(String(u || '').trim()); } catch (e) { return ''; }
+  if (!/^https?:$/.test(x.protocol)) return '';
+  const h = x.hostname.toLowerCase().replace(/^(www|m)\./, ''), seg = x.pathname.split('/').filter(Boolean);
+  const id = h === 'youtu.be' ? seg[0] : /^youtube(-nocookie)?\.com$/.test(h) ? (seg[0] === 'watch' && !seg[1] ? x.searchParams.get('v') : ['embed', 'shorts', 'live'].includes(seg[0]) ? seg[1] : '') : '';
+  return /^[\w-]{11}$/.test(id || '') ? id : '';
+}
+function howUrlOk(u) { return /^https?:\/\/[^\s/]+\.[^\s]+$/i.test(String(u || '').trim()); }
+/* صفحة الموظف: البنود، وكل بند يفتح فيديوهاته في نافذة */
+function howEmpHtml(d) {
+  const L = d.howto || [];
+  if (!L.length) return `<div class="card" style="margin-top:12px"><div class="sub">لا توجد تعليمات بعد.</div></div>`;
+  return `<div class="sub hwi">فيديوهات تذكّرك بطريقة الاستلام. اختر البند.</div><div class="tbl2">${L.map(i => tbRow('play', `<span data-notr>${esc(i.name)}</span>`, howVN(i.vids.length), `howOpen('${i.id}')`)).join('')}</div>`;
+}
+function howExt(b) { const u = b && b.dataset.u; if (howUrlOk(u)) window.open(u, '_blank', 'noopener'); }
+function howList() { return BOOT.page === 'admin' && !S.preview ? (S.data || {}).howto : (S.empData || {}).howto; }
+function howOpen(id, vi) {
+  const it = howItem(howList(), id); if (!it) return;
+  const v = vi != null ? it.vids.find(x => x.id === vi) : null, yt = v ? howYt(v.url) : '';
+  ovOpen(`<div class="ivd how"><h3 data-notr>${esc(it.name)}</h3>
+    ${v ? `<div class="hwp">${yt ? `<iframe src="https://www.youtube-nocookie.com/embed/${yt}?rel=0&playsinline=1&autoplay=1" referrerpolicy="strict-origin-when-cross-origin" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>` : ''}</div><div class="hwt" data-notr>${esc(v.title)}</div><a class="lnk hwl" href="${howUrlOk(v.url) ? esc(v.url) : '#'}" target="_blank" rel="noopener">${yt ? 'فتح في يوتيوب' : 'فتح الرابط'}</a>` : ''}
+    ${it.vids.length ? `<div class="tbl2 hwv">${it.vids.map(x => `<button class="tbr${v && v.id === x.id ? ' on' : ''}" onclick="${howYt(x.url) ? `howOpen('${it.id}','${x.id}')` : 'howExt(this)'}" data-u="${esc(x.url)}"><span class="ic">${I('play', 16)}</span><span class="k" data-notr>${esc(x.title)}</span><span class="v"></span><span class="ch">${I('chevron-left', 16)}</span></button>`).join('')}</div>` : '<div class="sub">لا توجد فيديوهات في هذا البند بعد.</div>'}
+    <button class="clsb" onclick="ovClose()">إغلاق</button></div>`);
+  /* الفيديو المختار يشتغل فوق، فلو القائمة طويلة ونازل فيها ترجع النافذة لأولها */
+  if (v) { const sh = document.querySelector('#ov .sheet'); if (sh) sh.scrollTop = 0; }
+}
+/* الإعدادات: البنود */
+function howPageHtml(d) {
+  if (!d.howto) return `<div class="card"><div class="sub">تعذّر تحميل التعليمات، حدّث الصفحة.</div></div>`;
+  const L = d.howto, who = (d.employees || []).filter(e => (d.howEmps || {})[e.id]).map(e => shortName(e.name));
+  return `${L.length ? `<div class="tbl2">${L.map(i => tbRow('play', esc(i.name), howVN(i.vids.length), `ssub('how:${i.id}')`)).join('')}</div>` : ''}
+    <button class="btn2 cu bkadd" onclick="howItemForm('')">${I('plus', 16)}إضافة بند</button>
+    <div class="sub bkn">يظهر لمن تشغّل له «التعليمات» في إعداداته، في تبويب «تعليمات» بصفحته${who.length ? ': ' + esc(who.join('، ')) : '. لا يطّلع عليها أحد الآن'}.</div>`;
+}
+function howItemHtml(d, it) {
+  const n = it.vids.length;
+  return `${n ? `<div class="card">${it.vids.map((v, i) => `<div class="trow"${i === n - 1 ? ' style="border-bottom:0"' : ''}><div class="n"><b>${esc(v.title)}</b><small>${howYt(v.url) ? 'يوتيوب' : 'رابط'} · <button class="lnk hwpl" onclick="howOpen('${it.id}','${v.id}')">تشغيل</button></small></div><div class="bkac"><button class="btn2 rd" onclick="howVidDel('${v.id}')">${S.armed === 'hv' + v.id ? 'تأكيد الحذف' : 'حذف'}</button><button class="btn2" onclick="howVidForm('${it.id}','${v.id}')">تعديل</button></div></div>`).join('')}</div>` : '<div class="card"><div class="sub">لا توجد فيديوهات في هذا البند بعد.</div></div>'}
+    <button class="btn2 cu bkadd" onclick="howVidForm('${it.id}','')">${I('plus', 16)}إضافة فيديو</button>
+    <div class="g21 hwa"><button class="btn2" onclick="howItemForm('${it.id}')">تعديل اسم البند</button><button class="btn2 rd" onclick="howItemDel('${it.id}')">${S.armed === 'hi' + it.id ? (n ? 'حذفه مع ' + howVN(n) + '؟' : 'تأكيد الحذف') : 'حذف البند'}</button></div>`;
+}
+function howItemForm(id) {
+  const it = howItem(S.data.howto, id);
+  ovOpen(`<label class="shh">${it ? 'تعديل اسم البند' : 'إضافة بند'}</label>
+    <input id="hwname" maxlength="40" placeholder="اسم البند" value="${esc(it ? it.name : '')}">
+    <div class="err" id="hwerr"></div>
+    <div class="g21"><button class="btn2 cu" id="hwbtn" onclick="howItemSave('${id}')">حفظ</button><button class="btn2" onclick="ovClose()">إلغاء</button></div>`);
+  setTimeout(() => { const i = $('#hwname'); if (i) i.focus(); }, 50);
+}
+async function howDo(op, a, ok, btn, errEl) {
+  const b = btn && $(btn); if (b && b.disabled) return false; if (b) { b.disabled = true; b.textContent = 'جاري الحفظ…'; }
+  try { const o = await call('apiHowto', BOOT.key, op, a); S.data = o.d; S.armed = null; return o.r || true; }
+  catch (e) { if (b) { b.disabled = false; b.textContent = 'حفظ'; } if (errEl && $(errEl)) $(errEl).textContent = String(e && e.message ? e.message : e); else { renderAdmin(); toastErr(e); } return false; }
+}
+async function howItemSave(id) {
+  const nm = (($('#hwname') || {}).value || '').trim();
+  if (!nm) return $('#hwerr').textContent = 'اكتب اسم البند';
+  const r = await howDo(id ? 'item_ren' : 'item_add', id ? {id: id, name: nm} : {name: nm}, '', '#hwbtn', '#hwerr'); if (!r) return;
+  ovClose(); if (!id && r.id) ssub('how:' + r.id); else renderAdmin(); toast(id ? 'تم تعديل الاسم' : 'تمت إضافة البند');
+}
+async function howItemDel(id) {
+  if (S.armed !== 'hi' + id) { S.armed = 'hi' + id; return renderAdmin(); }
+  S.armed = null;
+  if (await howDo('item_del', {id: id})) { ssub('how'); toast('تم حذف البند'); }
+}
+function howVidForm(item, id) {
+  const it = howItem(S.data.howto, item), v = it && it.vids.find(x => x.id === id);
+  ovOpen(`<label class="shh">${v ? 'تعديل الفيديو' : 'إضافة فيديو'}${it ? ' · ' + esc(it.name) : ''}</label>
+    <input id="hvt" maxlength="80" placeholder="عنوان الفيديو" value="${esc(v ? v.title : '')}">
+    <input id="hvu" class="ltr" dir="ltr" maxlength="300" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="رابط الفيديو من يوتيوب" value="${esc(v ? v.url : '')}" style="margin-top:10px">
+    <div class="sub" style="margin-top:6px">العنوان يوضّح ما يشرحه الفيديو، مثل: استلام الميزان. ارفع الفيديو على يوتيوب «غير مدرج» وانسخ رابطه هنا، ويُعرض داخل التطبيق.</div>
+    <div class="err" id="hverr"></div>
+    <div class="g21"><button class="btn2 cu" id="hvbtn" onclick="howVidSave('${item}','${id}')">حفظ</button><button class="btn2" onclick="ovClose()">إلغاء</button></div>`);
+  setTimeout(() => { const i = $('#hvt'); if (i) i.focus(); }, 50);
+}
+async function howVidSave(item, id) {
+  const t = (($('#hvt') || {}).value || '').trim(), u = (($('#hvu') || {}).value || '').trim();
+  if (!t) return $('#hverr').textContent = 'اكتب عنوان الفيديو';
+  if (!howUrlOk(u)) return $('#hverr').textContent = 'الصق رابط الفيديو كاملاً (يبدأ بـ https://)';
+  if (!await howDo(id ? 'vid_upd' : 'vid_add', id ? {id: id, title: t, url: u} : {item: item, title: t, url: u}, '', '#hvbtn', '#hverr')) return;
+  ovClose(); renderAdmin(); toast(id ? 'تم تعديل الفيديو' : 'تمت إضافة الفيديو');
+}
+async function howVidDel(id) {
+  if (S.armed !== 'hv' + id) { S.armed = 'hv' + id; return renderAdmin(); }
+  S.armed = null;
+  if (await howDo('vid_del', {id: id})) { renderAdmin(); toast('تم حذف الفيديو'); }
+}
+async function toggleHow(id) {
+  const on = !(S.data.howEmps || {})[id];
+  if (await howDo('emp', {emp: id, on: on})) { renderAdmin(); toast(on ? 'صار يشاهد التعليمات' : 'أُوقفت التعليمات عنه'); }
 }
 async function setEmpBank(emp, bank, sel) {
   if (sel) sel.disabled = true;
@@ -4588,6 +4695,7 @@ function renderSet() {
       <div class="trow"><div class="n"><b>متابعة فقط</b><small>يتابع تقييمه بدون حافز</small></div><button class="tg ${e.track?'on':''}" onclick="toggleTrack('${e.id}')" aria-label="متابعة فقط"></button></div>
       <div class="trow"><div class="n"><b>حضور وانصراف</b><small>يصوّر عند خروجه من البيت ووصوله إلى المشروع وخروجه منه</small></div><button class="tg ${e.attend?'on':''}" onclick="toggleAtt('${e.id}')" aria-label="حضور وانصراف"></button></div>
       <div class="trow"><div class="n"><b>الأصول والصيانة</b><small>يطّلع على أصولك وسياراتك بدون تعديل، ويختارها في فواتيره</small></div><button class="tg ${astPerm(e.id)?'on':''}" onclick="toggleAst('${e.id}')" aria-label="الأصول والصيانة"></button></div>
+      ${d.howto ? `<div class="trow"><div class="n"><b>التعليمات</b><small>يشاهد فيديوهات الاستلام في تبويب «تعليمات» بصفحته</small></div><button class="tg ${(d.howEmps || {})[e.id] ? 'on' : ''}" onclick="toggleHow('${e.id}')" aria-label="التعليمات"></button></div>` : ''}
       ${d.banks ? `<div class="trow"><div class="n"><b>البطاقة التي معه</b><small>تظهر في «دفعت من؟» لديه بدلاً من «المدير العام»</small></div><select class="lsel" onchange="setEmpBank('${e.id}', this.value, this)" aria-label="البطاقة التي معه"><option value="">بدون</option>${d.banks.map(b => `<option value="${b.id}" ${(d.empBank || {})[e.id] === b.id ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}</select></div>` : ''}
       ${repPermRows(e)}
       <div class="trow" style="border-bottom:0"><div class="n"><b>لغة صفحته</b><small>يفتح رابطه بهذه اللغة</small></div><select class="lsel" onchange="setLang('${e.id}', this.value, this)" aria-label="لغة صفحته">${LANGS.map(l => `<option value="${l[0]}" ${(e.lang || 'ar') === l[0] ? 'selected' : ''}>${l[1]}</option>`).join('')}</select></div>
@@ -4600,7 +4708,7 @@ function renderSet() {
   /* الإصدار 140: أربع مجموعات (الحافز، العمل، الحساب، البيانات) بنفس الأسطر السبعة. على الكمبيوتر القائمة يميناً والصفحة المفتوحة يساراً، وأولها «حسبة الحافز» */
   const desk = !inT && isDesk(), ps = (d.projects || []).filter(p => !p.archived).length;
   if (desk && !k) k = 'calc';
-  const row = (key, icon, name, val, on) => { const h = tbRow(icon, name, val, on || "ssub('" + key + "')"); return desk && (k === key || (key === 'ast' && k.indexOf('ast:') === 0)) ? h.replace('class="tbr"', 'class="tbr on"') : h; };
+  const row = (key, icon, name, val, on) => { const h = tbRow(icon, name, val, on || "ssub('" + key + "')"); return desk && (k === key || ((key === 'ast' || key === 'how') && k.indexOf(key + ':') === 0)) ? h.replace('class="tbr"', 'class="tbr on"') : h; };
   const list = () => `<div class="setv">
     <div class="blk"><div class="lab">${I('circle-dollar-sign', 14)}الحافز</div><div class="tbl2">
       ${row('calc', 'circle-dollar-sign', 'حسبة الحافز', 'تقصير ' + st.miss + ' · مميز +' + st.star)}
@@ -4611,6 +4719,7 @@ function renderSet() {
       ${row('bank', 'credit-card', 'البنوك', bankRowV(d))}
       ${row('ast', 'wrench', 'الأصول والصيانة', astDueTx())}
       ${row('att', 'clock', 'الحضور والانصراف', esc(ac.start) + ' · سماح ' + ac.grace + ' د')}
+      ${row('how', 'play', 'التعليمات', howRowV(d))}
     </div></div>
     <div class="blk"><div class="lab">${I('lock', 14)}الحساب</div><div class="tbl2">
       ${row('link', 'lock', 'الدخول والأجهزة', '')}
@@ -4637,6 +4746,9 @@ function renderSet() {
       <div class="err" id="terr"></div></div>`);
   if (k === 'att') return page('الحضور والانصراف', attSetCard(d).replace(/^<div class="card">\s*<div class="ctitle">.*?<\/div>/s, '<div class="card">'));
   if (k === 'bank') return page('البنوك', bankPageHtml(d));
+  /* 165: التعليمات: البنود ثم صفحة البند (فيديوهاته) */
+  if (k === 'how') return page('التعليمات', howPageHtml(d));
+  if (k.indexOf('how:') === 0 && howItem(d.howto, k.slice(4))) return page(esc(howItem(d.howto, k.slice(4)).name), howItemHtml(d, howItem(d.howto, k.slice(4))), `<button class="back" onclick="ssub('how')">${I('arrow-right', 17)}التعليمات</button>`);
   if (k === 'proj') return page('المشاريع', projectsCard(d).replace(/^<div class="card"><div class="ctitle">.*?<\/div>/s, '<div class="card">'));
   if (k === 'add' && inT) return page('إضافة موظف', `<div class="card">
       <div class="field"><span>الاسم</span><input id="n_new"></div>
@@ -4857,7 +4969,7 @@ async function loadEmp() {
 function renderEmp(d, isPreview) {
   S.empData = d; S.empPreview = isPreview;
   const nRetInv = ((d.inv || {}).items || []).filter(x => x.kind === 'inv' && x.status === 'returned' && !x.task).length;
-  if (!['rep', 'inv', 'pay'].includes(S.etab)) S.etab = 'rep';
+  if (!['rep', 'inv', 'pay', 'how'].includes(S.etab) || (S.etab === 'how' && !d.howto)) S.etab = 'rep';
   $('#app').classList.add('empv');
   if (NF.open && !isPreview) { $('#app').innerHTML = `<div class="top"><div><h1></h1></div><div class="topr">${nfBell()}</div></div><div id="view"></div>`; nfRender(); return; }
   if (!isPreview) nfEnsure();
@@ -4866,8 +4978,8 @@ function renderEmp(d, isPreview) {
   $('#app').innerHTML = `
     ${isPreview ? `<button class="back" onclick="closePreview()">${I('arrow-right', 17)}رجوع للفريق</button><div class="note info">${I('eye', 16)}هذه معاينة، ويرى الموظف الصفحة نفسها.</div>` : ''}
     <div class="top"><div><h1>${esc(d.name)}</h1><div class="sub">${esc(S.etab === 'pay' ? d.month.label : dayLabel(d.today))}</div></div>${isPreview ? '' : `<div class="topr">${nfBell()}<button class="rf" onclick="refresh()" aria-label="تحديث">${I('refresh-cw', 18)}</button></div>`}</div>${isPreview ? '' : pushHtml()}
-    <div class="segc etabs e4 e3"><button class="${S.etab === 'rep' ? 'on' : ''}" onclick="S.etab='rep';RP.sent=null;RP.open=null;RP.hist=null;rerenderEmp()">تقاريري</button><button class="${S.etab === 'inv' ? 'on' : ''}" onclick="S.etab='inv';rerenderEmp()">فواتيري${nRetInv ? '<span class="nb">' + nRetInv + '</span>' : ''}</button><button class="${S.etab === 'pay' ? 'on' : ''}" onclick="S.etab='pay';rerenderEmp()">راتبي</button></div>
-    ${S.etab === 'inv' ? empInvHtml(d, isPreview) + astEmpRow(d) : S.etab === 'rep' ? `<div class="etop">${attCardHtml(d, isPreview) + guideBannerHtml(d) + violHtml(d) + payMsgHtml(d)}</div>` + rpEmpHtml(d, isPreview) : payMsgHtml(d) + empPayHtml(d)}`;
+    <div class="segc etabs e4${d.howto ? '' : ' e3'}"><button class="${S.etab === 'rep' ? 'on' : ''}" onclick="S.etab='rep';RP.sent=null;RP.open=null;RP.hist=null;rerenderEmp()">تقاريري</button><button class="${S.etab === 'inv' ? 'on' : ''}" onclick="S.etab='inv';rerenderEmp()">فواتيري${nRetInv ? '<span class="nb">' + nRetInv + '</span>' : ''}</button><button class="${S.etab === 'pay' ? 'on' : ''}" onclick="S.etab='pay';rerenderEmp()">راتبي</button>${d.howto ? `<button class="${S.etab === 'how' ? 'on' : ''}" onclick="S.etab='how';rerenderEmp()">تعليمات</button>` : ''}</div>
+    ${S.etab === 'how' ? howEmpHtml(d) : S.etab === 'inv' ? empInvHtml(d, isPreview) + astEmpRow(d) : S.etab === 'rep' ? `<div class="etop">${attCardHtml(d, isPreview) + guideBannerHtml(d) + violHtml(d) + payMsgHtml(d)}</div>` + rpEmpHtml(d, isPreview) : payMsgHtml(d) + empPayHtml(d)}`;
   /* الإصدار 155: الشريط تحت الاسم دايم، والحضور وبانر التوجيه ومخالفات اليوم ورسالة الراتب أول «تقاريري» تحته (كانت فوقه فينزل الشريط في «تقاريري» بس) */
   if (!isPreview) prefetchImgs();
 }

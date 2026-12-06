@@ -128,6 +128,14 @@
     if (CRED.k) { try { banks_(await rpc('bank_list', { k: CRED.k })); } catch (e) {} }
     else if (CRED.t) { try { const r = await rpc('bank_me', { t: CRED.t }); MYBANK = r && r.id ? { id: String(r.id), name: String(r.name || '') } : null; } catch (e) {} }
   }
+  /* 165: التعليمات (فيديوهات الاستلام). المدير العام: البنود والفيديوهات ومن يطّلع (howto_list)، والموظف: البنود لو مسموح له (howto_me، وإلا null) */
+  let HOWTO = null;
+  function howItems_(L) { return (Array.isArray(L) ? L : []).map(i => ({ id: String(i.id), name: String(i.name || ''), vids: (Array.isArray(i.vids) ? i.vids : []).map(v => ({ id: String(v.id), title: String(v.title || ''), url: String(v.url || '') })) })); }
+  async function howLoad_() {
+    /* فشل التحميل يخلي آخر نسخة (مثل البنوك)، والموظف يطلع له null بس لو القاعدة قالت إنه مو مسموح */
+    if (CRED.k) { try { const r = await rpc('howto_list', { k: CRED.k }); HOWTO = { items: howItems_(r && r.items), emps: r && r.emps && typeof r.emps === 'object' ? r.emps : {} }; } catch (e) {} }
+    else if (CRED.t) { try { const r = await rpc('howto_me', { t: CRED.t }); HOWTO = r && Array.isArray(r.items) ? { items: howItems_(r.items) } : null; } catch (e) {} }
+  }
   let ENOTES = null;
   function enotes_(l) { ENOTES = (Array.isArray(l) ? l : []).map(n => ({ id: String(n.id), emp: String(n.emp), body: String(n.body || ''), ts: String(n.ts || '') })); }
   /* 156: تنحمّل مع التحميل الكامل بالتوازي (مو داخل astLoad_ اللي تتكرر بعد عمليات الفواتير). لو فشلت تبقى القائمة اللي قبل */
@@ -165,12 +173,12 @@
   /* الإصدار 60: التحميل الخفيف (آخر 90 يوم). من 118 ما فيه رجوع للدوال القديمة admin_raw و emp_raw */
   async function loadAdmin(k) {
     CRED = { k: k };
-    const r = await Promise.all([rpc('admin_raw2', { k: k, days: 90 }), agrLoad_(), astLoad_(), notesLoad_(k), bankLoad_()]);
+    const r = await Promise.all([rpc('admin_raw2', { k: k, days: 90 }), agrLoad_(), astLoad_(), notesLoad_(k), bankLoad_(), howLoad_()]);
     RAW = norm(r[0]); return RAW;
   }
   async function loadEmp(t) {
     CRED = { t: t };
-    const r = await Promise.all([rpc('emp_raw2', { t: t, days: 90 }), agrLoad_(), astLoad_(), bankLoad_()]);
+    const r = await Promise.all([rpc('emp_raw2', { t: t, days: 90 }), agrLoad_(), astLoad_(), bankLoad_(), howLoad_()]);
     RAW = norm(r[0]); return RAW;
   }
 
@@ -640,6 +648,7 @@
       projects: RAW.projects.filter(p => !p.archived).map(p => ({ id: p.id, name: p.name })),
       /* 152: مشاريع الفاتورة = «تقاريره». للموظف العلامة rep من القاعدة، وفي معاينة المدير العام من قائمة «تقاريره» */
       myBank: CRED.k ? (() => { const b = BANKS && BANKS.emps[emp.id] && BANKS.banks.find(v => v.id === BANKS.emps[emp.id]); return b ? { id: b.id, name: b.name } : null; })() : MYBANK, /* 163 */
+      howto: CRED.k ? (HOWTO && HOWTO.emps[emp.id] ? HOWTO.items : null) : (HOWTO ? HOWTO.items : null), /* 165 */
       invProjects: RAW.projects.filter(p => !p.archived && (CRED.k ? (!REPP || (REPP[emp.id] || []).indexOf(p.id) >= 0) : p.rep !== false)).map(p => ({ id: p.id, name: p.name })),
       attend: !!emp.attend,
       alerts: (RAW.alerts || []).filter(a => a.kind === 'task'),
@@ -690,6 +699,7 @@
       repPerms: REPP, /* 151 */
       empNotes: ENOTES, /* 156 */
       banks: BANKS ? BANKS.banks : null, empBank: BANKS ? BANKS.emps : {}, /* 163 */
+      howto: HOWTO ? HOWTO.items : null, howEmps: HOWTO ? HOWTO.emps : {}, /* 165 */
       employees: emps.map(e => {
         const mine = logs.filter(l => l.emp === e.id);
         const sal = salSt_(e, fin, logs, now);
@@ -1284,6 +1294,8 @@
     async apiInvPaidBy(k, id, by, bank) { return adminDo(k, 'inv_paidby', { id: id, by: by === 'card' || by === 'own' ? by : 'cash', bank: by === 'card' ? String(bank || '') : '' }); },
     /* 163: البنوك: add (name) · ren (id, name) · del (id) · emp (emp, bank) */
     async apiBank(k, op, a) { const r = await rpc('bank_exec', { k: k, op: String(op), a: a || {} }); await bankLoad_(); return { r: r, d: adminPayload_() }; },
+    /* 165: التعليمات: item_add (name) · item_ren (id, name) · item_del (id) · vid_add (item, title, url) · vid_upd (id, title, url) · vid_del (id) · emp (emp, on) */
+    async apiHowto(k, op, a) { const r = await rpc('howto_exec', { k: k, op: String(op), a: a || {} }); await howLoad_(); return { r: r, d: adminPayload_() }; },
     async apiInvWarranty(k, id, until) {
       if (until && !/^\d{4}-\d{2}-\d{2}$/.test(until)) throw new Error('التاريخ غير صحيح');
       return adminDo(k, 'inv_warranty', { id: id, until: until || '' });
