@@ -1837,9 +1837,9 @@ html:root .sord .g21{margin-top:10px}
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=167"></script>
+<script src="api.js?v=168"></script>
 <script>
-const APP_VER = '167';
+const APP_VER = '168';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -3892,11 +3892,15 @@ function salPickHtml(f) {
     <div class="note info" style="margin:6px 0 0">${I('info', 16)}<div>بعد اعتماد المدير العام تُحتسب دفعة من راتبه</div></div>`;
 }
 function ivSum() { const el = document.getElementById('ivsum'); if (!el) return; el.innerHTML = ivSumHtml(); el.classList.toggle('bad', !(API.parseAmt((S.inv || {}).amount) > 0)); }
+/* 168: البند إجباري في كل الفواتير، فالمختار ما ينشال بالضغط عليه */
 function catPick(cur, on, lab, sal) {
-  return `<div class="sub" style="margin:4px 0 -2px">${lab || 'البند (اختياري)'}</div><div class="segc wr icat">${(sal ? INV_CATS.concat([SAL_CAT]) : INV_CATS).map(o => `<button class="${cur === o[0] ? 'on' : ''}" aria-pressed="${cur === o[0]}" onclick="${on(cur === o[0] ? '' : o[0])}">${o[1]}</button>`).join('')}</div>`;
+  return `<div class="sub" style="margin:4px 0 -2px">${lab || 'البند'}</div><div class="segc wr icat">${(sal ? INV_CATS.concat([SAL_CAT]) : INV_CATS).map(o => `<button class="${cur === o[0] ? 'on' : ''}" aria-pressed="${cur === o[0]}"${cur === o[0] ? '' : ` onclick="${on(o[0])}"`}>${o[1]}</button>`).join('')}</div>`;
 }
+/* 168: اسم المحل إجباري، وفي «أجور» المستلم، و«راتب موظف» بدونه (الموظف مختار) */
+function vendLbl(c) { return c === 'wage' ? 'العامل أو المقاول' : 'اسم المحل'; }
+function invNeedErr(f) { return !f.cat ? 'اختر البند' : f.cat !== 'sal' && !String(f.vendor || '').trim() ? (f.cat === 'wage' ? 'اكتب اسم العامل أو المقاول' : 'اكتب اسم المحل') : ''; }
 async function setInvCat(id, c) {
-  try { S.data = await call('apiInvCat', BOOT.key, id, c); renderAdmin(); openInvD(id); toast(c ? 'البند: ' + catName(c) : 'أُزيل البند'); }
+  try { S.data = await call('apiInvCat', BOOT.key, id, c); renderAdmin(); openInvD(id); toast('البند: ' + catName(c)); }
   catch (e) { toastErr(e); }
 }
 function catBreak(list) {
@@ -3925,7 +3929,7 @@ function askInvEdit(id, from) {
   if (!S.ie || S.ie.id !== id) S.ie = {id: id, from: from || 'd', amount: String(x.amount), desc: x.desc || '', project: x.project || '', vendor: x.vendor || '', cat: x.cat || '', paidBy: x.paidBy || 'cash', bank: x.bank || '', warranty: x.warrantyUntil || '', agr: x.agr || '', add: []};
   const f = S.ie, ps = (d.projects || []).filter(p => !p.archived || p.id === x.project), e = d.employees.find(v => v.id === x.emp);
   ovOpen(`<label class="shh">تعديل الفاتورة</label>
-    <div class="grid2"><input class="qtt" inputmode="decimal" aria-label="المبلغ" placeholder="المبلغ" value="${esc(f.amount)}" oninput="S.ie.amount=this.value;amtPv(this.value,'apv_ie');agrRef()"><input aria-label="المحل" placeholder="المحل" value="${esc(f.vendor)}" oninput="S.ie.vendor=this.value"></div>${amtPvHtml(f.amount, 'apv_ie')}
+    <div class="grid2"><input class="qtt" inputmode="decimal" aria-label="المبلغ" placeholder="المبلغ" value="${esc(f.amount)}" oninput="S.ie.amount=this.value;amtPv(this.value,'apv_ie');agrRef()"><input aria-label="${vendLbl(f.cat)}" placeholder="${vendLbl(f.cat)}" value="${esc(f.vendor)}" oninput="S.ie.vendor=this.value"></div>${amtPvHtml(f.amount, 'apv_ie')}
     <input aria-label="وصف المشتريات" placeholder="وصف المشتريات" value="${esc(f.desc)}" oninput="S.ie.desc=this.value">
     ${x.task ? `<select aria-label="المشروع" disabled>${ps.map(p => `<option value="${p.id}" ${f.project === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>` : projPick((x.project ? [] : [{id: '', name: 'بدون مشروع'}]).concat(ps), f.project, 'S.ie')}
     ${x.task ? '<div class="sub" style="margin-top:-4px">فاتورة مهمة، مشروعها يتغير من المهمة.</div>' : ''}
@@ -3989,6 +3993,7 @@ async function doInvEdit() {
   const ag = agrVal(f), agSame = ag === (x.agr || '');
   const add = f.add || [];
   if (same && agSame && !add.length) return err('لم يتغيّر شيء');
+  if (!(same && !add.length) && invNeedErr(f)) return err(invNeedErr(f)); /* 168: القديمة بدون بند أو محل تكمّلها وقت التعديل، إلا تغيير الاتفاق وحده (145) */
   if (b && b.disabled) return;
   if (b) { b.disabled = true; b.textContent = 'جاري الحفظ…'; }
   try {
@@ -4095,7 +4100,7 @@ function askInvAdd() {
   const f = S.ai;
   f.project = pickProj(f.project, ps);
   ovOpen(`<label class="shh">فاتورة جديدة</label>
-    <div class="grid2"><input class="qtt" inputmode="decimal" placeholder="المبلغ" value="${esc(f.amount)}" oninput="S.ai.amount=this.value;amtPv(this.value,'apv_ai');agrRef()"><input placeholder="المحل" value="${esc(f.vendor)}" oninput="S.ai.vendor=this.value"></div>${amtPvHtml(f.amount, 'apv_ai')}
+    <div class="grid2"><input class="qtt" inputmode="decimal" placeholder="المبلغ" value="${esc(f.amount)}" oninput="S.ai.amount=this.value;amtPv(this.value,'apv_ai');agrRef()"><input aria-label="${vendLbl(f.cat)}" placeholder="${vendLbl(f.cat)}" value="${esc(f.vendor)}" oninput="S.ai.vendor=this.value"></div>${amtPvHtml(f.amount, 'apv_ai')}
     <input placeholder="وصف المشتريات" value="${esc(f.desc)}" oninput="S.ai.desc=this.value">
     ${projPick(ps, f.project, 'S.ai')}
     ${catPick(f.cat || '', v => `S.ai.cat='${v}';askInvAdd()`)}
@@ -4119,6 +4124,7 @@ async function pickAi(input) {
 async function doInvAdd() {
   const f = S.ai, b = $('#aibtn');
   if (!f.project) { $('#aierr').textContent = 'اختر المشروع'; return; }
+  if (invNeedErr(f)) { $('#aierr').textContent = invNeedErr(f); return; } /* 168 */
   if (f.wOn && !(f.w >= 1 && f.w <= 120)) { $('#aierr').textContent = 'مدة الضمان من شهر إلى 120 شهر'; return; }
   if (b && b.disabled) return;
   if (b) { b.disabled = true; b.textContent = 'جاري الحفظ…'; }
@@ -5138,7 +5144,7 @@ function invFormHtml(d) {
     <div class="shots">${keep.map((p, i) => `<div class="shot${isPdfPath(p) ? ' pdf' : ''}">${isPdfPath(p) ? pdfTile('ملف PDF') : S.ic[p] && S.ic[p] !== 'loading' ? `<img src="${S.ic[p]}" alt="صورة الفاتورة">` : '<div class="pph" style="width:100%;height:100%;font-size:12px">جاري التحميل…</div>'}<button class="x" onclick="S.inv.keep.splice(${i},1);rerenderEmp()" aria-label="حذف الصورة">×</button></div>`).join('')}${S.ishots.map((s, i) => shotTile(s, `S.ishots.splice(${i},1);rerenderEmp()`)).join('')}
     ${room > 0 ? `<label class="madd">${I('paperclip', 20)}إرفاق فاتورة<input type="file" accept="${ACC_INV}" multiple style="display:none" onchange="pickInv(this)"></label>` : ''}</div>
     ${S.ishotLoading ? '<div class="sub">جاري تجهيز الصورة…</div>' : ''}
-    <div class="grid2"><input class="qtt" inputmode="decimal" placeholder="المبلغ بالريال" value="${esc(f.amount)}" oninput="S.inv.amount=this.value;amtPv(this.value,'apv_inv');ivSum();agrRef()"><input placeholder="المحل (اختياري)" value="${esc(f.vendor || '')}" oninput="S.inv.vendor=this.value"></div>${amtPvHtml(f.amount, 'apv_inv')}
+    ${(q => f.cat === 'sal' ? q : `<div class="grid2">${q}<input aria-label="${vendLbl(f.cat)}" placeholder="${vendLbl(f.cat)}" value="${esc(f.vendor || '')}" oninput="S.inv.vendor=this.value"></div>`)(`<input class="qtt" inputmode="decimal" placeholder="المبلغ بالريال" value="${esc(f.amount)}" oninput="S.inv.amount=this.value;amtPv(this.value,'apv_inv');ivSum();agrRef()">`)}${amtPvHtml(f.amount, 'apv_inv')}
     <input placeholder="وصف المشتريات" value="${esc(f.desc)}" oninput="S.inv.desc=this.value">
     ${catPick(f.cat || '', v => `S.inv.cat='${v}';rerenderEmp()`, '', true)}
     ${f.cat === 'sal' ? salPickHtml(f) : ''}
@@ -5172,6 +5178,7 @@ async function sendInv() {
   if (!S.ishots.length && !(f.edit && (f.keep || []).length)) { err().textContent = 'صوّر الفاتورة'; return; }
   if (!(API.parseAmt(f.amount) > 0)) { err().textContent = 'اكتب المبلغ'; return; }
   if (!f.desc.trim()) { err().textContent = 'اكتب وصف المشتريات'; return; }
+  if (invNeedErr(f)) { err().textContent = invNeedErr(f); return; } /* 168 */
   if (!f.edit && f.wOn && !(f.w >= 1 && f.w <= 120)) { err().textContent = 'اكتب مدة الضمان بالأشهر'; return; }
   if (f.cat === 'sal' && !f.salEmp) { err().textContent = 'اختر الموظف الذي سلّمته الراتب'; return; }
   if (f.asset && !f.assetType) { err().textContent = 'اختر نوع العمل'; return; }
@@ -5179,7 +5186,7 @@ async function sendInv() {
   S.busy = true; rerenderEmp();
   if (f.edit) {
     try {
-      const d = await callT(120000, 'apiInvResend', BOOT.token, f.edit, {amount: f.amount, desc: f.desc, project: f.project, vendor: f.vendor || '', cat: f.cat || '', salEmp: f.salEmp || '', paidBy: f.paidBy || 'cash', agr: agrVal(f), asset: f.asset, assetType: f.assetType || ''}, S.ishots, f.keep || []);
+      const d = await callT(120000, 'apiInvResend', BOOT.token, f.edit, {amount: f.amount, desc: f.desc, project: f.project, vendor: f.cat === 'sal' ? '' : f.vendor || '', cat: f.cat || '', salEmp: f.salEmp || '', paidBy: f.paidBy || 'cash', agr: agrVal(f), asset: f.asset, assetType: f.assetType || ''}, S.ishots, f.keep || []);
       S.busy = false; S.invForm = false; S.ishots = []; S.inv = {amount: '', desc: '', project: f.project};
       renderEmp(d, false); if (d.__agrErr) toastErr('أُرسلت الفاتورة، وتعذّر ربطها بالاتفاق'); else if (d.__astErr) toastErr('أُرسلت الفاتورة، وتعذّر اختيار الأصل لها'); else toast('أُعيد إرسال الفاتورة');
     } catch (e) {
@@ -5188,7 +5195,7 @@ async function sendInv() {
     return;
   }
   try {
-    const d = await callT(120000, 'apiInvAdd', BOOT.token, {cid: f.cid || '', amount: f.amount, desc: f.desc, project: f.project, vendor: f.vendor || '', cat: f.cat || '', salEmp: f.salEmp || '', warranty: f.wOn ? f.w : 0, paidBy: f.paidBy || 'cash', agr: agrVal(f), asset: f.asset, assetType: f.assetType || ''}, S.ishots);
+    const d = await callT(120000, 'apiInvAdd', BOOT.token, {cid: f.cid || '', amount: f.amount, desc: f.desc, project: f.project, vendor: f.cat === 'sal' ? '' : f.vendor || '', cat: f.cat || '', salEmp: f.salEmp || '', warranty: f.wOn ? f.w : 0, paidBy: f.paidBy || 'cash', agr: agrVal(f), asset: f.asset, assetType: f.assetType || ''}, S.ishots);
     S.busy = false; S.invForm = false; S.ishots = []; S.inv = {amount: '', desc: '', project: f.project};
     renderEmp(d, false); if (d.__agrErr) toastErr('أُرسلت الفاتورة، وتعذّر ربطها بالاتفاق'); else if (d.__astErr) toastErr('أُرسلت الفاتورة، وتعذّر اختيار الأصل لها'); else toast('تم إرسال الفاتورة');
   } catch (e) {

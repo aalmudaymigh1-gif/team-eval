@@ -474,6 +474,13 @@
     if (!/\d/.test(s)) return NaN;
     return Math.round(Number(s) * 100) / 100;
   }
+  /* 168: البند واسم المحل إجباريين (مثل القاعدة)، قبل رفع الصور عشان ما تنرفع صور فاتورة بتنرفض */
+  const INV_CAT_OK_ = ['mat', 'tool', 'food', 'move', 'wage', 'other', 'sal', 'supinst', 'maint'];
+  function invNeed_(x) {
+    const c = INV_CAT_OK_.indexOf(String(x.cat || '')) >= 0 ? String(x.cat) : '';
+    if (!c) throw new Error('اختر البند');
+    if (c !== 'sal' && !String(x.vendor || '').trim()) throw new Error(c === 'wage' ? 'اكتب اسم العامل أو المقاول' : 'اكتب اسم المحل');
+  }
   function cleanAmount_(v) {
     const n = parseAmt_(v);
     if (!(n > 0) || n > 1000000) throw new Error('اكتب المبلغ');
@@ -1128,6 +1135,7 @@
       if (!desc) throw new Error('اكتب وصف المشتريات');
       if (!String(x.project || '')) throw new Error('اختر المشروع');
       if (x.cat === 'sal' && !x.salEmp) throw new Error('اختر الموظف الذي سلّمته الراتب');
+      invNeed_(x); /* 168 */
       const paths = await empUpload(token, dataUrls, 3);
       if (!paths.length) throw new Error('صوّر الفاتورة');
       const w = Math.round(Number(x.warranty) || 0);
@@ -1142,6 +1150,7 @@
       const desc = String(x.desc || '').trim().slice(0, 200);
       if (!desc) throw new Error('اكتب وصف المشتريات');
       if (!String(x.project || '')) throw new Error('اختر المشروع');
+      invNeed_(x); /* 168 */
       const old = (keep || []).filter(Boolean).slice(0, 3);
       const paths = old.concat(await empUpload(token, dataUrls || [], Math.max(0, 3 - old.length)));
       if (!paths.length) throw new Error('صوّر الفاتورة');
@@ -1187,6 +1196,7 @@
       const desc = String(x.desc || '').trim().slice(0, 200);
       if (!desc) throw new Error('اكتب وصف المشتريات');
       if (!String(x.project || '')) throw new Error('اختر المشروع');
+      invNeed_(x); /* 168 */
       const list = (dataUrls || []).slice(0, 3), paths = [];
       for (const d of list) paths.push(d && d.pdf ? await pdfUp_(k, '', d.pdf) : await API.apiUploadImg(k, d));
       const w = Math.round(Number(x.warranty) || 0);
@@ -1207,6 +1217,7 @@
       x = x || {};
       const desc = String(x.desc || '').trim().slice(0, 200);
       if (!desc) throw new Error('اكتب وصف المشتريات');
+      invNeed_(x); /* 168 */
       const a = { id: String(id), amount: String(cleanAmount_(x.amount)), desc: desc, project: String(x.project || ''), vendor: String(x.vendor || '').trim(), cat: String(x.cat || ''),
         paidBy: x.paidBy === 'card' || x.paidBy === 'own' ? x.paidBy : 'cash', warranty: /^\d{4}-\d{2}-\d{2}$/.test(String(x.warranty || '')) ? x.warranty : '' };
       if (x.bank) a.bank = String(x.bank); /* 163: بنك البطاقة (فاتورتي أو فاتورة موظف على البطاقة) */
@@ -1291,7 +1302,7 @@
     },
     async apiInvMatch(k, id, on) { return adminDo(k, 'inv_match', { id: id, on: !!on }); },
     async apiProjBudget(k, id, budget) { return adminDo(k, 'proj_budget', { id: id, budget: String(budget == null ? '' : budget) }); },
-    async apiInvCat(k, id, cat) { return adminDo(k, 'inv_cat', { id: id, cat: String(cat || '') }); },
+    async apiInvCat(k, id, cat) { if (INV_CAT_OK_.indexOf(String(cat || '')) < 0) throw new Error('اختر البند'); return adminDo(k, 'inv_cat', { id: id, cat: String(cat || '') }); }, /* 168: البند ما ينشال */
     async apiInvPaidBy(k, id, by, bank) { return adminDo(k, 'inv_paidby', { id: id, by: by === 'card' || by === 'own' ? by : 'cash', bank: by === 'card' ? String(bank || '') : '' }); },
     /* 163: البنوك: add (name) · ren (id, name) · del (id) · emp (emp, bank) */
     async apiBank(k, op, a) { const r = await rpc('bank_exec', { k: k, op: String(op), a: a || {} }); await bankLoad_(); return { r: r, d: adminPayload_() }; },
