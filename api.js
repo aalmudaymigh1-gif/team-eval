@@ -1037,6 +1037,7 @@
     /* الإصدار 114: خطوات تحت العمل الحالي */
     async apiRepStepAdd(id, item, txt) { const r = await rpc('rep_step_add', { k: CRED.k || '', t: CRED.t || '', id: String(id || ''), item: String(item || ''), txt: String(txt || '') }); flush(); return r; },
     async apiRepStepTick(sid, undo) { return rpc('rep_step_tick', { k: CRED.k || '', t: CRED.t || '', sid: String(sid || ''), undo: !!undo }); },
+    async apiRepStepOrder(ids) { return rpc('rep_step_order', { k: CRED.k || '', sids: (ids || []).map(String) }); }, /* 167: ترتيب الخطوات الباقية (المدير العام) */
     async apiRepStepEdit(sid, txt) { return rpc('rep_step_edit', { k: CRED.k || '', t: CRED.t || '', sid: String(sid || ''), txt: String(txt || '') }); }, /* v138: تعديل نص الخطوة */
     async apiRepStepDel(sid) { return rpc('rep_step_del', { k: CRED.k || '', t: CRED.t || '', sid: String(sid || '') }); },
     /* v141: الموظف يطلب حذف خطوته (أو يلغي الطلب)، والمدير العام يعتمد أو يرفض */

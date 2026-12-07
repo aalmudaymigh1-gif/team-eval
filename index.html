@@ -1819,6 +1819,15 @@ html:root .ivd.how .tbr.on{background:var(--acc-soft)}
 html:root .ivd.how .tbr.on .k{color:var(--acc-dk)}
 html:root .hwa{margin-top:16px}
 html:root .hwpl{font-size:13px;padding:0}
+/* 167: ترتيب الخطوات */
+html:root .sordb{display:inline-flex;align-items:center;gap:6px;font-size:13px;margin:6px 0 2px;padding:0}
+html:root .sord .sordh{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin:4px 0 6px}
+html:root .sord .sst li{display:flex;align-items:center;gap:8px}
+html:root .sord .sst li>span:first-child{flex:1;min-width:0}
+html:root .sord .sarw{display:flex;gap:4px;flex:none}
+html:root .sord .sarw button{width:40px;height:40px;border-radius:999px;background:var(--fill);color:var(--acc-dk);display:flex;align-items:center;justify-content:center}
+html:root .sord .sarw button:disabled{opacity:.35}
+html:root .sord .g21{margin-top:10px}
 </style>
 </head>
 <body>
@@ -1828,9 +1837,9 @@ html:root .hwpl{font-size:13px;padding:0}
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=166"></script>
+<script src="api.js?v=167"></script>
 <script>
-const APP_VER = '166';
+const APP_VER = '167';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -6879,7 +6888,11 @@ document.addEventListener('pointerdown', ev => {
 /* الإصدار 114: خطوات تحت العمل الحالي. العمل اللي له خطوات مكان دائرته رقم (2/5)، وتحت اسمه الخطوة الحالية وشريط.
    الضغط على اسم العمل يفتح خطواته وخانة «خطوة جديدة». الخطوات تنأشر بدون اعتماد، ومن 135 آخر خطوة مثلها، و«إنجاز العمل» سطر لحاله تحتها (rpTick)
    يتفعل بعد ما تخلص الخطوات، وعند الموظف يطلب التوثيق ويروح «بانتظار الاعتماد». الخطوة اللي تبدأ بـ«دفعة» عليها علامة بس */
-function stOf(r, item) { return rpArr(r && r.steps).filter(s => s && s.item === item); }
+/* 167: خطوة «اعتماد السعر» أول دايم (قرار 126)، بعدها المنجز بترتيب إنجازه، والباقي تحته بترتيبه (ord من القاعدة، وأرتّبه بـ«ترتيب الخطوات») */
+function stOf(r, item) {
+  const L = rpArr(r && r.steps).filter(s => s && s.item === item), q = s => /^q/.test(String(s.id || ''));
+  return L.filter(q).concat(L.filter(s => !q(s) && s.done).sort((a, b) => a.done - b.done), L.filter(s => !q(s) && !s.done));
+}
 function stKey(r, item) { return r.id + '|' + item; }
 function stMe() { return BOOT.page === 'admin' ? 'admin' : (S.empData ? S.empData.id : ''); }
 function stNowHtml(ss) {
@@ -6904,16 +6917,38 @@ function stPanelHtml(r, x, j, ss, isAdmin) {
     if (canEd && RP.sed === s.id) return `<li class="${s.done ? 'ok' : s === c ? 'cur' : 'nx'} sedl">${bt}<span class="sed"><input id="st_ed" maxlength="200" value="${esc(RP.sev == null ? s.t : RP.sev)}" aria-label="تعديل الخطوة" oninput="RP.sev=this.value" onkeydown="if(event.key==='Enter')rpStEdSave('${s.id}');else if(event.key==='Escape')rpStEdCancel()"><button class="sedb" onclick="rpStEdSave('${s.id}')">حفظ</button><button class="sedc" onclick="rpStEdCancel()">إلغاء</button></span></li>`;
     return `<li class="${s.done ? 'ok' : s === c ? 'cur' : 'nx'}">${bt}<span${canEd ? ` class="stt" role="button" tabindex="0" aria-label="تعديل الخطوة" onclick="rpStEdOpen('${s.id}')"` : ''}>${esc(s.t)}${canEd ? `<i class="stpen">${I('pencil', 13)}</i>` : ''}${s.pay ? `<span class="spay">${I('banknote', 12)}دفعة</span>` : ''}${meta ? `<small>${esc(meta)}</small>` : ''}${dq}</span>${canDel ? `<button class="sdel${arm ? ' arm' : ''}" onclick="rpStDel('${s.id}')" aria-label="حذف الخطوة">${arm ? 'حذف؟' : I('x', 14, 2.5)}</button>` : canReq ? `<button class="sdel rq${arm && !rq ? ' arm' : ''}" onclick="rpStDelReq('${s.id}',${rq})">${rq ? 'إلغاء الطلب' : arm ? 'تأكيد الطلب؟' : 'طلب حذف'}</button>` : ''}</li>`;
   }).join('') + '</ul>' : '';
+  /* 167: ترتيب الخطوات الباقية (لي بس، ومعها اللي عليها طلب حذف): أسهم ↑↓ ثم «تم» يحفظ مرة وحدة */
+  const mov = ss.filter(s => !s.done && !/^q/.test(String(s.id || ''))), k = stKey(r, x);
+  if (isAdmin && RP.sord === k && mov.length > 1) {
+    const ids = (RP.sordL || []).filter(id => mov.some(s => s.id === id)), L = ids.length === mov.length ? ids : mov.map(s => s.id);
+    RP.sordL = L;
+    return `<div class="sord"><div class="sordh">${I('list-checks', 14)}<span>رتّب الخطوات الباقية</span></div><ul class="sst">${L.map((id, i) => { const st = mov.find(s => s.id === id);
+      return `<li class="nx"><span>${esc(st.t)}${st.dreq ? `<small class="drq">${I('clock', 12)}طلب حذف</small>` : ''}</span><span class="sarw"><button onclick="rpStOrdMove(${i},-1)" ${i ? '' : 'disabled'} aria-label="لأعلى">${I('chevron-up', 16)}</button><button onclick="rpStOrdMove(${i},1)" ${i < L.length - 1 ? '' : 'disabled'} aria-label="لأسفل">${I('chevron-down', 16)}</button></span></li>`; }).join('')}</ul>
+      <div class="g21"><button class="btn2 cu" id="st_ordok" onclick="rpStOrdSave()">تم</button><button class="btn2" onclick="rpStOrdOff()">إلغاء</button></div></div>`;
+  }
+  if (isAdmin && mov.length > 1) h += `<button class="lnk sordb" onclick="rpStOrdOn('${r.id}',${j})">${I('list-checks', 14)}ترتيب الخطوات</button>`;
   /* الإصدار 135: آخر خطوة خطوة عادية، و«إنجاز العمل» سطر لحاله تحت الخطوات يتفعل بعد ما تخلص (قراري) */
   if (ss.length) { const pd = !isAdmin && rpSt(rpTk(r, x)) === 'pend';
     h += `<div class="sfin ${left ? 'off' : 'on'}"><button class="sk" ${left ? 'disabled' : `onclick="rpTick('${r.id}',${j},this)"`} aria-label="إنجاز العمل"></button><span><b>إنجاز العمل</b><small>${left ? 'أنجز الخطوات أولاً' : pd ? 'بانتظار الاعتماد' : isAdmin ? 'ينتقل إلى الأعمال المنجزة' : 'يُرسل إلى المدير العام للاعتماد'}</small></span></div>`; }
   return h + `<div class="sadd"><input id="st_new" placeholder="خطوة جديدة" maxlength="200" value="${esc(RP.sd || '')}" oninput="RP.sd=this.value" onkeydown="if(event.key==='Enter')rpStAdd('${r.id}',${j})"><button onclick="rpStAdd('${r.id}',${j})">${I('plus', 14)}إضافة</button></div>`;
 }
+function rpStOrdOn(id, j) {
+  const r = (RP.reps || []).find(x => x.id === id); if (!r) return; const item = rpArr(r.cur)[j]; if (item == null) return;
+  RP.sord = stKey(r, item); RP.sordL = null; RP.sed = null; RP.sarm = null; rpRerender();
+}
+function rpStOrdOff() { RP.sord = null; RP.sordL = null; rpRerender(); }
+function rpStOrdMove(i, d) { if (RP.busy) return; const L = RP.sordL || [], j = i + d; if (j < 0 || j >= L.length) return; const t = L[i]; L[i] = L[j]; L[j] = t; rpRerender(); }
+async function rpStOrdSave() {
+  if (RP.busy) return; const L = (RP.sordL || []).slice(); if (L.length < 2) return rpStOrdOff();
+  RP.busy = true; const b = document.getElementById('st_ordok'); if (b) { b.disabled = true; b.textContent = 'جاري الحفظ…'; }
+  try { await call('apiRepStepOrder', L); RP.sord = null; RP.sordL = null; await rpTickReload(); RP.busy = false; rpRerender(); toast('تم ترتيب الخطوات'); }
+  catch (e) { try { await rpTickReload(); } catch (x) {} RP.busy = false; rpRerender(); toastErr(e); } /* تغيّرت الخطوات: تتحدّث القائمة وتبقى في الترتيب */
+}
 function rpStToggle(id, j) {
   const r = (RP.reps || []).find(x => x.id === id); if (!r) return;
   const item = rpArr(r.cur)[j]; if (item == null) return;
   const k = stKey(r, item);
-  RP.sopen = RP.sopen === k ? null : k; RP.sd = ''; RP.sarm = null; RP.sed = null; RP.sev = null;
+  RP.sopen = RP.sopen === k ? null : k; RP.sd = ''; RP.sarm = null; RP.sed = null; RP.sev = null; RP.sord = null; RP.sordL = null;
   rpRerender();
   if (RP.sopen && !stOf(r, item).length) setTimeout(() => { const i = document.getElementById('st_new'); if (i) i.focus(); }, 50);
 }
