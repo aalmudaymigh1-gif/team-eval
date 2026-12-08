@@ -1837,9 +1837,9 @@ html:root .sord .g21{margin-top:10px}
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=168"></script>
+<script src="api.js?v=169"></script>
 <script>
-const APP_VER = '168';
+const APP_VER = '169';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -4207,10 +4207,6 @@ async function doWarranty(id, clear) {
 /* ---------- المالية ---------- */
 
 /* الإصدار 90: نموذج الصرف يفتح لشهر واحد (الأقدم)، وباقي الشهور سطر ينفتح بالضغط */
-function payRowHtml(e, u) {
-  const ds = dueState(u, S.data.today);
-  return `<div class="hair"></div><button class="strb payr" onclick="S.fx.pm='${e.id}${u.month}';S.armed=null;renderFin()"><div class="row"><b>راتب ${esc(u.label)}</b><span>${M(Math.max(0, u.net - (u.credit || 0)))}<span class="badge a">${ds === 'late' ? 'متأخر' : ds === 'today' ? 'مستحق اليوم' : 'لم يُصرف'}</span>${I('chevron-left', 16)}</span></div></button>`;
-}
 function payHtml(e, u, bare) {
   const armed = S.armed === 'pay_' + e.id + u.month, today = S.data.today, ds = dueState(u, today), cr = u.credit || 0;
   S.pd = S.pd || {};
@@ -5613,11 +5609,6 @@ function rpItems(arr, tags, cls, r, isAdmin) {
 function rpLaterHtml(arr) {
   if (!arr.length) return '<div class="rpe">لا يوجد</div>';
   return '<ul class="rpi lat">' + arr.map(x => `<li>${esc(x.t)}${rpReqTag(x)}<small>${x.after ? 'تبدأ بعد: ' + esc(x.after) : 'غير مرتبطة بعمل'}</small>${rpReqLine(x)}</li>`).join('') + '</ul>';
-}
-function rpDoneHtml(arr, ticks, docOnly) {
-  if (!arr.length) return '<div class="rpe">لا يوجد</div>';
-  const tk = rpArr(ticks).filter(y => rpSt(y) === 'ok');
-  return '<ul class="rpi dn">' + arr.map(x => { const k = tk.filter(y => y.t === x).pop(); return `<li>${I('check', 13, 3)}${esc(x)}${k && !docOnly ? `<small>${esc(k.by === 'admin' ? 'المدير العام' : shortName(k.name || ''))} · ${esc(rpTickWhen(k.at))}</small>` : ''}${rpTkTimes(k)}${k ? rpTickDoc(k) : ''}</li>`; }).join('') + '</ul>';
 }
 /* الإصدار 86: وقت تسجيل الإنجاز (لما ضغط الموظف «تم الإنجاز») ووقت الاعتماد، كل واحد لحاله وبتوقيت الرياض */
 function rpTkTimes(k) {
