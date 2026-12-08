@@ -1837,9 +1837,9 @@ html:root .sord .g21{margin-top:10px}
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=169"></script>
+<script src="api.js?v=170"></script>
 <script>
-const APP_VER = '169';
+const APP_VER = '170';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -7312,6 +7312,17 @@ function astById(id) { return astAll().find(a => a.id === id); }
 function astPlan(id) { for (const a of astAll()) { const p = a.plans.find(x => x.id === id); if (p) return {a: a, p: p}; } return null; }
 function astDn(n) { return n === 1 ? 'يوم واحد' : n === 2 ? 'يومين' : n + (n <= 10 ? ' أيام' : ' يوماً'); }
 function astN(n) { return Number(n).toLocaleString('en-US'); }
+/* 170: التاريخ الهجري (أم القرى) جنب تاريخ انتهاء الوثيقة، بأرقام إنجليزية */
+let astHjF;
+function astHj(d) {
+  try {
+    if (astHjF === undefined) { const f = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn', {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'}), o = f.resolvedOptions(); astHjF = o.calendar === 'islamic-umalqura' && o.numberingSystem === 'latn' ? f : null; }
+    return d && astHjF ? astHjF.format(new Date(d + 'T12:00:00Z')) : '';
+  } catch (e) { astHjF = null; return ''; }
+}
+/* 170: الوثائق اللي ما لها تاريخ انتهاء */
+function astNoDate(a) { return a.archived ? [] : a.plans.filter(p => p.kind === 'doc' && !p.due); }
+function astDocN(n) { return n === 1 ? 'وثيقة واحدة' : n === 2 ? 'وثيقتان' : n + (n <= 10 ? ' وثائق' : ' وثيقة'); }
 function astEvery(p) {
   const o = [], m = p.m;
   if (m) o.push(m === 1 ? 'كل شهر' : m === 2 ? 'كل شهرين' : m === 12 ? 'كل سنة' : m === 24 ? 'كل سنتين' : 'كل ' + m + (m <= 10 ? ' أشهر' : ' شهراً'));
@@ -7339,12 +7350,12 @@ function astDue() { let o = []; astAll().forEach(a => { if (!a.archived) o = o.c
 function astDueN() { return astDue().length; }
 function astDueTx() { const n = astDueN(); return n ? `<span class="bkw">${n === 1 ? 'موعد واحد مستحق' : n === 2 ? 'موعدان مستحقان' : n + (n <= 10 ? ' مواعيد مستحقة' : ' موعداً مستحقاً')}</span>` : (astAll().filter(a => !a.archived).length ? String(astAll().filter(a => !a.archived).length) : ''); }
 function astRegNeed(a) {
-  const f = c => { const p = a.plans.find(x => x.doc === c); return !p || !p.due ? '؟' : p.due >= astD().today ? '✓' : '✗'; };
-  return 'تجديدها يحتاج: الفحص ' + f('insp') + ' · التأمين ' + f('ins');
+  const f = c => { const p = a.plans.find(x => x.doc === c); return !p || !p.due ? 'بدون تاريخ' : p.due >= astD().today ? 'ساري' : 'منتهٍ'; };
+  return 'للتجديد: الفحص ' + f('insp') + ' · التأمين ' + f('ins');
 }
 function astPlanMeta(x) {
   const p = x.p, b = astBadge(x.st);
-  if (p.kind === 'doc') return (p.due ? 'الانتهاء ' + dmy(p.due) : 'بدون تاريخ') + (b ? ' · ' + b : '') + (p.doc === 'reg' ? ' · ' + astRegNeed(x.a) : '') + (!S.astRO && (p.photos || []).length ? ' · صورة الوثيقة' : '');
+  if (p.kind === 'doc') return (p.due ? 'الانتهاء ' + dmy(p.due) + (astHj(p.due) ? ' <span style="white-space:nowrap">(' + astHj(p.due) + ')</span>' : '') : (S.astRO ? 'بدون تاريخ' : '<span style="color:var(--amber)">بدون تاريخ، اكتبه ليصلك تنبيه</span>')) + (b ? ' · ' + b : '') + (p.doc === 'reg' ? ' · ' + astRegNeed(x.a) : '') + (!S.astRO && (p.photos || []).length ? ' · صورة الوثيقة' : '');
   const nx = [p.due ? dmy(p.due) : '', p.dueKm != null ? 'عند ' + astN(p.dueKm) + ' كم' : ''].filter(Boolean).join(' أو ');
   return [astEvery(p), nx ? 'القادمة ' + nx : '', p.km && (p.dueKm == null || x.a.odo == null) ? 'تحتاج قراءة العداد' : '', b].filter(Boolean).join(' · ');
 }
@@ -7353,7 +7364,9 @@ function astAssetMeta(a) {
   if (a.kind === 'tool' && a.holder) o.push('مع ' + esc(a.holder));
   if (a.kind === 'tool' && a.project) o.push(esc(astPN(a.project)));
   if (w) o.push(esc(w.p.name) + ' · ' + (astBadge(w.st) || dmy(w.p.due)));
-  else o.push(a.kind === 'car' ? 'بدون مواعيد مكتوبة' : 'بدون صيانة دورية');
+  else if (!astNoDate(a).length) o.push(a.kind === 'car' ? 'بدون مواعيد مكتوبة' : 'بدون صيانة دورية');
+  if (astNoDate(a).length) o.push(S.astRO ? astDocN(astNoDate(a).length) + ' بدون تاريخ' : `<span style="color:var(--amber)">${astDocN(astNoDate(a).length)} بدون تاريخ</span>`);
+  if (a.kind === 'car' && a.plate) o.push(esc(a.plate));
   if (a.warranty && a.warranty >= astD().today) o.push('ضمان حتى ' + dmy(a.warranty));
   return o.join(' · ');
 }
@@ -7369,6 +7382,7 @@ function astListHtml() {
   return `<div class="fxs two fft"><div class="${due.length ? 'due' : ''}"><b>مواعيد مستحقة</b><span class="mn">${due.length}</span><small>${due.length ? (over ? 'المتأخر منها ' + over : 'خلال 7 أيام') : 'لا يوجد'}</small></div>
     <div><b>الأصول</b><span class="mn">${act.length}</span><small>${act.length ? 'سيارات ' + cars.length + ' · غيرها ' + (act.length - cars.length) : 'لم تُضف بعد'}</small></div></div>
     ${due.length ? `<div class="sech">المستحق<span>${due.length}</span></div><div class="card fxl dyc">${due.map(x => astRow(esc(x.p.name), esc(x.a.name) + ' · ' + astBadge(x.st), '', go1(x.a.id))).join('')}</div>` : ''}
+    ${(nd => nd.length && !ro ? `<div class="sech">وثائق بدون تاريخ<span>${nd.length}</span></div><div class="card fxl dyc">${nd.map(x => astRow(esc(x.p.name), esc(x.a.name) + ' · <span style="color:var(--amber)">اكتب تاريخ الانتهاء</span>', '', `astPlanEdit('${x.p.id}')`)).join('')}</div>` : '')([].concat(...act.map(a => astNoDate(a).map(p => ({a: a, p: p})))))}
     ${all.length || ro ? '' : `<div class="note info" style="margin-top:12px">${I('info', 16)}<div>أضف سيارتك أو أي شيء له صيانة دورية أو ضمان، واكتب مواعيده وما يُصرف عليه.</div></div>`}
     ${pids.map(id => grp(astPN(id), eq.filter(a => a.project === id))).join('')}${grp('معدات بدون مكان', lost)}${grp('العدة', tools)}${grp('السيارات', cars)}
     ${ro ? '' : `<button class="btn2 cu" style="width:100%;margin-top:14px" onclick="astAddOpen('')">${I('plus', 16, 2.5)}أضف أصلاً</button>`}
@@ -7389,15 +7403,15 @@ function astPageHtml(a) {
   const sec = (l, empty) => { const rest = l.filter(x => ro || x.st.lv !== 'late'); return l.map(plan).join('') + (rest.length ? `<div class="card fxl dyc">${rest.map(x => ro ? rowRo(esc(x.p.name), astPlanMeta(x)) : astRow(esc(x.p.name), astPlanMeta(x), '', `astPlanOpen('${x.p.id}')`)).join('')}</div>` : '') + (l.length ? '' : `<div class="sub" style="margin:2px 2px 0">${empty}</div>`); };
   const docs = ps.filter(x => x.p.kind === 'doc'), mts = ps.filter(x => x.p.kind === 'maint');
   const delOk = !a.logs.some(g => g.type !== 'buy');
-  return `<div class="fxs ln"><div style="min-width:0"><b>أقرب موعد</b><span class="mn" style="font-size:14px${w && w.st.lv === 'late' ? ';color:var(--red)' : ''}">${w ? w.st.tx : 'لا يوجد'}</span>${w ? `<small style="display:block;font-size:12px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(w.p.name)}</small>` : ''}</div><div><b>صُرف في ${yr}</b>${M(spent)}</div><div><b>${car ? 'العداد' : 'الضمان'}</b><span class="mn" style="font-size:14px">${car ? (a.odo != null ? astN(a.odo) + ' كم' : 'غير مسجّل') : (a.warranty ? wLeft(a.warranty, d.today)[1] : 'لا يوجد')}</span></div></div>
+  return `<div class="fxs ln"><div style="min-width:0"><b>أقرب موعد</b><span class="mn" style="font-size:14px${w && w.st.lv === 'late' ? ';color:var(--red)' : !w && astNoDate(a).length && !ro ? ';color:var(--amber)' : ''}">${w ? w.st.tx : astNoDate(a).length ? 'ناقص تاريخ' : 'لا يوجد'}</span>${w ? `<small style="display:block;font-size:12px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(w.p.name)}</small>` : ''}</div><div><b>صُرف في ${yr}</b>${M(spent)}</div><div><b>${car ? 'العداد' : 'الضمان'}</b><span class="mn" style="font-size:14px">${car ? (a.odo != null ? astN(a.odo) + ' كم' : 'غير مسجّل') : (a.warranty ? wLeft(a.warranty, d.today)[1] : 'لا يوجد')}</span></div></div>
     ${a.archived ? `<div class="note info" style="margin-top:10px">${I('info', 16)}<div>هذا الأصل مؤرشف، ومواعيده لا تُحسب في المستحق.</div></div>` : ''}
-    ${car ? `<div class="sech agh">الوثائق والمواعيد${ro ? '' : `<button class="agnb" onclick="astPlanNew('${id}','doc')">+ موعد</button>`}</div>${sec(docs, '')}` : ''}
-    <div class="sech agh">الصيانة الدورية${ro ? '' : `<button class="agnb" onclick="astPlanNew('${id}','maint')">+ صيانة دورية</button>`}</div>${sec(mts, ro ? 'لا توجد صيانة دورية.' : 'لا توجد صيانة دورية. أضف الأعمال المتكررة، مثل تغيير الزيت أو تعبئة الطفايات.')}
+    ${car ? `<div class="sech agh">الوثائق والمواعيد${ro ? '' : `<button class="agnb" onclick="astPlanNew('${id}','doc')">+ وثيقة</button>`}</div>${sec(docs, '')}` : ''}
+    <div class="sech agh">الصيانة الدورية${ro ? '' : `<button class="agnb" onclick="astPlanNew('${id}','maint')">+ صيانة دورية</button>`}</div>${sec(mts, ro ? 'لا توجد صيانة دورية.' : car ? 'لا توجد صيانة دورية. أضف الأعمال المتكررة، مثل تغيير الزيت أو الكفرات.' : 'لا توجد صيانة دورية. أضف الأعمال المتكررة، مثل صيانة المصعد أو تعبئة الطفايات.')}
     <div class="sech agh">${car ? 'سجل السيارة' : 'السجل'}${ro ? '' : `<button class="agnb" onclick="astLogNew('${id}')">+ أضف للسجل</button>`}</div>
     ${a.logs.length ? `<div class="card fxl dyc">${a.logs.map(g => ro ? rowRo(astLogT(g), astLogMeta(g), g.amount ? M(g.amount) : '') : astRow(astLogT(g), astLogMeta(g), g.amount ? M(g.amount) : '', `astLogOpen('${g.id}')`)).join('')}</div>` : `<div class="sub" style="margin:2px 2px 0">${ro ? 'لا يوجد سجل بعد. ما يُصرف على هذا الأصل ارفعه بفاتورة واختره فيها.' : car ? 'اكتب هنا كل ما يتم في السيارة: كفرات، إصلاح، زيت، بطارية.' : 'اكتب هنا كل إصلاح أو صيانة تمت.'}</div>`}
     ${Object.keys(byT).length > 1 ? `<div class="sech">تكلفة ${yr} حسب النوع</div><div class="card fxl dyc">${Object.keys(byT).sort((x, y) => byT[y] - byT[x]).map(t => `<div class="str" style="padding:12px 0"><span><b style="font-weight:600">${AST_T[t] || 'أخرى'}</b></span><b class="iva">${M(byT[t])}</b></div>`).join('')}</div>` : ''}
     <div class="sech">${car ? 'بيانات السيارة' : 'بيانات الأصل'}</div>
-    <div class="card fxl dyc"><div class="str" style="padding:12px 0"><span><b style="font-weight:600">${esc(a.name)}</b><div class="tm">${[car ? 'سيارة' : a.kind === 'tool' ? 'عدة' : 'معدات مبنى', !car && a.project ? esc(astPN(a.project)) : '', a.holder ? 'مع ' + esc(a.holder) : '', a.warranty ? 'ضمان حتى ' + dmy(a.warranty) : '', esc(a.note)].filter(Boolean).join(' · ')}</div></span></div></div>
+    <div class="card fxl dyc"><div class="str" style="padding:12px 0"><span><b style="font-weight:600">${esc(a.name)}</b><div class="tm">${[car ? 'سيارة' : a.kind === 'tool' ? 'عدة' : 'معدات مبنى', car && a.plate ? 'اللوحة ' + esc(a.plate) : '', car && a.model ? esc(a.model) : '', !car && a.project ? esc(astPN(a.project)) : '', !car && a.holder ? 'مع ' + esc(a.holder) : '', a.warranty ? 'ضمان حتى ' + dmy(a.warranty) : '', esc(a.note)].filter(Boolean).join(' · ')}</div></span></div></div>
     ${ro ? '' : `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button class="btn2" onclick="astEditOpen('${id}')">${I('pencil', 15)}تعديل</button><button class="btn2" onclick="astArch('${id}',${a.archived ? 'false' : 'true'})">${I('archive', 15)}${a.archived ? 'إرجاع من الأرشيف' : 'أرشفة'}</button></div>`}
     ${delOk && !ro ? `<button class="btn2 rd ${S.armed === 'ast_' + id ? 'arm' : ''}" style="width:100%;margin-top:8px" onclick="astDel('${id}')">${S.armed === 'ast_' + id ? 'تأكيد الحذف النهائي' : 'حذف'}</button>` : ''}
     <div class="err" id="astperr">${delOk && !ro && S.armed === 'ast_' + id ? astDelWarn(a) : ''}</div>`;
@@ -7424,35 +7438,35 @@ function astAddOpen(inv) {
   const d = S.data;
   if (inv !== undefined || !S.asf || S.asf.mode !== 'add') {
     const x = inv ? ((d.inv || {}).items || []).find(v => v.id === inv) : null;
-    S.asf = {mode: 'add', kind: x ? 'equip' : 'car', name: x ? x.desc : '', project: x ? (x.project || '') : '', holder: '', warranty: x ? (x.warrantyUntil || '') : '', odo: '', ins: '', insp: '', reg: '', inv: x ? x.id : ''};
+    S.asf = {mode: 'add', kind: x ? 'equip' : 'car', name: x ? x.desc : '', project: x ? (x.project || '') : '', holder: '', warranty: x ? (x.warrantyUntil || '') : '', odo: '', ins: '', insp: '', reg: '', plate: '', model: '', inv: x ? x.id : ''};
   }
   const f = S.asf, car = f.kind === 'car', ps = (d.projects || []).filter(p => !p.archived), olds = astAll().filter(a => !a.archived);
   astSheet(f.inv ? 'أضفه إلى الأصول' : 'أصل جديد', f.inv ? 'يأخذ الضمان والمبلغ والتاريخ من الفاتورة، والفاتورة لا تتغير.' : '',
     astChips('kind', 'النوع', [['car', 'سيارة', 'astAddOpen()'], ['equip', 'معدات مبنى', 'astAddOpen()'], ['tool', 'عدة', 'astAddOpen()']])
     + astTx('name', car ? 'اسم السيارة' : 'الاسم', car ? 'مثال: لكزس GS350' : 'مثال: المصعد، مضخة الماء')
-    + (car ? astTx('odo', 'العداد الآن بالكيلو (اختياري)', '', 'numeric', 9) + astDt('ins', 'انتهاء التأمين (اختياري)') + astDt('insp', 'انتهاء الفحص الدوري (اختياري)') + astDt('reg', 'انتهاء الاستمارة (اختياري)')
+    + (car ? astTx('plate', 'رقم اللوحة (اختياري)', 'مثال: أ ب ج 1234', '', 20) + astTx('model', 'الموديل والسنة (اختياري)', 'مثال: GS350 2013', '', 40) + astTx('odo', 'العداد الآن بالكيلو (اختياري)', '', 'numeric', 9) + astDt('ins', 'انتهاء التأمين (اختياري)') + astDt('insp', 'انتهاء الفحص الدوري (اختياري)') + astDt('reg', 'انتهاء الاستمارة (اختياري)')
       : astChips('project', f.kind === 'tool' ? 'في أي مشروع؟ (اختياري)' : 'في أي مكان؟', ps.map(p => [p.id, p.name]).concat([['', 'بدون']]))
         + (f.kind === 'tool' ? astTx('holder', 'مع من؟ (اختياري)', 'اسم من يحملها') : '') + (f.inv ? '' : astDt('warranty', 'الضمان حتى (اختياري)'))),
     f.inv && olds.length ? `<div class="sub" style="margin:14px 0 -2px">أو سجّل الفاتورة على أصل موجود</div><div class="segc wr icat">${olds.map(a => `<button onclick="astLogNew('${a.id}','${f.inv}')">${esc(a.name)}</button>`).join('')}</div>` : '');
 }
 function astEditOpen(id) {
   const a = astById(id); if (!a) return;
-  S.asf = {mode: 'edit', id: id, kind: a.kind, name: a.name, project: a.project, holder: a.holder, warranty: a.warranty, odo: a.odo == null ? '' : String(a.odo), note: a.note};
+  S.asf = {mode: 'edit', id: id, kind: a.kind, name: a.name, project: a.project, holder: a.holder, warranty: a.warranty, odo: a.odo == null ? '' : String(a.odo), note: a.note, plate: a.plate || '', model: a.model || ''};
   const car = a.kind === 'car', ps = (S.data.projects || []).filter(p => !p.archived || p.id === a.project);
   astSheet('تعديل ' + esc(a.name), '', astTx('name', car ? 'اسم السيارة' : 'الاسم')
-    + (car ? astTx('odo', 'العداد الآن بالكيلو (اختياري)', '', 'numeric', 9) : astChips('project', a.kind === 'tool' ? 'في أي مشروع؟ (اختياري)' : 'في أي مكان؟', ps.map(p => [p.id, p.name]).concat([['', 'بدون']])) + (a.kind === 'tool' ? astTx('holder', 'مع من؟ (اختياري)') : '') + astDt('warranty', 'الضمان حتى (اختياري)'))
-    + astTx('note', 'ملاحظة (اختياري)', car ? 'مثال: رقم اللوحة أو الموديل' : '', '', 300));
+    + (car ? astTx('plate', 'رقم اللوحة (اختياري)', 'مثال: أ ب ج 1234', '', 20) + astTx('model', 'الموديل والسنة (اختياري)', 'مثال: GS350 2013', '', 40) + astTx('odo', 'العداد الآن بالكيلو (اختياري)', '', 'numeric', 9) : astChips('project', a.kind === 'tool' ? 'في أي مشروع؟ (اختياري)' : 'في أي مكان؟', ps.map(p => [p.id, p.name]).concat([['', 'بدون']])) + (a.kind === 'tool' ? astTx('holder', 'مع من؟ (اختياري)') : '') + astDt('warranty', 'الضمان حتى (اختياري)'))
+    + astTx('note', 'ملاحظة (اختياري)', '', '', 300));
 }
 function astPlanForm(a, t) {
   const f = S.asf, car = a.kind === 'car', del = f.id && !f.base;
-  astSheet(t, esc(a.name), (f.base ? '' : astTx('name', f.kind === 'doc' ? 'اسم الموعد' : 'اسم الصيانة', f.kind === 'doc' ? 'مثال: رخصة القيادة، ضمان الوكالة' : car ? 'مثال: تغيير الزيت والفلتر' : 'مثال: صيانة المصعد'))
+  astSheet(t, esc(a.name), (f.base ? '' : astTx('name', f.kind === 'doc' ? 'اسم الوثيقة' : 'اسم الصيانة', f.kind === 'doc' ? 'مثال: رخصة القيادة، ضمان الوكالة' : car ? 'مثال: تغيير الزيت والفلتر' : 'مثال: صيانة المصعد'))
     + (f.kind === 'doc' ? astDt('due', 'تاريخ الانتهاء')
       : astTx('m', 'تتكرر كل كم شهر؟' + (car ? ' (اختياري لو كتبت الكيلو)' : ''), 'مثال: 6', 'numeric', 3) + (car ? astTx('km', 'أو كل كم كيلو؟ (اختياري)', 'مثال: 5000', 'numeric', 9) : '')
         + astDt('due', 'الموعد القادم (اختياري)') + (car ? astTx('dueKm', 'أو عند عداد (اختياري)', '', 'numeric', 9) : '')
         + (f.id ? '' : '<div class="sub" style="margin-top:8px">لو تركت الموعد القادم فارغاً، يُحسب من اليوم.</div>')),
-    del ? `<button class="btn2 rd ${S.armed === 'pl_' + f.id ? 'arm' : ''}" style="width:100%;margin-top:8px" onclick="astPlanDel('${f.id}')">${S.armed === 'pl_' + f.id ? 'تأكيد الحذف' : 'حذف الموعد'}</button>` : '');
+    del ? `<button class="btn2 rd ${S.armed === 'pl_' + f.id ? 'arm' : ''}" style="width:100%;margin-top:8px" onclick="astPlanDel('${f.id}')">${S.armed === 'pl_' + f.id ? 'تأكيد الحذف' : f.kind === 'doc' ? 'حذف الوثيقة' : 'حذف الموعد'}</button>` : '');
 }
-function astPlanNew(id, kind) { const a = astById(id); if (!a) return; S.armed = null; S.asf = {mode: 'plan', asset: id, id: '', kind: kind, base: false, name: '', m: '', km: '', due: '', dueKm: ''}; astPlanForm(a, kind === 'doc' ? 'موعد جديد' : 'صيانة دورية جديدة'); }
+function astPlanNew(id, kind) { const a = astById(id); if (!a) return; S.armed = null; S.asf = {mode: 'plan', asset: id, id: '', kind: kind, base: false, name: '', m: '', km: '', due: '', dueKm: ''}; astPlanForm(a, kind === 'doc' ? 'وثيقة جديدة' : 'صيانة دورية جديدة'); }
 function astPlanEdit(pid, keep) {
   const x = astPlan(pid); if (!x) return; const p = x.p;
   if (!keep) { S.armed = null; S.asf = {mode: 'plan', asset: x.a.id, id: p.id, kind: p.kind, base: !!p.doc, name: p.name, m: p.m == null ? '' : String(p.m), km: p.km == null ? '' : String(p.km), due: p.due, dueKm: p.dueKm == null ? '' : String(p.dueKm)}; }
@@ -7544,16 +7558,16 @@ async function astSave() {
   if (f.mode === 'add') {
     if (!String(f.name || '').trim()) return err('اكتب الاسم');
     op = 'add'; msg = 'تمت الإضافة إلى الأصول';
-    a = {kind: f.kind, name: f.name, project: car ? '' : f.project, holder: f.kind === 'tool' ? f.holder : '', inv: f.inv, warranty: car ? '' : f.warranty, odo: car ? f.odo : '', ins: car ? f.ins : '', insp: car ? f.insp : '', reg: car ? f.reg : ''};
+    a = {kind: f.kind, name: f.name, project: car ? '' : f.project, holder: f.kind === 'tool' ? f.holder : '', inv: f.inv, warranty: car ? '' : f.warranty, odo: car ? f.odo : '', ins: car ? f.ins : '', insp: car ? f.insp : '', reg: car ? f.reg : '', plate: car ? f.plate : '', model: car ? f.model : ''};
     after = r => { if (S.view !== 'set') go('set'); ssub(r.lastId ? 'ast:' + r.lastId : 'ast'); };
   } else if (f.mode === 'edit') {
     if (!String(f.name || '').trim()) return err('اكتب الاسم');
     op = 'upd'; msg = 'تم الحفظ'; a = {id: f.id, name: f.name, note: f.note};
-    if (car) a.odo = f.odo; else { a.project = f.project; a.warranty = f.warranty; if (f.kind === 'tool') a.holder = f.holder; }
+    if (car) { a.odo = f.odo; a.plate = f.plate; a.model = f.model; } else { a.project = f.project; a.warranty = f.warranty; if (f.kind === 'tool') a.holder = f.holder; }
   } else if (f.mode === 'plan') {
     if (!f.base && !String(f.name || '').trim()) return err('اكتب الاسم');
     if (f.kind !== 'doc' && !(API.parseAmt(f.m) > 0) && !(API.parseAmt(f.km) > 0)) return err('اكتب كل كم شهر تتكرر' + (astById(f.asset).kind === 'car' ? ' أو كل كم كيلو' : ''));
-    op = f.id ? 'plan_upd' : 'plan_add'; msg = f.id ? 'تم الحفظ' : 'تمت إضافة الموعد';
+    op = f.id ? 'plan_upd' : 'plan_add'; msg = f.id ? 'تم الحفظ' : f.kind === 'doc' ? 'تمت إضافة الوثيقة' : 'تمت إضافة الموعد';
     a = f.kind === 'doc' ? {name: f.name, due: f.due, kind: 'doc'} : {name: f.name, m: f.m, km: f.km, due: f.due, dueKm: f.dueKm, kind: 'maint'};
     if (f.id) a.id = f.id; else a.asset = f.asset;
   } else if (f.mode === 'ph') {
@@ -7589,7 +7603,7 @@ function astDel(id) {
 }
 function astPlanDel(pid) {
   if (S.armed !== 'pl_' + pid) { S.armed = 'pl_' + pid; astPlanEdit(pid, true); return; }
-  astRun('plan_del', {id: pid}, 'حُذف الموعد');
+  astRun('plan_del', {id: pid}, (astPlan(pid) || {p: {}}).p.kind === 'doc' ? 'حُذفت الوثيقة' : 'حُذف الموعد');
 }
 async function astLogUnlink(gid) { const b = $('#astunl'); if (b && b.disabled) return; if (b) b.disabled = true; S.armed = null; if (!await astRun('log_unlink', {id: gid}, 'تم فك الربط بالموعد') && b) b.disabled = false; } /* 150 */
 function astLogDel(gid) {

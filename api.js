@@ -103,7 +103,7 @@
   const numN_ = v => (v === null || v === undefined || v === '' ? null : (Number(v) || 0));
   function astNorm_(l) {
     AST = (Array.isArray(l) ? l : []).map(a => ({ id: String(a.id), kind: ['tool', 'car'].indexOf(a.kind) >= 0 ? a.kind : 'equip', name: String(a.name || ''), project: String(a.project || ''),
-      holder: String(a.holder || ''), inv: String(a.inv || ''), warranty: String(a.warranty || ''), odo: numN_(a.odo), note: String(a.note || ''), archived: !!a.archived,
+      holder: String(a.holder || ''), inv: String(a.inv || ''), warranty: String(a.warranty || ''), odo: numN_(a.odo), note: String(a.note || ''), plate: String(a.plate || ''), model: String(a.model || ''), archived: !!a.archived, /* 170: لوحة السيارة وموديلها */
       plans: (Array.isArray(a.plans) ? a.plans : []).map(p => ({ id: String(p.id), kind: p.kind === 'doc' ? 'doc' : 'maint', doc: String(p.doc || ''), name: String(p.name || ''),
         m: numN_(p.m), km: numN_(p.km), due: String(p.due || ''), dueKm: numN_(p.dueKm), photos: (Array.isArray(p.photos) ? p.photos : []).map(String) /* 150: صور الوثيقة، للمدير العام فقط */ })),
       logs: (Array.isArray(a.logs) ? a.logs : []).map(g => ({ id: String(g.id), plan: String(g.plan || ''), date: String(g.date || ''), type: String(g.type || 'other'), what: String(g.what || ''),
@@ -1253,7 +1253,7 @@
       const keep = op === 'plan_ph' ? (Array.isArray(a.photos) ? a.photos.map(String) : []).slice(0, 3) : null; /* 150: صور الوثيقة = الباقية + الجديدة، حتى 3 */
       if (Array.isArray(shots) && shots.length) { const ps = []; for (const d of shots.slice(0, keep ? Math.max(0, 3 - keep.length) : 5)) ps.push(await API.apiUploadImg(k, d)); a.photos = keep ? keep.concat(ps) : ps; } /* 148b: صور السجل */
       else if (keep) a.photos = keep;
-      ['name', 'what', 'holder', 'shop', 'note'].forEach(f => { if (a[f] !== undefined) a[f] = String(a[f] || '').trim().replace(/\s+/g, ' '); });
+      ['name', 'what', 'holder', 'shop', 'note', 'plate', 'model'].forEach(f => { if (a[f] !== undefined) a[f] = String(a[f] || '').trim().replace(/\s+/g, ' '); });
       if ((op === 'add' || op === 'plan_add') && !a.name) throw new Error('اكتب الاسم');
       if (op === 'log_add' && !a.what) throw new Error('اكتب ماذا تم');
       if (a.amount !== undefined) {
