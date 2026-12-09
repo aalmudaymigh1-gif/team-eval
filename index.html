@@ -1063,7 +1063,7 @@ html:root .card,html:root .rpcard,html:root .tfc,html:root .tbl2,html:root .gcar
 html:root .card{padding:18px}
 
 /* ===== الأزرار: دائرية ===== */
-html:root .btn{border-radius:999px!important;min-height:52px;padding:13px 18px!important;font-size:15px!important;font-weight:600!important;box-shadow:0 8px 22px rgba(63,97,126,.22)!important;background:var(--acc)!important;color:#fff!important}
+html:root .btn{border-radius:999px!important;min-height:48px;padding:11px 18px!important;font-size:15px!important;font-weight:600!important;box-shadow:0 8px 22px rgba(63,97,126,.22)!important;background:var(--acc)!important;color:#fff!important}
 html:root .btn2{border-radius:999px!important;min-height:44px;font-weight:500!important;border:0!important;background:var(--fill)!important;color:var(--text)}
 html:root .btn2.cu,html:root .bigdo,html:root .save .btn,html:root .dock .btn{border-radius:999px!important;font-weight:600!important;background:var(--acc)!important;color:#fff!important;box-shadow:0 6px 16px rgba(63,97,126,.20)!important}
 
@@ -1437,7 +1437,7 @@ html:root .iv2 .tm{margin-top:2px}
 html:root .pwd.c{color:#5E4A28}
 html:root .pwd.o{color:var(--acc-dk)}
 html:root .empv .rpns .note.rpn{font-size:13px;padding:6px 10px;margin:6px 0;line-height:1.5}
-html:root .rchb.rhi{min-width:36px;min-height:36px;padding:0;justify-content:center;color:var(--muted)!important}
+html:root .rchb.rhi{min-width:44px;min-height:44px;padding:0;justify-content:center;color:var(--muted)!important}
 html:root .rchb.rhi.on{color:var(--acc-dk)!important;background:var(--acc-soft);border-radius:999px}
 /* الإصدار 131: صفحات المدير: ملخص اليوم سطر، وتقرير المشروع (ملاحظاتك مطوية)، وزر حفظ التقرير ثابت، وصفحة الراتب (قائمة شهور وحدة والسجل مطوي) */
 html:root .rpcard.dsf{margin-top:14px}
@@ -1847,6 +1847,16 @@ html:root .rnpw .rnt img{width:56px;height:56px;border-radius:12px;object-fit:co
 html:root .rnpw .rnt button{position:absolute;top:-10px;inset-inline-end:-10px;width:32px;height:32px;border:0;border-radius:999px;background:var(--muted);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
 html:root .lgph{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 html:root .lgph img,html:root .lgph .pph{width:56px;height:56px;aspect-ratio:auto;border-radius:12px;object-fit:cover;cursor:pointer}
+/* 175: توحيد الأحجام. الخانات 48 (غير المفاتيح وفلاتر المالية وخانة تعديل الخطوة)، وأزرار الحفظ والإلغاء في النماذج 48 بخط 15، ومنطقة اللمس 44 */
+html:root input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=hidden]),html:root select{height:48px}
+html:root .fvf select{height:44px}
+html:root ul.sst .sed input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=hidden]){height:44px}
+html:root .g21 .btn2,html:root .grid2>.btn2,html:root .sheet .sfoot .btn2,html:root .sheet>.btn2.cu,html:root .btn2.qbig{min-height:48px;padding-block:10px!important;font-size:15px!important}
+html:root .gpi>button:not(.gr),html:root .bigdo{min-height:44px}
+html:root .gpi>button:not(.gr){min-width:44px}
+html:root .mx2{position:relative}
+html:root .mx2:after{content:"";position:absolute;inset:-5px}
+html:root .tdoc .pf img,html:root .cam video{border-radius:12px}
 </style>
 </head>
 <body>
@@ -1856,9 +1866,9 @@ html:root .lgph img,html:root .lgph .pph{width:56px;height:56px;aspect-ratio:aut
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=174"></script>
+<script src="api.js?v=175"></script>
 <script>
-const APP_VER = '174';
+const APP_VER = '175';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -1951,7 +1961,7 @@ async function shotFrom(f, w, q) {
   return {pdf: f, name: String(f.name || 'ملف PDF').slice(0, 80)};
 }
 function pdfTile(name) { return `<div class="pdft">${I('file-text', 22)}<span>${esc(name || 'ملف PDF')}</span></div>`; }
-function shotTile(s, del, alt) { return `<div class="shot${s && s.pdf ? ' pdf' : ''}">${s && s.pdf ? pdfTile(s.name) : `<img src="${s}" alt="${alt || 'صورة الفاتورة'}">`}<button class="x" onclick="${del}" aria-label="حذف">×</button></div>`; }
+function shotTile(s, del, alt) { return `<div class="shot${s && s.pdf ? ' pdf' : ''}">${s && s.pdf ? pdfTile(s.name) : `<img src="${s}" alt="${alt || 'صورة الفاتورة'}">`}<button class="x" onclick="${del}" aria-label="حذف">${I('x', 14, 2.5)}</button></div>`; }
 /* الإصدار 109: رابط الـPDF صالح ساعة. يتجدد لما يرجع التطبيق من الخلفية وكل 40 دقيقة، ولو انضغط وهو منتهي يتجدد ثم ينفتح */
 function pdfSet_(f, u) {
   if (S.ic && S.ic[f] && S.ic[f] !== 'loading') S.ic[f] = u;
@@ -2472,7 +2482,7 @@ async function loadAdmin() {
     renderAdmin();
     lgAdminContent();
     nfPendingGo();
-  } catch (e) { if (/الرابط غير صالح/.test(String(e))) { setSession(''); return renderLogin('انتهت الجلسة في هذا الجهاز. سجّل الدخول من جديد.'); } const td = document.getElementById('tabsDock'); if (td) td.remove(); $('#app').innerHTML = '<div class="load"><div class="ei">' + I('triangle-alert', 28) + '</div>' + esc(e) + '<br><button class="btn2" style="margin:16px auto 0" onclick="location.reload()">' + I('refresh-cw', 16) + 'حاول مرة ثانية</button></div>'; }
+  } catch (e) { if (/الرابط غير صالح/.test(String(e))) { setSession(''); return renderLogin('انتهت الجلسة في هذا الجهاز. سجّل الدخول من جديد.'); } const td = document.getElementById('tabsDock'); if (td) td.remove(); $('#app').innerHTML = '<div class="load"><div class="ei">' + I('triangle-alert', 28) + '</div>' + esc(e) + '<br><button class="btn2" style="margin:16px auto 0" onclick="location.reload()">' + I('refresh-cw', 16) + 'حاول مرة أخرى</button></div>'; }
 }
 
 function renderAdmin() {
@@ -2699,6 +2709,14 @@ async function rnPhPick(input) {
   for (const x of files.slice(0, Math.max(0, RN_MAX - l.length))) { try { const u = await resizeImg(x); if (S.rnp[cr.n] === l && l.length < RN_MAX) l.push(u); } catch (e) { toastErr(e); } }
   if (S.view === 'rec' && !S.busy) renderRec();
 }
+/* 175: عنوان الخانة (.field>span) يصير اسمها للقارئ الآلي. مراقب واحد على الصفحة، بدون تغيير في الشكل */
+function fldA11y(root) {
+  (root.querySelectorAll ? root.querySelectorAll('.field') : []).forEach(f => {
+    const sp = f.querySelector(':scope>span,:scope>label'), c = f.querySelector('input,select,textarea');
+    if (sp && c && !c.getAttribute('aria-label') && !c.getAttribute('aria-labelledby')) { const t = (sp.textContent || '').trim(); if (t) c.setAttribute('aria-label', t); }
+  });
+}
+new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) { if (n.classList && n.classList.contains('field')) fldA11y(n.parentElement || n); else fldA11y(n); } }).observe(document.documentElement, {childList: true, subtree: true});
 /* 174: مصغّرات صور المخالفة في المواقف وبطاقة مخالفات اليوم. الرابط الموقّع من API.cachedUrl، واللي ما تحمّل ينطلب دفعة وحدة بعد الرسم */
 function lgImg(p, u) { return `<img src="${esc(u)}" alt="صورة المخالفة" onclick="event.stopPropagation();showFull(this.src,'${esc(p)}','صورة المخالفة')">`; }
 function lgPh(ps) {
@@ -3009,7 +3027,7 @@ function bonusTable(m) {
 function floorNote(m) { return !m.track && m.base - m.deduct + m.reward + m.clean < 0 ? `<div class="sub flrn">${I('info', 13)}التقصير أكثر من الحافز، فأصبح الحافز صفراً. ولا يُخصم من الراتب نفسه.</div>` : ''; }
 
 function entryHtml(x, canDelete, noAmt) {
-  const del = canDelete ? `<button class="del ${S.armed===x.id?'arm':''}" onclick="armLog('${x.id}')">${S.armed===x.id?'تأكيد الحذف':I('trash-2', 15)}</button>` : '';
+  const del = canDelete ? `<button class="del ${S.armed===x.id?'arm':''}" aria-label="حذف" onclick="armLog('${x.id}')">${S.armed===x.id?'تأكيد الحذف':I('trash-2', 15)}</button>` : '';
   return `<div class="ent"><div class="ico ${x.type==='+'?'s':'m'}">${I(x.type==='+' ? 'star' : 'x', 15, 2.5)}</div>
     <div class="t"><div>${x.type==='+' ? 'موقف مميز' : x.crits.map(c => esc(critL(c))).join('، ')}${x.note ? ' — ' + esc(x.note).replace(/\n/g, '<br>') : ''}</div>${x.type === '-' ? lgPh(x.photos) : ''}<div class="d">${dmy(x.date)}${x.acc && !noAmt ? '<span> · </span><span class="acc">' + (x.type === '+' ? 'تُحتسب في حافز ' : 'تُحتسب من حافز ') + esc(x.acc) + '</span>' : ''}${noAmt ? '' : x.dup ? '<span> · </span><span>مكرر بنفس اليوم</span>' : x.over ? '<span> · </span><span>فوق حد المكافأة</span>' : ''}${x.type === '-' && x.at && BOOT.page === 'admin' && !S.preview ? '<span> · </span>' + (x.seen ? `<span class="sn ok">اطّلع عليها ${esc(t12(x.seen))}</span>` : '<span class="sn no">لم يطّلع</span>') : ''}</div></div>
     ${noAmt ? '' : `<div class="p">${M(Math.abs(x.pts), x.pts > 0 ? '+' : x.pts < 0 ? '−' : '')}</div>`}${del}</div>`;
@@ -3353,7 +3371,7 @@ function invRowHtml(x, showEmp) {
     ${x.status === 'returned' && x.reason ? `<div class="note bad" style="margin-top:6px">${esc(x.reason)}</div>` : ''}
     ${invPhotosHtml(x, true)}
     ${x.status === 'review' ? `<div class="grid2" style="margin-top:8px"><button class="btn2 cu" onclick="invApprove('${x.id}')">${I('check', 16, 2.5)}اعتمدها</button><button class="btn2 rd" onclick="askInvReturn('${x.id}')">أعدها</button></div>` : ''}
-    <div class="ilinks">${give ? '' : `<button class="lnk dl" onclick="askWarranty('${x.id}')">${x.warrantyUntil ? 'عدّل الضمان' : 'أضف ضمان'}</button><button class="lnk dl" onclick="openInvD('${x.id}')">طريقة الدفع</button>`}<button class="lnk dl ${armDel ? 'arm' : ''}" onclick="invDel('${x.id}')">${armDel ? 'تأكيد الحذف' : 'حذف'}</button></div>
+    <div class="ilinks">${give ? '' : `<button class="lnk dl" onclick="askWarranty('${x.id}')">${x.warrantyUntil ? 'تعديل الضمان' : 'إضافة ضمان'}</button><button class="lnk dl" onclick="openInvD('${x.id}')">طريقة الدفع</button>`}<button class="lnk dl ${armDel ? 'arm' : ''}" onclick="invDel('${x.id}')">${armDel ? 'تأكيد الحذف' : 'حذف'}</button></div>
   </div>`;
 }
 
@@ -3380,7 +3398,7 @@ function renderFin() {
   /* الإصدار 96: صفحات راتب الموظف وعهدته تنعرض داخل «الفريق»، وأزرارها تنادي renderFin */
   if (S.view === 'team') return renderTeam();
   const c = finCtx(), d = c.d;
-  const fb = $('#fab'); fb.innerHTML = I('plus', 26, 2.5); fb.classList.remove('hide'); fb.setAttribute('aria-label', 'أضف فاتورة');
+  const fb = $('#fab'); fb.innerHTML = I('plus', 26, 2.5); fb.classList.remove('hide'); fb.setAttribute('aria-label', 'إضافة فاتورة');
   fb.classList.toggle('hide', !!(S.fx.rv || S.fx.card || S.fx.exp || (S.fx.proj !== null && S.fx.proj !== undefined)));
   if (S.fx.exp) return renderFinExp(c); /* 157 */
   if (S.fx.rv) return renderFinRv(c);
@@ -3722,7 +3740,7 @@ function agrOpen(id, keep) {
   const a = agrById(id); if (!a) return toastErr('الاتفاق غير موجود، حدّث الصفحة');
   if (!keep || !S.ag || S.ag.id !== id) S.ag = {id: id, ed: false, arm: false, amount: String(a.base), xf: false, xd: '', xa: '', xarm: ''};
   const g = S.ag, left = agrLeft(a), pct = a.amount ? Math.round(a.paid / a.amount * 100) : 0, d = S.data, items = (d.inv || {}).items || [];
-  const stL = {review: 'بانتظار الاعتماد', returned: 'مُعادة'};
+  const stL = {review: 'بانتظار الاعتماد', returned: 'مرتجعة'};
   const pay = p => { const e = d.employees.find(v => v.id === p.emp), has = items.some(v => v.id === p.id);
     return `<${has ? `button onclick="openInvD('${p.id}')"` : 'div'} class="agp"><span>${esc(p.desc)}<small>${dmyt(p.ts)} · ${esc(e ? shortName(e.name) : 'أنت')}${stL[p.st] ? ' · ' + stL[p.st] : ''}</small></span><b>${M(p.amount, '', 't')}</b></${has ? 'button' : 'div'}>`; };
   ovOpen(`<div class="agd"><label class="shh" for="agam">${esc(a.item)}</label>
@@ -4010,7 +4028,7 @@ function iePayer(x, f) {
   const es = S.data.employees.filter(v => !v.archived || v.id === x.emp || v.id === f.emp);
   if (!es.length) return '';
   const o = [['', 'أنا']].concat(es.map(v => [v.id, shortName(v.name)]));
-  return `<div class="sub" style="margin:6px 0 4px">من الدافع؟</div><div class="segc${o.length > 3 ? ' wr' : ''}" id="iepay">${o.map(v => `<button class="${f.emp === v[0] ? 'on' : ''}" onclick="ieSetEmp('${v[0]}')">${esc(v[1])}</button>`).join('')}</div>`;
+  return `<div class="sub" style="margin:6px 0 4px">الفاتورة باسم</div><div class="segc${o.length > 3 ? ' wr' : ''}" id="iepay">${o.map(v => `<button class="${f.emp === v[0] ? 'on' : ''}" onclick="ieSetEmp('${v[0]}')">${esc(v[1])}</button>`).join('')}</div>`;
 }
 function ieSetEmp(v) {
   const f = S.ie; if (!f || f.emp === v) return;
@@ -4095,7 +4113,7 @@ function openInvD(id) {
     ${x.kind !== 'inv' ? '' : payChips(x, x.paidBy || 'cash', x.bank || '', (by, bk) => `setPaidBy('${id}','${by}',true,'${bk}')`, true)}
     ${x.kind === 'inv' && x.cat === 'sal' && x.salEmp ? salInvNote(x) : x.kind === 'inv' ? catPick(x.cat || '', v => `setInvCat('${id}','${v}')`, 'البند') : ''}
     ${x.status === 'ok' && x.kind === 'inv' ? '<div class="g2b">' : ''}${x.status === 'ok' && x.kind === 'inv' ? `<button class="btn2" onclick="askInvFix('${id}')">${I('pencil', 15)}تصحيح المبلغ</button>` : ''}
-    <button class="btn2" onclick="askWarranty('${id}')">${x.warrantyUntil ? 'عدّل الضمان' : 'أضف ضمان'}</button>${x.status === 'ok' && x.kind === 'inv' ? '</div>' : ''}
+    <button class="btn2" onclick="askWarranty('${id}')">${x.warrantyUntil ? 'تعديل الضمان' : 'إضافة ضمان'}</button>${x.status === 'ok' && x.kind === 'inv' ? '</div>' : ''}
     ${astInvBtn(x)}
     <button class="btn2 rd" id="ivddel" onclick="delInvD('${id}')">حذف الفاتورة</button>
     <button class="clsb" onclick="ovClose()">إغلاق</button></div>`);
@@ -4110,7 +4128,7 @@ function openInvD(id) {
 }
 /* الإصدار 109: المحذوفات. الفاتورة تنحفظ نسختها قبل الحذف وترجع بنفس حالتها وصورها، وحركات الراتب للسجل بس */
 const DEL_FIN = {pay: 'صرف راتب', part: 'دفعة راتب', adv: 'سلفة', ded: 'خصم', loan: 'سلفة بالأقساط'};
-function delAt(s) { s = String(s || ''); return s ? s.slice(8, 10) + '/' + s.slice(5, 7) + ' ' + s.slice(11, 16) : ''; }
+function delAt(s) { s = String(s || ''); return s ? dmy(s.slice(0, 10)) + ' ' + t12(s) : ''; } /* 175: نفس تنسيق التاريخ والوقت في باقي التطبيق */
 function delRow(z) {
   if (z.tbl === 'proj_ideas') {
     const act = z.back ? '<span class="gone">أعدتها</span>' : `<button class="rb" onclick="krUndel('${esc(z.rid)}')">استرجاع</button>`;
@@ -4121,7 +4139,7 @@ function delRow(z) {
   const st = inv && z.kind !== 'give' ? (z.status === 'ok' ? 'كانت معتمدة' : z.status === 'review' ? 'كانت تنتظر' : 'كانت مرتجعة') : '';
   const meta = [z.emp || (inv ? 'فاتورتك' : ''), z.project, 'حُذفت ' + delAt(z.at), st].filter(Boolean).join(' · ');
   const act = !inv ? '<span class="gone">للسجل</span>' : z.back ? '<span class="gone">أعدتها</span>' : `<button class="rb" onclick="delRestore(${Number(z.id)})">استرجاع</button>`;
-  return `<div class="row delr"><div class="tx"><b>${esc(t)} · ${fmN(z.amount)} ر.س</b><small>${esc(meta)}</small></div>${act}</div>`;
+  return `<div class="row delr"><div class="tx"><b>${esc(t)} · ${M(z.amount)}</b><small>${esc(meta)}</small></div>${act}</div>`;
 }
 function delPageHtml() {
   const ds = S.data.deleted || [];
@@ -4888,7 +4906,7 @@ function bakPageHtml(d) {
     <div class="note info">${I('info', 16)}<div>الاسترجاع من نسخة يتم يدوياً بتاريخها. لا يوجد زر استرجاع هنا حتى لا تُمسح بيانات بالخطأ.</div></div>`;
 }
 async function bakPrep(btn) {
-  if (btn) { btn.disabled = true; btn.textContent = 'جارٍ التجهيز…'; }
+  if (btn) { btn.disabled = true; btn.textContent = 'جاري التجهيز…'; }
   try {
     const r = await call('apiBackupGet', BOOT.key), text = JSON.stringify(r.file);
     S.bak = {text: text, name: 'team-backup-' + String((r.file && r.file.at) || S.data.today).slice(0, 10) + '.json', kb: Math.max(1, Math.round(new Blob([text]).size / 1024))};
@@ -5214,7 +5232,7 @@ function invFormHtml(d) {
   return `<div class="pform ivform" style="margin-top:12px">
     <b>${ed ? 'تصحيح الفاتورة' : 'فاتورة جديدة'}</b>
     ${ed ? '<div class="sub">عدّل ما طلبه المدير العام. تُرسل بنفس الفاتورة وتعود «تنتظر الاعتماد».</div>' : ''}
-    <div class="shots">${keep.map((p, i) => `<div class="shot${isPdfPath(p) ? ' pdf' : ''}">${isPdfPath(p) ? pdfTile('ملف PDF') : S.ic[p] && S.ic[p] !== 'loading' ? `<img src="${S.ic[p]}" alt="صورة الفاتورة">` : '<div class="pph" style="width:100%;height:100%;font-size:12px">جاري التحميل…</div>'}<button class="x" onclick="S.inv.keep.splice(${i},1);rerenderEmp()" aria-label="حذف الصورة">×</button></div>`).join('')}${S.ishots.map((s, i) => shotTile(s, `S.ishots.splice(${i},1);rerenderEmp()`)).join('')}
+    <div class="shots">${keep.map((p, i) => `<div class="shot${isPdfPath(p) ? ' pdf' : ''}">${isPdfPath(p) ? pdfTile('ملف PDF') : S.ic[p] && S.ic[p] !== 'loading' ? `<img src="${S.ic[p]}" alt="صورة الفاتورة">` : '<div class="pph" style="width:100%;height:100%;font-size:12px">جاري التحميل…</div>'}<button class="x" onclick="S.inv.keep.splice(${i},1);rerenderEmp()" aria-label="حذف الصورة">${I('x', 14, 2.5)}</button></div>`).join('')}${S.ishots.map((s, i) => shotTile(s, `S.ishots.splice(${i},1);rerenderEmp()`)).join('')}
     ${room > 0 ? `<label class="madd">${I('paperclip', 20)}إرفاق فاتورة<input type="file" accept="${ACC_INV}" multiple style="display:none" onchange="pickInv(this)"></label>` : ''}</div>
     ${S.ishotLoading ? '<div class="sub">جاري تجهيز الصورة…</div>' : ''}
     ${(q => f.cat === 'sal' ? q : `<div class="grid2">${q}<input aria-label="${vendLbl(f.cat)}" placeholder="${vendLbl(f.cat)}" value="${esc(f.vendor || '')}" oninput="S.inv.vendor=this.value"></div>`)(`<input class="qtt" inputmode="decimal" placeholder="المبلغ بالريال" value="${esc(f.amount)}" oninput="S.inv.amount=this.value;amtPv(this.value,'apv_inv');ivSum();agrRef()">`)}${amtPvHtml(f.amount, 'apv_inv')}
@@ -6655,7 +6673,7 @@ async function duSave() {
   rpRerender();
   const nm = shortName(((S.data.employees || []).find(e => e.id === f.emp) || {}).name || '');
   if (remErr) toastErr(res.same ? 'تعذّر حفظ تكرار التذكير' : 'حُفظ الموعد، وتعذّر حفظ تكرار التذكير');
-  else toast(res.same ? (remSaved ? 'تم حفظ تكرار التذكير' : 'الموعد نفسه، ما تغيّر شي') : res.dup || (f.kind === 'meet' && !f.emp) ? 'تم حفظ الموعد' : (res.ext ? 'تغيّر الموعد، ووصل ' : 'تحدّد الموعد، ووصل ') + nm + ' إشعار');
+  else toast(res.same ? (remSaved ? 'تم حفظ تكرار التذكير' : 'لم يتغيّر شيء') : res.dup || (f.kind === 'meet' && !f.emp) ? 'تم حفظ الموعد' : (res.ext ? 'تغيّر الموعد، ووصل ' : 'تحدّد الموعد، ووصل ') + nm + ' إشعار');
 }
 async function duDel() {
   const f = RP.du; if (!f || f.busy || !f.did) return;
@@ -6830,7 +6848,7 @@ function rqDraw() {
     <div class="field"><span>الوحدة</span><select id="rq_unit" ${dis} onchange="RP.qf.unit=this.value"><option value="">اختر الوحدة</option>${RQ_UNITS.map(u => `<option ${u === d.unit ? 'selected' : ''}>${u}</option>`).join('')}</select></div></div>
     <div class="field"><span>المدة</span><input id="rq_dur" maxlength="80" ${dis} value="${esc(d.dur)}" oninput="RP.qf.dur=this.value"></div>
     <div><div class="shh">صورة العرض (اختياري)</div>
-    <div class="mst">${d.file ? `<div class="mi"><img alt="" src="${d.file.d}">${d.busy ? '' : '<button class="x" onclick="RP.qf.file=null;rqDraw()" aria-label="حذف">×</button>'}</div>` : d.busy ? '' : `<label class="madd">${I('camera', 20)}إضافة<input type="file" accept="image/*" style="display:none" onchange="rqPick(this)"></label>`}</div></div>
+    <div class="mst">${d.file ? `<div class="mi"><img alt="" src="${d.file.d}">${d.busy ? '' : '<button class="x" onclick="RP.qf.file=null;rqDraw()" aria-label="حذف">' + I('x', 14, 2.5) + '</button>'}</div>` : d.busy ? '' : `<label class="madd">${I('camera', 20)}إضافة<input type="file" accept="image/*" style="display:none" onchange="rqPick(this)"></label>`}</div></div>
     <div class="err">${esc(d.err)}</div>
     <button class="btn" id="rq_go" ${dis} onclick="rqSave()">${d.busy ? esc(d.prog || 'جاري الحفظ…') : I('check', 17, 2.5) + 'حفظ السعر'}</button></div>`);
 }
@@ -7138,7 +7156,7 @@ const RP_TD_ACC = 'image/' + '*,video/' + '*';
 function rpTdOpen(id, item) { RP.td = {id: id, item: item, files: [], note: '', err: '', busy: false, prog: ''}; rpTdDraw(); }
 function rpTdDraw() {
   const d = RP.td; if (!d) return;
-  const tiles = d.files.map((f, i) => `<div class="mi">${f.t === 'i' ? `<img alt="" src="${f.d}">` : 'فيديو'}${d.busy ? '' : `<button class="x" onclick="rpTdRm(${i})" aria-label="حذف">×</button>`}</div>`).join('');
+  const tiles = d.files.map((f, i) => `<div class="mi">${f.t === 'i' ? `<img alt="" src="${f.d}">` : 'فيديو'}${d.busy ? '' : `<button class="x" onclick="rpTdRm(${i})" aria-label="حذف">${I('x', 14, 2.5)}</button>`}</div>`).join('');
   ovOpen(`<div class="tdx">
     <h3>توثيق الإنجاز</h3>
     <div class="rhint" style="margin:-4px 0 0">${I('info', 13)}وثّق الإنجاز بصورة أو فيديو أو بملاحظة مكتوبة، ويُرسل للمدير العام للاعتماد</div>
@@ -7476,7 +7494,7 @@ function astListHtml() {
     ${(nd => nd.length && !ro ? `<div class="sech">وثائق بدون تاريخ<span>${nd.length}</span></div><div class="card fxl dyc">${nd.map(x => astRow(esc(x.p.name), esc(x.a.name) + ' · <span style="color:var(--amber)">اكتب تاريخ الانتهاء</span>', '', `astPlanEdit('${x.p.id}')`)).join('')}</div>` : '')([].concat(...act.map(a => astNoDate(a).map(p => ({a: a, p: p})))))}
     ${all.length || ro ? '' : `<div class="note info" style="margin-top:12px">${I('info', 16)}<div>أضف سيارتك أو أي شيء له صيانة دورية أو ضمان، واكتب مواعيده وما يُصرف عليه.</div></div>`}
     ${pids.map(id => grp(astPN(id), eq.filter(a => a.project === id))).join('')}${grp('معدات بدون مكان', lost)}${grp('العدة', tools)}${grp('السيارات', cars)}
-    ${ro ? '' : `<button class="btn2 cu" style="width:100%;margin-top:14px" onclick="astAddOpen('')">${I('plus', 16, 2.5)}أضف أصلاً</button>`}
+    ${ro ? '' : `<button class="btn2 cu" style="width:100%;margin-top:14px" onclick="astAddOpen('')">${I('plus', 16, 2.5)}إضافة أصل</button>`}
     ${arch.length && !ro ? `<details style="margin-top:10px"><summary>المؤرشفة (${arch.length})</summary><div class="card fxl dyc">${arch.map(row).join('')}</div></details>` : ''}`;
 }
 function astLogT(g) { return ['buy', 'doc', 'maint'].indexOf(g.type) >= 0 ? esc(g.what) : (AST_T[g.type] || 'أخرى') + ' · ' + esc(g.what); }
@@ -7490,7 +7508,7 @@ function astPageHtml(a) {
   const byT = {}; ylogs.forEach(g => { if (g.amount) byT[g.type] = (byT[g.type] || 0) + g.amount; });
   const rowRo = (t, m, r) => `<div class="str" style="padding:12px 0"><span><b style="font-weight:600">${t}</b><div class="tm">${m}</div></span><b class="iva">${r || ''}</b></div>`;
   const plan = x => x.st.lv === 'late' && !ro
-    ? `<div class="card fxl dyc"><div class="str" style="padding:12px 0 4px"><span><b style="font-weight:600">${esc(x.p.name)}</b><div class="tm">${astPlanMeta(x)}</div></span></div><div class="rvb"><button class="btn2 cu" onclick="astDoneOpen('${x.p.id}')">${x.p.kind === 'doc' ? 'سجّل التجديد' : 'تمت الصيانة'}</button><button class="btn2" onclick="${x.p.kind === 'doc' ? 'astPlanEdit' : 'astMoveOpen'}('${x.p.id}')">${x.p.kind === 'doc' ? 'عدّل التاريخ' : 'تأجيل'}</button></div></div>` : '';
+    ? `<div class="card fxl dyc"><div class="str" style="padding:12px 0 4px"><span><b style="font-weight:600">${esc(x.p.name)}</b><div class="tm">${astPlanMeta(x)}</div></span></div><div class="rvb"><button class="btn2 cu" onclick="astDoneOpen('${x.p.id}')">${x.p.kind === 'doc' ? 'سجّل التجديد' : 'تمت الصيانة'}</button><button class="btn2" onclick="${x.p.kind === 'doc' ? 'astPlanEdit' : 'astMoveOpen'}('${x.p.id}')">${x.p.kind === 'doc' ? 'تعديل التاريخ' : 'تأجيل'}</button></div></div>` : '';
   const sec = (l, empty) => { const rest = l.filter(x => ro || x.st.lv !== 'late'); return l.map(plan).join('') + (rest.length ? `<div class="card fxl dyc">${rest.map(x => ro ? rowRo(esc(x.p.name), astPlanMeta(x)) : astRow(esc(x.p.name), astPlanMeta(x), '', `astPlanOpen('${x.p.id}')`)).join('')}</div>` : '') + (l.length ? '' : `<div class="sub" style="margin:2px 2px 0">${empty}</div>`); };
   const docs = ps.filter(x => x.p.kind === 'doc'), mts = ps.filter(x => x.p.kind === 'maint');
   const delOk = !a.logs.some(g => g.type !== 'buy');
@@ -7499,7 +7517,7 @@ function astPageHtml(a) {
     ${astLeftCard(a)}
     ${car ? `<div class="sech agh">الوثائق والمواعيد${ro ? '' : `<button class="agnb" onclick="astPlanNew('${id}','doc')">+ وثيقة</button>`}</div>${sec(docs, '')}` : ''}
     <div class="sech agh">الصيانة الدورية${ro ? '' : `<button class="agnb" onclick="astPlanNew('${id}','maint')">+ صيانة دورية</button>`}</div>${sec(mts, ro ? 'لا توجد صيانة دورية.' : car ? 'لا توجد صيانة دورية. أضف الأعمال المتكررة، مثل تغيير الزيت أو الكفرات.' : 'لا توجد صيانة دورية. أضف الأعمال المتكررة، مثل صيانة المصعد أو تعبئة الطفايات.')}
-    <div class="sech agh">${car ? 'سجل السيارة' : 'السجل'}${ro ? '' : `<button class="agnb" onclick="astLogNew('${id}')">+ أضف للسجل</button>`}</div>
+    <div class="sech agh">${car ? 'سجل السيارة' : 'السجل'}${ro ? '' : `<button class="agnb" onclick="astLogNew('${id}')">+ إضافة للسجل</button>`}</div>
     ${a.logs.length ? `<div class="card fxl dyc">${a.logs.map(g => ro ? rowRo(astLogT(g), astLogMeta(g), g.amount ? M(g.amount) : '') : astRow(astLogT(g), astLogMeta(g), g.amount ? M(g.amount) : '', `astLogOpen('${g.id}')`)).join('')}</div>` : `<div class="sub" style="margin:2px 2px 0">${ro ? 'لا يوجد سجل بعد. ما يُصرف على هذا الأصل ارفعه بفاتورة واختره فيها.' : car ? 'اكتب هنا كل ما يتم في السيارة: كفرات، إصلاح، زيت، بطارية.' : 'اكتب هنا كل إصلاح أو صيانة تمت.'}</div>`}
     ${Object.keys(byT).length > 1 ? `<div class="sech">تكلفة ${yr} حسب النوع</div><div class="card fxl dyc">${Object.keys(byT).sort((x, y) => byT[y] - byT[x]).map(t => `<div class="str" style="padding:12px 0"><span><b style="font-weight:600">${AST_T[t] || 'أخرى'}</b></span><b class="iva">${M(byT[t])}</b></div>`).join('')}</div>` : ''}
     <div class="sech">${car ? 'بيانات السيارة' : 'بيانات الأصل'}</div>
@@ -7622,7 +7640,7 @@ function astMoveOpen(pid) {
 function astLogNew(id, inv) {
   const a = astById(id); if (!a) return; const car = a.kind === 'car', d = S.data, x = inv ? ((d.inv || {}).items || []).find(v => v.id === inv) : null;
   S.asf = {mode: 'log', asset: id, type: car ? 'tire' : 'fix', what: x ? x.desc : '', amount: x ? String(x.amount) : '', odo: '', date: x ? String(x.ts || '').slice(0, 10) || d.today : d.today, warranty: x ? (x.warrantyUntil || '') : '', shop: x ? (x.vendor || '') : '', inv: x ? x.id : '', shots: []};
-  astSheet(car ? 'أضف لسجل السيارة' : 'أضف للسجل', esc(a.name) + (x ? ' · من الفاتورة' : ''),
+  astSheet(car ? 'إضافة لسجل السيارة' : 'إضافة للسجل', esc(a.name) + (x ? ' · من الفاتورة' : ''),
     astChips('type', 'النوع', car ? [['tire', 'كفرات'], ['fix', 'إصلاح'], ['oil', 'زيت'], ['batt', 'بطارية'], ['brake', 'فرامل'], ['other', 'أخرى']] : [['fix', 'إصلاح'], ['maint', 'صيانة'], ['other', 'أخرى']])
     + astTx('what', 'ماذا تم؟', car ? 'مثال: 4 كفرات ميشلان' : 'مثال: تغيير حبل الباب', '', 160)
     + astTx('amount', 'المبلغ (اختياري)', '', 'decimal', 12) + (car ? astTx('odo', 'العداد (اختياري)', a.odo != null ? 'آخر قراءة ' + astN(a.odo) : '', 'numeric', 9) : '')
