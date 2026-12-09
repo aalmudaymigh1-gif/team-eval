@@ -1828,6 +1828,15 @@ html:root .sord .sarw{display:flex;gap:4px;flex:none}
 html:root .sord .sarw button{width:40px;height:40px;border-radius:999px;background:var(--fill);color:var(--acc-dk);display:flex;align-items:center;justify-content:center}
 html:root .sord .sarw button:disabled{opacity:.35}
 html:root .sord .g21{margin-top:10px}
+/* 172: بطاقة «المتبقي» في صفحة السيارة */
+html:root .alr{display:block;width:100%;border:0;background:none;font:inherit;color:inherit;text-align:start;padding:12px 0;min-height:44px;cursor:pointer;border-bottom:1px solid var(--line)}
+html:root .alr:last-child{border-bottom:0}
+html:root .alr .alt{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+html:root .alr .alt b{font-weight:500;font-size:15px;min-width:0;overflow-wrap:anywhere}
+html:root .alr .alt span{font-weight:600;font-size:14px;text-align:end}
+html:root .alr .als{font-size:12px;color:var(--muted);margin-top:2px}
+html:root .alr .alb{height:6px;border-radius:999px;background:var(--fill);margin-top:8px;overflow:hidden}
+html:root .alr .alb i{display:block;height:100%;border-radius:999px}
 </style>
 </head>
 <body>
@@ -1837,9 +1846,9 @@ html:root .sord .g21{margin-top:10px}
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=171"></script>
+<script src="api.js?v=172"></script>
 <script>
-const APP_VER = '171';
+const APP_VER = '172';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -7364,6 +7373,20 @@ function astSt(p, a) {
   return {lv: lv, tx: tx, n: n, over: over, rk: rk[lv]};
 }
 function astBadge(st) { return st.lv === 'late' ? `<span class="badge late">${st.tx}</span>` : st.lv === 'soon' ? `<span class="badge a">${st.tx}</span>` : ''; }
+/* 172: بطاقة «المتبقي» في صفحة السيارة (لي أنا): كل وثيقة وصيانة وكم باقي لها بالأيام أو الكيلومترات، وشريط يتعبى كل ما قرب الموعد.
+   الشريط للوثيقة على سنة (التطبيق ما يعرف مدتها)، وللصيانة على مدتها (الأشهر أو الكيلومترات، والأقرب منهم). اللون من astSt */
+function astLeftRow(x) {
+  const p = x.p, a = x.a, st = x.st, doc = p.kind === 'doc', o = [], cl = v => Math.max(3, Math.min(100, Math.round(v)));
+  let pct = null;
+  if (p.due) { const n = st.n; o.push(n < 0 ? (doc ? 'منتهٍ من ' : 'متأخرة ') + astDn(-n) : n === 0 ? 'اليوم' : 'باقي ' + astDn(n)); pct = cl((1 - n / (doc || !p.m ? 365 : p.m * 30.44)) * 100); }
+  if (p.dueKm != null && a.odo != null) { const l = p.dueKm - a.odo; o.push(l <= 0 ? 'العداد تجاوز الموعد' : 'باقي ' + astN(l) + ' كم'); const k = p.km ? cl((1 - l / p.km) * 100) : l <= 0 ? 100 : null; if (k != null && (pct == null || k > pct)) pct = k; }
+  else if (p.km) o.push('تحتاج قراءة العداد');
+  if (!o.length) o.push('بدون تاريخ');
+  const col = st.lv === 'late' ? 'var(--red)' : st.lv === 'soon' ? '#85642B' : st.lv === 'ok' ? 'var(--green)' : 'var(--muted)';
+  const sub = doc ? (p.due ? (st.n < 0 ? 'انتهى ' : 'ينتهي ') + dmy(p.due) : 'اكتب تاريخه ليُحسب المتبقي') : [astEvery(p), p.km && a.odo != null ? 'العداد ' + astN(a.odo) + ' كم' : '', p.due ? 'القادمة ' + dmy(p.due) : ''].filter(Boolean).join(' · ');
+  return `<button class="alr" onclick="astPlanOpen('${p.id}')"><div class="alt"><b>${esc(p.name)}</b><span style="color:${col}">${o.join(' · ')}</span></div>${sub ? `<div class="als">${sub}</div>` : ''}${pct == null ? '' : `<div class="alb"><i style="width:${pct}%;background:${col}"></i></div>`}</button>`;
+}
+function astLeftCard(a) { const ps = astSorted(a); return a.kind === 'car' && !S.astRO && ps.length ? `<div class="sech">المتبقي</div><div class="card fxl dyc" id="astleft">${ps.map(astLeftRow).join('')}</div>` : ''; }
 function astSorted(a) { return a.plans.map(p => ({a: a, p: p, st: astSt(p, a)})).sort((x, y) => x.st.rk - y.st.rk || (x.st.n == null ? 1e9 : x.st.n) - (y.st.n == null ? 1e9 : y.st.n)); }
 function astDue() { let o = []; astAll().forEach(a => { if (!a.archived) o = o.concat(astSorted(a).filter(x => x.st.lv === 'late')); }); return o.sort((x, y) => (x.st.n == null ? -1e9 : x.st.n) - (y.st.n == null ? -1e9 : y.st.n)); }
 function astDueN() { return astDue().length; }
@@ -7424,6 +7447,7 @@ function astPageHtml(a) {
   const delOk = !a.logs.some(g => g.type !== 'buy');
   return `<div class="fxs ln"><div style="min-width:0"><b>أقرب موعد</b><span class="mn" style="font-size:14px${w && w.st.lv === 'late' ? ';color:var(--red)' : !w && astNoDate(a).length && !ro ? ';color:var(--amber)' : ''}">${w ? w.st.tx : astNoDate(a).length ? 'ناقص تاريخ' : 'لا يوجد'}</span>${w ? `<small style="display:block;font-size:12px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(w.p.name)}</small>` : ''}</div><div><b>صُرف في ${yr}</b>${M(spent)}</div><div><b>${car ? 'العداد' : 'الضمان'}</b><span class="mn" style="font-size:14px">${car ? (a.odo != null ? astN(a.odo) + ' كم' : 'غير مسجّل') : (a.warranty ? wLeft(a.warranty, d.today)[1] : 'لا يوجد')}</span></div></div>
     ${a.archived ? `<div class="note info" style="margin-top:10px">${I('info', 16)}<div>هذا الأصل مؤرشف، ومواعيده لا تُحسب في المستحق.</div></div>` : ''}
+    ${astLeftCard(a)}
     ${car ? `<div class="sech agh">الوثائق والمواعيد${ro ? '' : `<button class="agnb" onclick="astPlanNew('${id}','doc')">+ وثيقة</button>`}</div>${sec(docs, '')}` : ''}
     <div class="sech agh">الصيانة الدورية${ro ? '' : `<button class="agnb" onclick="astPlanNew('${id}','maint')">+ صيانة دورية</button>`}</div>${sec(mts, ro ? 'لا توجد صيانة دورية.' : car ? 'لا توجد صيانة دورية. أضف الأعمال المتكررة، مثل تغيير الزيت أو الكفرات.' : 'لا توجد صيانة دورية. أضف الأعمال المتكررة، مثل صيانة المصعد أو تعبئة الطفايات.')}
     <div class="sech agh">${car ? 'سجل السيارة' : 'السجل'}${ro ? '' : `<button class="agnb" onclick="astLogNew('${id}')">+ أضف للسجل</button>`}</div>
