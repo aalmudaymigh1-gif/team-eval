@@ -896,6 +896,7 @@
     async apiAdminCode(k) { return rpc('admin_code_new', { k: k }); },
     async apiAdminRotate(k) { return rpc('admin_rotate', { k: k }); },
     async apiAdminLogout(k) { return rpc('admin_logout', { k: k }); },
+    async apiStorage(k) { return rpc('storage_info', { k: k }); }, /* v176: مساحة التخزين، للمدير العام فقط */
     async apiCleanup(k, apply) {
       const r = await fetch(FILES_URL, { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'cleanup', k: k, apply: !!apply }) });
       const j = await r.json().catch(() => null);

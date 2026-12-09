@@ -1857,6 +1857,20 @@ html:root .gpi>button:not(.gr){min-width:44px}
 html:root .mx2{position:relative}
 html:root .mx2:after{content:"";position:absolute;inset:-5px}
 html:root .tdoc .pf img,html:root .cam video{border-radius:12px}
+/* 176: مساحة التخزين */
+html:root .stgw{color:#85642B}
+html:root .stgr{color:var(--red)}
+html:root .stgc .stbig{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:2px 0 12px}
+html:root .stgc .stbig b{font-size:17px;font-weight:600}
+html:root .stbar{display:flex;height:10px;border-radius:999px;background:var(--fill);overflow:hidden;margin-bottom:10px}
+html:root .stbar i{display:block;height:100%;flex:none}
+html:root .stbar i.stgw{background:var(--amber)}
+html:root .stbar i.stgr{background:var(--red)}
+html:root .stl .row{min-height:44px;border-bottom:1px solid var(--line)}
+html:root .stl .row:last-child{border-bottom:0}
+html:root .stl{padding-block:6px}
+html:root .stl .row b{font-weight:600;white-space:nowrap}
+html:root .stdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:8px}
 </style>
 </head>
 <body>
@@ -1866,9 +1880,9 @@ html:root .tdoc .pf img,html:root .cam video{border-radius:12px}
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=175"></script>
+<script src="api.js?v=176"></script>
 <script>
-const APP_VER = '175';
+const APP_VER = '176';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -2305,7 +2319,7 @@ function toTop() { const sc = document.getElementById('scr'); if (sc) sc.scrollT
 
 function call(fn, ...args) { return callT(30000, fn, ...args); }
 /* الإصدار 74: عمليات الحفظ ما تعطي «فشل» بعد 30 ثانية، تنتظر الرد. والضغطة الثانية على نفس العملية وهي ماشية ما تسوي شي */
-const READ_FN = ['apiAdmin', 'apiEmp', 'apiPreview', 'apiInvImgAdmin', 'apiInvImgEmp', 'apiFileUrls', 'apiRepList', 'apiNotifs', 'attPhoto', 'apiCleanup', 'pushKey', 'apiUploadImg', 'apiRepUpload', 'apiAdminLogin', 'apiAlertSeen'];
+const READ_FN = ['apiAdmin', 'apiEmp', 'apiPreview', 'apiInvImgAdmin', 'apiInvImgEmp', 'apiFileUrls', 'apiRepList', 'apiNotifs', 'attPhoto', 'apiCleanup', 'apiStorage', 'pushKey', 'apiUploadImg', 'apiRepUpload', 'apiAdminLogin', 'apiAlertSeen'];
 const INFL = {};
 function callT(ms, fn, ...args) {
   const write = READ_FN.indexOf(fn) < 0;
@@ -4820,6 +4834,7 @@ function renderSet() {
   const st = d.settings, ac = d.attCfg || {start: '07:00', grace: 15};
   /* الإصدار 140: أربع مجموعات (الحافز، العمل، الحساب، البيانات) بنفس الأسطر السبعة. على الكمبيوتر القائمة يميناً والصفحة المفتوحة يساراً، وأولها «حسبة الحافز» */
   const desk = !inT && isDesk(), ps = (d.projects || []).filter(p => !p.archived).length;
+  if (!inT && !S.store && !S.storeBusy) loadStore(); /* 176: سطر «مساحة التخزين» يتعبأ أول ما تنفتح الإعدادات */
   if (desk && !k) k = 'calc';
   const row = (key, icon, name, val, on) => { const h = tbRow(icon, name, val, on || "ssub('" + key + "')"); return desk && (k === key || ((key === 'ast' || key === 'how') && k.indexOf(key + ':') === 0)) ? h.replace('class="tbr"', 'class="tbr on"') : h; };
   const list = () => `<div class="setv">
@@ -4839,6 +4854,7 @@ function renderSet() {
     </div></div>
     <div class="blk"><div class="lab">${I('archive', 14)}البيانات</div><div class="tbl2">
       ${row('bak', 'download', 'نسخة احتياطية', bakRowV(d))}
+      ${row('store', 'archive', 'مساحة التخزين', `<span id="strv">${storeRowV()}</span>`, "ssub('store');loadStore()")}
       ${row('files', 'folder-x', 'الملفات غير المستخدمة', S.clean ? (S.clean.count + ' ملف') : '', "ssub('files');loadClean()")}
       ${row('del', 'trash-2', 'المحذوفات', (d.deleted || []).length ? String((d.deleted || []).length) : '')}
     </div></div></div>`;
@@ -4881,6 +4897,7 @@ function renderSet() {
       <button class="btn2 ${S.armed==='out'?'arm':''}" style="width:100%;margin-top:8px" onclick="logoutHere()">${S.armed==='out'?'تأكيد: الخروج من هذا الجهاز':'الخروج من هذا الجهاز'}</button>
       <div class="err" id="lkerr"></div></div>`);
   if (k === 'bak') return page('نسخة احتياطية', bakPageHtml(d));
+  if (k === 'store') return page('مساحة التخزين', storePageHtml());
   if (k === 'files') return page('الملفات غير المستخدمة', filesPageHtml());
   if (k === 'del') return page('المحذوفات', delPageHtml());
   if (k === 'rules') return page('شرح الحافز', `<div class="card">${rulesHtml(st)}</div>`);
@@ -5013,8 +5030,55 @@ async function logoutHere() {
   try { await API.apiAdminLogout(BOOT.key); } catch (e) {}
   setSession(''); S.armed = null; renderLogin('تم الخروج من هذا الجهاز.');
 }
+/* 176: مساحة التخزين. الأرقام من المخزن نفسه وقت الفتح، للمدير العام فقط. الإشعار عند 70% و85% و95% من مهمة يومية في القاعدة */
+const STORE_T = [['img', 'الصور', '#557896'], ['vid', 'الفيديو', '#7D6236'], ['pdf', 'ملفات <bdi>PDF</bdi>', '#9C5048'], ['thumb', 'الصور المصغّرة', '#9AA0A6'], ['other', 'ملفات أخرى', '#C9CDD2']];
+function stMb(b) { const v = (Number(b) || 0) / 1048576; return (v > 0 && v < 0.5 ? 'أقل من 1' : num(v)) + ' ميغابايت'; }
+function stPct(s) { return s && s.max > 0 ? Math.round(s.used * 100 / s.max) : 0; }
+function stLvl(s) { const p = stPct(s); return p >= 85 ? 'stgr' : p >= 70 ? 'stgw' : ''; } /* اللون على النسبة المعروضة، مثل حد الإشعار في القاعدة */
+function stLeft(s) {
+  if (s.used >= s.max) return 'المساحة ممتلئة';
+  let t = 'المتبقي ' + stMb(s.max - s.used);
+  if (s.d30 > 0) {
+    const m = Math.floor((s.max - s.used) / s.d30);
+    t += ' · يكفي ' + (m < 1 ? 'أقل من شهر' : m === 1 ? 'حوالي شهر واحد' : m === 2 ? 'حوالي شهرين' : m <= 10 ? 'حوالي ' + m + ' أشهر' : m <= 24 ? 'حوالي ' + m + ' شهراً' : 'أكثر من سنتين') + ' بمعدل آخر 30 يوم';
+  }
+  return t;
+}
+function storeRowV() { const s = S.store; return s && s.max ? `<span class="${stLvl(s)}">${num(s.used / 1048576)} من ${num(s.max / 1048576)}</span>` : ''; } /* بدون الوحدة عشان السطر يبقى سطر واحد على الجوال، والوحدة داخل الصفحة */
+function storeNorm(r) {
+  const n = v => Math.max(0, Number(v) || 0), ty = (r && r.types) || {};
+  if (!r || !(n(r.max) > 0)) throw new Error('تعذّر جلب مساحة التخزين');
+  return {max: n(r.max), used: n(r.used), n: n(r.n), d30: n(r.d30),
+    types: STORE_T.map(t => ({k: t[0], name: t[1], col: t[2], n: n((ty[t[0]] || {}).n), b: n((ty[t[0]] || {}).b)})).filter(t => t.b > 0 || t.n > 0),
+    months: (Array.isArray(r.months) ? r.months : []).filter(m => m && /^\d{4}-\d{2}$/.test(String(m.m))).map(m => ({m: String(m.m), b: n(m.b)}))};
+}
+async function loadStore() {
+  if (S.storeBusy) return;
+  S.storeBusy = true;
+  try { S.store = storeNorm(await call('apiStorage', BOOT.key)); }
+  catch (e) { S.store = Object.assign({}, S.store || {}, {error: String((e && e.message) || e)}); }
+  S.storeBusy = false;
+  if (S.view !== 'set' || NF.open) return;
+  if (S.ssub === 'store') return renderSet();
+  const el = $('#strv'); if (el) el.innerHTML = storeRowV();
+}
+function storePageHtml() {
+  const s = S.store;
+  if (!s || (!s.max && !s.error)) return '<div class="card"><div class="sub">جاري الجلب…</div></div>';
+  if (!s.max) return `<div class="card"><div class="err">${esc(s.error)}</div><button class="btn2" style="width:100%;margin-top:10px" onclick="S.store=null;renderSet();loadStore()">حاول مرة أخرى</button></div>`;
+  const p = stPct(s), lv = stLvl(s), w = b => Math.min(100, Math.round(b * 1000 / s.max) / 10), cur = String((S.data || {}).today || '').slice(0, 7);
+  const bar = lv ? `<i class="${lv}" style="width:${w(s.used)}%"></i>` : s.types.map(t => `<i style="width:${w(t.b)}%;background:${t.col}"></i>`).join('');
+  return `<div class="card stgc"><div class="sub">المستخدم</div>
+      <div class="stbig"><b>${stMb(s.used)}</b><span class="sub">من ${num(s.max / 1048576)} · <span class="${lv}">${p}%</span></span></div>
+      <div class="stbar" role="img" aria-label="المستخدم ${p}%">${bar}</div>
+      <div class="sub${lv ? ' ' + lv : ''}" id="stleft">${stLeft(s)}</div></div>
+    <div class="lbl esl">حسب النوع</div><div class="card stl">${s.types.map(t => `<div class="row"><span>${lv ? '' : `<i class="stdot" style="background:${t.col}"></i>`}${t.name}${t.k === 'thumb' ? '' : ' (' + num(t.n) + ')'}</span><b>${stMb(t.b)}</b></div>`).join('') || '<div class="sub">لا توجد ملفات.</div>'}</div>
+    <div class="lbl esl">حسب الشهر</div><div class="card stl">${s.months.map(m => `<div class="row"><span>${monthLbl(m.m)}${m.m === cur ? ' (حتى اليوم)' : ''}</span><b>${stMb(m.b)}</b></div>`).join('') || '<div class="sub">لا توجد ملفات.</div>'}</div>
+    ${s.error ? `<div class="err">${esc(s.error)}</div>` : ''}
+    <div class="note info">${I('info', 16)}<div>يصلك إشعار عند 70% و85% و95%.</div></div>`;
+}
 async function loadClean(apply) {
-  try { S.clean = await call('apiCleanup', BOOT.key, !!apply); if (apply) toast('حُذف ' + (S.clean.deleted || 0) + ' ملف'); }
+  try { S.clean = await call('apiCleanup', BOOT.key, !!apply); if (apply) { toast('حُذف ' + (S.clean.deleted || 0) + ' ملف'); S.store = null; } } /* 176: المساحة تنجاب من جديد بعد الحذف */
   catch (e) { S.clean = {error: String(e)}; }
   if (S.view === 'set' && S.ssub === 'files') renderSet();
 }
@@ -6315,6 +6379,7 @@ function goLink(u) {
     if (k === 't') { S.tview = 'r'; go('task'); return; }
     if (k === 'f') { go('fin'); if (id.slice(0, 2) === 'p:') openFinProj(id.slice(2)); else openFinRv(); return; }
     if (k === 'r') { go('task'); S.tview = 'r'; if (!rpArr(RP.reps).some(r => r.id === rpResolve(id))) RP.need = true; rpOpen(id); return; }
+    if (k === 's' && id === 'store') { go('set'); ssub('store'); loadStore(); return; } /* 176: إشعار المساحة يفتح صفحتها */
     return renderAdmin();
   }
   if (k === 'a') return alOpen(id);
