@@ -1220,6 +1220,7 @@
       invNeed_(x); /* 168 */
       const a = { id: String(id), amount: String(cleanAmount_(x.amount)), desc: desc, project: String(x.project || ''), vendor: String(x.vendor || '').trim(), cat: String(x.cat || ''),
         paidBy: x.paidBy === 'card' || x.paidBy === 'own' ? x.paidBy : 'cash', warranty: /^\d{4}-\d{2}-\d{2}$/.test(String(x.warranty || '')) ? x.warranty : '' };
+      if (x.emp !== undefined) a.emp = String(x.emp || ''); /* 171: تغيير الدافع ('' = أنا) */
       if (x.bank) a.bank = String(x.bank); /* 163: بنك البطاقة (فاتورتي أو فاتورة موظف على البطاقة) */
       /* 161: مرفقات جديدة (صور أو PDF) تنرفع أول وتنضاف للموجودة، والقاعدة تتحقق إنها في المخزن وحدها 6 */
       if (Array.isArray(x.addShots) && x.addShots.length) { const ps = []; for (const d of x.addShots.slice(0, 6)) ps.push(d && d.pdf ? await pdfUp_(k, '', d.pdf) : await API.apiUploadImg(k, d)); a.addPhotos = ps; }
@@ -1251,7 +1252,7 @@
     async apiAssetExec(k, op, a, shots) {
       a = Object.assign({}, a || {});
       const keep = op === 'plan_ph' ? (Array.isArray(a.photos) ? a.photos.map(String) : []).slice(0, 3) : null; /* 150: صور الوثيقة = الباقية + الجديدة، حتى 3 */
-      if (Array.isArray(shots) && shots.length) { const ps = []; for (const d of shots.slice(0, keep ? Math.max(0, 3 - keep.length) : 5)) ps.push(await API.apiUploadImg(k, d)); a.photos = keep ? keep.concat(ps) : ps; } /* 148b: صور السجل */
+      if (Array.isArray(shots) && shots.length) { const ps = []; for (const d of shots.slice(0, keep ? Math.max(0, 3 - keep.length) : 5)) ps.push(d && d.pdf ? await pdfUp_(k, '', d.pdf) : await API.apiUploadImg(k, d)); a.photos = keep ? keep.concat(ps) : ps; } /* 148b: صور السجل. 171: و PDF */
       else if (keep) a.photos = keep;
       ['name', 'what', 'holder', 'shop', 'note', 'plate', 'model'].forEach(f => { if (a[f] !== undefined) a[f] = String(a[f] || '').trim().replace(/\s+/g, ' '); });
       if ((op === 'add' || op === 'plan_add') && !a.name) throw new Error('اكتب الاسم');
