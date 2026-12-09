@@ -1251,12 +1251,13 @@
     /* 148: عمليات الأصول (asset_exec). المبلغ اختياري في السجل (صفر مسموح)، والأرقام تُنظَّف هنا قبل الإرسال */
     async apiAssetExec(k, op, a, shots) {
       a = Object.assign({}, a || {});
-      const keep = op === 'plan_ph' ? (Array.isArray(a.photos) ? a.photos.map(String) : []).slice(0, 3) : null; /* 150: صور الوثيقة = الباقية + الجديدة، حتى 3 */
-      if (Array.isArray(shots) && shots.length) { const ps = []; for (const d of shots.slice(0, keep ? Math.max(0, 3 - keep.length) : 5)) ps.push(d && d.pdf ? await pdfUp_(k, '', d.pdf) : await API.apiUploadImg(k, d)); a.photos = keep ? keep.concat(ps) : ps; } /* 148b: صور السجل. 171: و PDF */
+      const kmax = op === 'log_upd' ? 5 : 3; /* 173: تعديل سطر السجل = الباقية + الجديدة، حتى 5 */
+      const keep = op === 'plan_ph' || op === 'log_upd' ? (Array.isArray(a.photos) ? a.photos.map(String) : []).slice(0, kmax) : null; /* 150: صور الوثيقة = الباقية + الجديدة، حتى 3 */
+      if (Array.isArray(shots) && shots.length) { const ps = []; for (const d of shots.slice(0, keep ? Math.max(0, kmax - keep.length) : 5)) ps.push(d && d.pdf ? await pdfUp_(k, '', d.pdf) : await API.apiUploadImg(k, d)); a.photos = keep ? keep.concat(ps) : ps; } /* 148b: صور السجل. 171: و PDF */
       else if (keep) a.photos = keep;
       ['name', 'what', 'holder', 'shop', 'note', 'plate', 'model'].forEach(f => { if (a[f] !== undefined) a[f] = String(a[f] || '').trim().replace(/\s+/g, ' '); });
       if ((op === 'add' || op === 'plan_add') && !a.name) throw new Error('اكتب الاسم');
-      if (op === 'log_add' && !a.what) throw new Error('اكتب ماذا تم');
+      if ((op === 'log_add' || op === 'log_upd') && !a.what) throw new Error('اكتب ماذا تم');
       if (a.amount !== undefined) {
         const t = String(a.amount == null ? '' : a.amount).trim();
         if (t === '') a.amount = '';

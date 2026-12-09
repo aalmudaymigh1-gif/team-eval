@@ -1846,9 +1846,9 @@ html:root .alr .alb i{display:block;height:100%;border-radius:999px}
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=172"></script>
+<script src="api.js?v=173"></script>
 <script>
-const APP_VER = '172';
+const APP_VER = '173';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -7378,8 +7378,8 @@ function astBadge(st) { return st.lv === 'late' ? `<span class="badge late">${st
 function astLeftRow(x) {
   const p = x.p, a = x.a, st = x.st, doc = p.kind === 'doc', o = [], cl = v => Math.max(3, Math.min(100, Math.round(v)));
   let pct = null;
-  if (p.due) { const n = st.n; o.push(n < 0 ? (doc ? 'منتهٍ من ' : 'متأخرة ') + astDn(-n) : n === 0 ? 'اليوم' : 'باقي ' + astDn(n)); pct = cl((1 - n / (doc || !p.m ? 365 : p.m * 30.44)) * 100); }
-  if (p.dueKm != null && a.odo != null) { const l = p.dueKm - a.odo; o.push(l <= 0 ? 'العداد تجاوز الموعد' : 'باقي ' + astN(l) + ' كم'); const k = p.km ? cl((1 - l / p.km) * 100) : l <= 0 ? 100 : null; if (k != null && (pct == null || k > pct)) pct = k; }
+  if (p.due) { const n = st.n; o.push(n < 0 ? (doc ? 'منتهٍ من ' : 'متأخرة ') + astDn(-n) : n === 0 ? 'اليوم' : 'المتبقي ' + astDn(n)); pct = cl((1 - n / (doc || !p.m ? 365 : p.m * 30.44)) * 100); }
+  if (p.dueKm != null && a.odo != null) { const l = p.dueKm - a.odo; o.push(l <= 0 ? 'العداد تجاوز الموعد' : 'المتبقي ' + astN(l) + ' كم'); const k = p.km ? cl((1 - l / p.km) * 100) : l <= 0 ? 100 : null; if (k != null && (pct == null || k > pct)) pct = k; }
   else if (p.km) o.push('تحتاج قراءة العداد');
   if (!o.length) o.push('بدون تاريخ');
   const col = st.lv === 'late' ? 'var(--red)' : st.lv === 'soon' ? '#85642B' : st.lv === 'ok' ? 'var(--green)' : 'var(--muted)';
@@ -7534,14 +7534,15 @@ function astPhOpen(pid) {
   astSheet('مرفق ' + esc(x.p.name), esc(x.a.name) + ' · يظهر لك فقط، ويبقى بعد التجديد حتى تبدّله', `<div id="astphs" style="margin-top:8px">${astPhHtml()}</div><div class="sub" style="margin-top:8px">حتى 3 مرفقات (صور أو PDF). المرفق الذي تحذفه يُحذف نهائياً بعد الحفظ.</div>`);
   const k = S.asf.keep.slice(); if (k.length) call('apiFileUrls', k).then(m => { if (S.asf && S.asf.mode === 'ph' && S.asf.id === pid) { S.asf.urls = m || {}; astPhDraw(); } }).catch(() => {});
 }
+function astPhMax() { return S.asf && S.asf.mode === 'logu' ? 5 : 3; } /* 173: سطر السجل حتى 5 */
 function astPhHtml() {
   const f = S.asf, n = f.keep.length + f.shots.length;
-  return `<div class="shots">${f.keep.map((p, i) => `<div class="shot${isPdfPath(p) ? ' pdf' : ''}">${isPdfPath(p) ? pdfTile('ملف PDF') : f.urls[p] ? `<img src="${f.urls[p]}" alt="صورة الوثيقة">` : `<div class="pph" style="width:100%;height:100%;font-size:12px">صورة محفوظة</div>`}<button class="x" onclick="S.asf.keep.splice(${i},1);astPhDraw()" aria-label="حذف المرفق">${I('x', 14, 2.5)}</button></div>`).join('')}${f.shots.map((u, i) => `<div class="shot${u && u.pdf ? ' pdf' : ''}">${u && u.pdf ? pdfTile(u.name) : `<img src="${u}" alt="صورة جديدة">`}<button class="x" onclick="S.asf.shots.splice(${i},1);astPhDraw()" aria-label="حذف المرفق">${I('x', 14, 2.5)}</button></div>`).join('')}${n < 3 ? `<label class="madd">${I('paperclip', 20)}إرفاق صورة أو ملف<input type="file" accept="${ACC_INV}" multiple style="display:none" onchange="astPhPick(this)"></label>` : ''}</div>`;
+  return `<div class="shots">${f.keep.map((p, i) => `<div class="shot${isPdfPath(p) ? ' pdf' : ''}">${isPdfPath(p) ? pdfTile('ملف PDF') : f.urls[p] ? `<img src="${f.urls[p]}" alt="صورة الوثيقة">` : `<div class="pph" style="width:100%;height:100%;font-size:12px">صورة محفوظة</div>`}<button class="x" onclick="S.asf.keep.splice(${i},1);astPhDraw()" aria-label="حذف المرفق">${I('x', 14, 2.5)}</button></div>`).join('')}${f.shots.map((u, i) => `<div class="shot${u && u.pdf ? ' pdf' : ''}">${u && u.pdf ? pdfTile(u.name) : `<img src="${u}" alt="صورة جديدة">`}<button class="x" onclick="S.asf.shots.splice(${i},1);astPhDraw()" aria-label="حذف المرفق">${I('x', 14, 2.5)}</button></div>`).join('')}${n < astPhMax() ? `<label class="madd">${I('paperclip', 20)}إرفاق صورة أو ملف<input type="file" accept="${ACC_INV}" multiple style="display:none" onchange="astPhPick(this)"></label>` : ''}</div>`;
 }
-function astPhDraw() { const el = $('#astphs'); if (el && S.asf && S.asf.mode === 'ph') el.innerHTML = astPhHtml(); }
+function astPhDraw() { const el = $('#astphs'); if (el && S.asf && (S.asf.mode === 'ph' || S.asf.mode === 'logu')) el.innerHTML = astPhHtml(); }
 async function astPhPick(input) {
-  const files = Array.from(input.files || []); input.value = ''; const f = S.asf; if (!files.length || !f || f.mode !== 'ph') return;
-  for (const x of files.slice(0, Math.max(0, 3 - f.keep.length - f.shots.length))) { try { f.shots.push(await shotFrom(x, 1600, 0.8)); } catch (e) { toastErr(e); } }
+  const files = Array.from(input.files || []); input.value = ''; const f = S.asf; if (!files.length || !f || (f.mode !== 'ph' && f.mode !== 'logu')) return;
+  for (const x of files.slice(0, Math.max(0, astPhMax() - f.keep.length - f.shots.length))) { try { f.shots.push(await shotFrom(x, 1600, 0.8)); } catch (e) { toastErr(e); } }
   astPhDraw();
 }
 function astDoneOpen(pid) {
@@ -7578,6 +7579,22 @@ function astLogNew(id, inv) {
     + astTx('amount', 'المبلغ (اختياري)', '', 'decimal', 12) + (car ? astTx('odo', 'العداد (اختياري)', a.odo != null ? 'آخر قراءة ' + astN(a.odo) : '', 'numeric', 9) : '')
     + astDt('date', 'التاريخ', d.today) + astDt('warranty', 'الضمان حتى (اختياري)') + astTx('shop', 'الورشة أو المحل (اختياري)') + (x ? '<div class="sub" style="margin-top:8px">صور الفاتورة تظهر مع السطر من الفاتورة نفسها.</div>' : `<div id="astshots" style="margin-top:8px">${astShotsHtml()}</div>`));
 }
+/* 173: تعديل سطر في السجل (النوع والوصف والمبلغ والعداد والتاريخ والضمان والمحل والمرفقات). سطر فاتورة الموظف يتعدّل من فاتورته، وسطر الشراء ما يتعدّل */
+function astLogCanEdit(g) { return !!g && !S.astRO && !g.auto && g.type !== 'buy'; }
+function astLogEdit(gid) {
+  let a = null, g = null; astAll().forEach(v => { const q = v.logs.find(z => z.id === gid); if (q) { a = v; g = q; } }); if (!astLogCanEdit(g)) return;
+  const car = a.kind === 'car'; S.armed = null;
+  S.asf = {mode: 'logu', id: gid, asset: a.id, kind: a.kind, type: g.type, what: g.what || '', amount: g.amount ? String(g.amount) : '', odo: g.odo != null ? String(g.odo) : '', date: g.date, warranty: g.warranty || '', shop: g.shop || '', keep: (g.photos || []).slice(), urls: {}, shots: []};
+  const ts = car ? [['tire', 'كفرات'], ['fix', 'إصلاح'], ['oil', 'زيت'], ['batt', 'بطارية'], ['brake', 'فرامل'], ['other', 'أخرى']] : [['fix', 'إصلاح'], ['maint', 'صيانة'], ['other', 'أخرى']];
+  if (g.type !== 'doc' && !ts.some(t => t[0] === g.type)) ts.push([g.type, AST_T[g.type] || 'أخرى']);
+  astSheet('تعديل السطر', esc(a.name) + (g.inv ? ' · مربوط بفاتورة، والفاتورة نفسها لا تتغيّر' : ''),
+    (g.type === 'doc' ? '' : astChips('type', 'النوع', ts))
+    + astTx('what', 'ماذا تم؟', '', '', 160)
+    + astTx('amount', 'المبلغ (اختياري)', '', 'decimal', 12) + (car ? astTx('odo', 'العداد (اختياري)', a.odo != null ? 'آخر قراءة ' + astN(a.odo) : '', 'numeric', 9) : '')
+    + astDt('date', 'التاريخ', S.data.today) + astDt('warranty', 'الضمان حتى (اختياري)') + astTx('shop', g.type === 'doc' ? 'الجهة (اختياري)' : 'الورشة أو المحل (اختياري)')
+    + `<div id="astphs" style="margin-top:8px">${astPhHtml()}</div><div class="sub" style="margin-top:8px">حتى 5 مرفقات (صور أو PDF). المرفق الذي تحذفه يُحذف نهائياً بعد الحفظ.</div>`);
+  const k = S.asf.keep.filter(p => !isPdfPath(p)); if (k.length) call('apiFileUrls', k).then(m => { if (S.asf && S.asf.mode === 'logu' && S.asf.id === gid) { S.asf.urls = m || {}; astPhDraw(); } }).catch(() => {});
+}
 function astLogOpen(gid) {
   let a = null, g = null; astAll().forEach(v => { const q = v.logs.find(z => z.id === gid); if (q) { a = v; g = q; } }); if (!g) return;
   const iv = g.inv ? ((S.data.inv || {}).items || []).find(v => v.id === g.inv) : null, hasInv = !!iv, arm = S.armed === 'lg_' + gid;
@@ -7587,6 +7604,7 @@ function astLogOpen(gid) {
     ${phs.length ? `<div class="pgrid" id="astph">${phs.map(f => `<div class="pph" data-f="${esc(f)}">جاري التحميل…</div>`).join('')}</div>` : ''}
     ${hasInv ? `<button class="btn2" onclick="openInvD('${g.inv}')">افتح الفاتورة</button>` : ''}
     ${astLogLinked(g) ? `<button class="btn2" id="astunl" onclick="astLogUnlink('${gid}')">فك الربط بالموعد: ${esc(astLogLinked(g).p.name)}</button><div class="sub" style="margin-top:-2px">السطر يبقى في السجل، والموعد القادم يبقى كما هو وتعدّله من الموعد.</div>` : ''}
+    ${astLogCanEdit(g) ? `<button class="btn2" onclick="astLogEdit('${gid}')">${I('pencil', 15)}تعديل</button>` : ''}
     <button class="btn2 rd ${arm ? 'arm' : ''}" onclick="astLogDel('${gid}')">${arm ? 'تأكيد الحذف' : 'حذف من السجل'}</button>
     <div class="err" id="asterr"></div><button class="clsb" onclick="ovClose()">إغلاق</button></div>`);
   if (phs.length) call('apiFileUrls', phs).then(m => { phs.forEach(f => { const el = document.querySelector('#astph [data-f="' + f + '"]'), u = m && m[f]; if (el && u) el.outerHTML = isPdfPath(f) ? pdfLink(u, f) : `<img src="${u}" alt="صورة مرفقة" onclick="showFull('${u}','${f}','صورة مرفقة')">`; }); }).catch(() => {});
@@ -7633,6 +7651,10 @@ async function astSave() {
     if (!f.date) return err('اكتب التاريخ');
     op = 'log_add'; msg = 'أُضيف إلى السجل'; a = {asset: f.asset, type: f.type, what: f.what, amount: f.amount, odo: f.odo, date: f.date, warranty: f.warranty, shop: f.shop, inv: f.inv};
     if (f.inv) after = () => { if (S.view !== 'set') go('set'); ssub('ast:' + f.asset); };
+  } else if (f.mode === 'logu') { /* 173 */
+    if (!String(f.what || '').trim()) return err('اكتب ماذا تم');
+    if (!f.date) return err('اكتب التاريخ');
+    op = 'log_upd'; msg = 'تم حفظ التعديل'; a = {id: f.id, type: f.type, what: f.what, amount: f.amount, odo: f.odo, date: f.date, warranty: f.warranty, shop: f.shop, photos: f.keep.slice()};
   } else return;
   if (b && b.disabled) return; if (b) { b.disabled = true; b.textContent = 'جاري الحفظ…'; }
   if (!await astRun(op, a, msg, after, noShots ? null : f.shots) && b) { b.disabled = false; b.textContent = 'حفظ'; }
