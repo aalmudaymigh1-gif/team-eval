@@ -582,7 +582,7 @@
       if (l.type === '+' && l.crit !== STAR_CRIT) return;
       const mk = l.date.slice(0, 7), sn = snap_(l.emp, mk), st = sn ? settings_(sn.st || {}) : settings_();
       const g = l.group + l.type;
-      if (!map[g]) { map[g] = { id: l.group, date: logDay_(l), type: l.type, crits: [], note: l.note, notes: [], pts: 0, dup: false, over: false, at: '', seen: '', unseen: false,
+      if (!map[g]) { map[g] = { id: l.group, date: logDay_(l), type: l.type, crits: [], note: l.note, notes: [], photos: [], pts: 0, dup: false, over: false, at: '', seen: '', unseen: false,
         acc: l.for ? monthLabel_(mk) : '' /* 147: اليوم الحقيقي، وشهر الاحتساب لو ترحّل */ }; order.push(g); }
       if (l.type === '+') {
         const ak = l.emp + '|' + mk, got = acc[ak] || 0, add = Math.max(0, Math.min(st.star, st.starCap - got));
@@ -590,6 +590,7 @@
         return;
       }
       map[g].crits.push(l.crit);
+      (Array.isArray(l.photos) ? l.photos : []).forEach(p => { if (map[g].photos.indexOf(p) < 0) map[g].photos.push(p); }); /* 174 */
       /* الإصدار 121: لكل معيار ملاحظته (متابعة الأعمال لها ملاحظة لحالها)، ووقت الإشعار ووقت «فهمت» */
       const nt = String(l.note || '').trim();
       if (nt && map[g].notes.indexOf(nt) < 0) map[g].notes.push(nt);
@@ -642,7 +643,7 @@
       entries: groups_(mine.filter(l => l.date.slice(0, 7) === now), mine),
       /* الإصدار 121: مخالفات اليوم اللي وصله إشعارها وما ضغط «فهمت» (تختفي 12 الليل بتوقيت الرياض) */
       viol: mine.filter(l => l.type === '-' && l.at && !l.seen && l.at.slice(0, 10) === todayS)
-        .sort((a, b) => a.at < b.at ? -1 : a.at > b.at ? 1 : 0).map(l => ({ id: l.id, crit: l.crit, note: l.note || '', at: l.at })),
+        .sort((a, b) => a.at < b.at ? -1 : a.at > b.at ? 1 : 0).map(l => ({ id: l.id, crit: l.crit, note: l.note || '', at: l.at, photos: Array.isArray(l.photos) ? l.photos : [] })),
       history: monthsRange_(startMonth_(emp, logs, fin), now).reverse().map(mk => {
         const f = finMonth_(emp, fin, logs, mk);
         return { month: mk, label: monthLabel_(mk), bonus: f.bonus, net: f.net,
@@ -837,11 +838,14 @@
       const lack = misses.find(c => reasonLen_(noteOf(c)) < 5);
       if (lack) throw new Error('اكتب سبب التقصير: ' + lack);
       if (!misses.length && !starNote && !append) throw new Error(skipped ? 'هذا التقصير مسجّل له في اليوم نفسه' : 'لا يوجد ما يُسجَّل');
+      /* 174: صور المخالفة لكل معيار جديد (حتى 3)، تنرفع قبل أي حفظ (حتى الإضافة لمتابعة الأعمال) والقاعدة تتأكد منها */
+      const ph = {}, sh = x.shots && typeof x.shots === 'object' ? x.shots : {};
+      for (const c of misses) { const l = (Array.isArray(sh[c]) ? sh[c] : []).slice(0, 3); if (c !== FOLLOW && l.length) { ph[c] = []; for (const d of l) ph[c].push(await API.apiUploadImg(k, d)); } }
       let out = null, grp = null;
       if (append) out = await adminDo(k, 'log_note_add', append);
       if (misses.length || starNote) {
         grp = uid();
-        const rows = misses.map(c => ({ date: x.date, emp: x.emp, type: '-', crit: c, note: noteOf(c), grp: grp }));
+        const rows = misses.map(c => Object.assign({ date: x.date, emp: x.emp, type: '-', crit: c, note: noteOf(c), grp: grp }, ph[c] ? { photos: ph[c] } : {}));
         if (starNote) rows.push({ date: x.date, emp: x.emp, type: '+', crit: STAR_CRIT, note: starNote, grp: grp });
         out = await adminDo(k, 'log_add', { rows: rows });
       }

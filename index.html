@@ -1837,6 +1837,16 @@ html:root .alr .alt span{font-weight:600;font-size:14px;text-align:end}
 html:root .alr .als{font-size:12px;color:var(--muted);margin-top:2px}
 html:root .alr .alb{height:6px;border-radius:999px;background:var(--fill);margin-top:8px;overflow:hidden}
 html:root .alr .alb i{display:block;height:100%;border-radius:999px}
+/* 174: صور المخالفة (زر الإرفاق والمصغّرات في التقييم، والمصغّرات في المواقف ومخالفات اليوم) */
+html:root .rnpw{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:12px}
+html:root .rsn .rnrow{display:flex;align-items:center;gap:8px}
+html:root .rsn .rnrow input{flex:1;min-width:0}
+html:root .rsn .rnadd{flex:none;width:44px;height:44px;border:0;border-radius:999px;background:var(--acc-soft);color:var(--acc-dk);display:flex;align-items:center;justify-content:center;cursor:pointer}
+html:root .rnpw .rnt{position:relative;width:56px;height:56px}
+html:root .rnpw .rnt img{width:56px;height:56px;border-radius:12px;object-fit:cover;display:block}
+html:root .rnpw .rnt button{position:absolute;top:-10px;inset-inline-end:-10px;width:32px;height:32px;border:0;border-radius:999px;background:var(--muted);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+html:root .lgph{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+html:root .lgph img,html:root .lgph .pph{width:56px;height:56px;aspect-ratio:auto;border-radius:12px;object-fit:cover;cursor:pointer}
 </style>
 </head>
 <body>
@@ -1846,9 +1856,9 @@ html:root .alr .alb i{display:block;height:100%;border-radius:999px}
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=173"></script>
+<script src="api.js?v=174"></script>
 <script>
-const APP_VER = '173';
+const APP_VER = '174';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -1884,7 +1894,7 @@ const BOOT = (function () {
   if (k && !e) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (x) {} }
   return {page: page, key: page === 'admin' ? s : '', legacy: page === 'admin' ? k : '', token: page === 'emp' ? e : '', url: location.origin + location.pathname, firstRun: false};
 })();
-const S = {view:'rec', data:null, emp:null, type:null, crits:[], misses:[], fws:[], fnt:'', star:false, starNote:'', date:null, dateMode:'today', note:'', rn:{}, busy:false, armed:null, lastId:null, form:null, preview:null, photos:{}, pf:'all', mopen:{}, mc:{}, upN:0, ret:null, upload:null, empData:null, empPreview:false, eopen:{}, iv:{f:''}, fx:{seg:'e', emp:'', proj:null, rv:false, ord:false, all:false}, iopen:{}, ic:{}, invForm:false, ishots:[], ishotLoading:false, inv:{amount:'', desc:'', project:''}, sheet:false, sheetMore:false, pc:{}, popen:{}, etab:'tasks', eShowDone:false, cm:'', shotLoading:false, vu:{}, vreq:{},};
+const S = {view:'rec', data:null, emp:null, type:null, crits:[], misses:[], fws:[], fnt:'', star:false, starNote:'', date:null, dateMode:'today', note:'', rn:{}, rnp:{}, busy:false, armed:null, lastId:null, form:null, preview:null, photos:{}, pf:'all', mopen:{}, mc:{}, upN:0, ret:null, upload:null, empData:null, empPreview:false, eopen:{}, iv:{f:''}, fx:{seg:'e', emp:'', proj:null, rv:false, ord:false, all:false}, iopen:{}, ic:{}, invForm:false, ishots:[], ishotLoading:false, inv:{amount:'', desc:'', project:''}, sheet:false, sheetMore:false, pc:{}, popen:{}, etab:'tasks', eShowDone:false, cm:'', shotLoading:false, vu:{}, vreq:{},};
 const $ = s => document.querySelector(s);
 const toEn = s => String(s == null ? '' : s).replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x660)).replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x6F0));
 const esc = s => toEn(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2050,7 +2060,7 @@ function violHtml(d) {
   const v = d.viol || [], n = v.length, me = BOOT.page === 'emp' && !S.empPreview;
   if (!n) return '';
   const tl = n === 1 ? 'تم رصد مخالفة' : n === 2 ? 'تم رصد مخالفتين' : 'تم رصد ' + n + (n <= 10 ? ' مخالفات' : ' مخالفة');
-  return `<div class="note bad" style="margin-top:8px"><div style="flex:1"><b>${tl}</b> · <span>اليوم</span>${v.map(x => `<div class="vl"><b>${esc(critL(x.crit))}</b>${x.note ? ' — ' + esc(x.note).replace(/\n/g, '<br>') : ''}</div>`).join('')}${me ? `<button class="ackb attok" onclick="violSeen(this)">${I('check', 16, 2.5)}فهمت</button>` : ''}</div></div>`;
+  return `<div class="note bad" style="margin-top:8px"><div style="flex:1"><b>${tl}</b> · <span>اليوم</span>${v.map(x => `<div class="vl"><b>${esc(critL(x.crit))}</b>${x.note ? ' — ' + esc(x.note).replace(/\n/g, '<br>') : ''}${lgPh(x.photos)}</div>`).join('')}${me ? `<button class="ackb attok" onclick="violSeen(this)">${I('check', 16, 2.5)}فهمت</button>` : ''}</div></div>`;
 }
 async function violSeen(btn) {
   if (btn) btn.disabled = true;
@@ -2542,7 +2552,7 @@ function renderRec() {
   /* 164: كل معيار مختار تحته «سبب التقصير» إجباري (غير «متابعة الأعمال» لها خانتها، والمسجّل اليوم ما يتكرر) */
   const had = emp.id ? API.dayMisses(emp.id, S.date) : [];
   const rsn = (c, i) => c.n === FOL ? '' : had.includes(c.n) ? `<div class="rsn"><span class="sub">مسجّل عليه في هذا اليوم، لا يتكرر</span></div>`
-    : `<div class="rsn"><input id="rsn${i}" maxlength="300" placeholder="اكتب سبب التقصير" aria-label="سبب التقصير: ${esc(critL(c.n))}" value="${esc(S.rn[c.n] || '')}" oninput="rnSet(${i},this.value)"></div>`;
+    : `<div class="rsn"><div class="rnrow"><input id="rsn${i}" maxlength="300" placeholder="اكتب سبب التقصير" aria-label="سبب التقصير: ${esc(critL(c.n))}" value="${esc(S.rn[c.n] || '')}" oninput="rnSet(${i},this.value)">${(S.rnp[c.n] || []).length < RN_MAX ? `<button class="rnadd" onclick="rnPhAsk(${i})" aria-label="إرفاق صورة">${I('camera', 20)}</button>` : ''}</div>${rnPhHtml(c.n, i)}</div>`;
   const row = (c, cls) => {
     const miss = S.misses.includes(c.n);
     const amt = heavy(c.n) ? st.trust : st.miss;
@@ -2662,13 +2672,50 @@ function folTog(i) {
   else { S.fws = (S.fws || []).concat(ln); if (!lines.includes(ln)) S.fnt = lines.concat(ln).join('\n'); }
   renderRec();
 }
-function setEmp(id) { if (S.emp !== id) { folReset(); S.rn = {}; } S.emp = id; renderRec(); }
+function setEmp(id) { if (S.emp !== id) { folReset(); S.rn = {}; S.rnp = {}; } S.emp = id; renderRec(); }
 function togMiss(i) {
   const n = S.data.criteria[i].n, on = !S.misses.includes(n);
   S.misses = on ? S.misses.concat(n) : S.misses.filter(x => x !== n); if (n === FOL && !on) folReset(); renderRec();
   if (on) { const f = $('#rsn' + i); if (f) f.focus(); }
 }
 function rnSet(i, v) { S.rn[S.data.criteria[i].n] = v; }
+/* 174: صور للمخالفة تحت سبب كل معيار (اختياري، حتى 3). خانة اختيار الملف وحدة مخفية في آخر الصفحة (مو داخل .rsn) */
+const RN_MAX = 3;
+function rnPhTx(n) { return n === 1 ? 'مرفق: صورة واحدة' : n === 2 ? 'مرفق: صورتان' : 'مرفق: ' + n + ' صور'; }
+function rnPhHtml(c, i) {
+  const l = S.rnp[c] || [];
+  return l.length ? `<div class="rnpw">${l.map((u, k) => `<span class="rnt"><img src="${u}" alt="صورة المخالفة"><button onclick="rnPhDel(${i},${k})" aria-label="حذف الصورة">${I('x', 14, 2.5)}</button></span>`).join('')}</div>` : '';
+}
+function rnPhDel(i, k) { const c = S.data.criteria[i].n; (S.rnp[c] || []).splice(k, 1); renderRec(); }
+function rnPhAsk(i) {
+  let f = $('#rnfile');
+  if (!f) { f = document.createElement('input'); f.type = 'file'; f.id = 'rnfile'; f.accept = ACC_IMG; f.multiple = true; f.style.display = 'none'; f.onchange = () => rnPhPick(f); document.body.appendChild(f); }
+  f.dataset.i = i; f.value = ''; f.click();
+}
+async function rnPhPick(input) {
+  const files = Array.from(input.files || []).filter(x => !isPdfFile(x)), cr = S.data.criteria[Number(input.dataset.i)]; input.value = '';
+  if (!cr || !files.length) return;
+  const l = S.rnp[cr.n] = S.rnp[cr.n] || [];
+  for (const x of files.slice(0, Math.max(0, RN_MAX - l.length))) { try { const u = await resizeImg(x); if (S.rnp[cr.n] === l && l.length < RN_MAX) l.push(u); } catch (e) { toastErr(e); } }
+  if (S.view === 'rec' && !S.busy) renderRec();
+}
+/* 174: مصغّرات صور المخالفة في المواقف وبطاقة مخالفات اليوم. الرابط الموقّع من API.cachedUrl، واللي ما تحمّل ينطلب دفعة وحدة بعد الرسم */
+function lgImg(p, u) { return `<img src="${esc(u)}" alt="صورة المخالفة" onclick="event.stopPropagation();showFull(this.src,'${esc(p)}','صورة المخالفة')">`; }
+function lgPh(ps) {
+  ps = ps || []; if (!ps.length) return '';
+  if (ps.some(p => !API.cachedUrl(p))) lgLoadSoon();
+  return `<div class="lgph">${ps.map(p => API.cachedUrl(p) ? lgImg(p, API.cachedUrl(p)) : `<span class="pph" data-lf="${esc(p)}"></span>`).join('')}</div>`;
+}
+let lgT = null;
+function lgLoadSoon() {
+  if (lgT) return;
+  lgT = setTimeout(async () => {
+    lgT = null;
+    const ps = [...new Set([...document.querySelectorAll('[data-lf]')].map(e => e.dataset.lf))];
+    if (!ps.length) return;
+    try { const m = await call('apiFileUrls', ps) || {}; document.querySelectorAll('[data-lf]').forEach(el => { const u = m[el.dataset.lf]; if (u) el.outerHTML = lgImg(el.dataset.lf, u); }); } catch (e) {}
+  }, 60);
+}
 /* 164: السبب إجباري لكل معيار جديد (5 حروف أو أرقام على الأقل، API.reasonLen). «متابعة الأعمال» سببها خانتها (الأعمال المختارة أو الملاحظة) */
 function rnMissing(had) {
   return S.misses.find(c => !had.includes(c) && API.reasonLen(c === FOL ? S.fnt : S.rn[c]) < 5);
@@ -2707,7 +2754,7 @@ function save() {
   const crit = S.misses.map(c => {
     const dup = had.includes(c), why = c === FOL ? fnt : String(S.rn[c] || '').trim();
     if (!dup) ded += heavy(c) ? st.trust : st.miss;
-    return `<span class="cfi">${esc(critL(c))}${dup ? (c === FOL && fnt ? ' <small>(مسجّلة اليوم، يُضاف إليها)</small>' : ' <small>(مسجّل اليوم، لا يتكرر)</small>') : ''}${why && !(dup && c !== FOL) ? `<span class="cfr">${esc(why).replace(/\n/g, '<br>')}</span>` : ''}</span>`;
+    return `<span class="cfi">${esc(critL(c))}${dup ? (c === FOL && fnt ? ' <small>(مسجّلة اليوم، يُضاف إليها)</small>' : ' <small>(مسجّل اليوم، لا يتكرر)</small>') : ''}${why && !(dup && c !== FOL) ? `<span class="cfr">${esc(why).replace(/\n/g, '<br>')}</span>` : ''}${!dup && c !== FOL && (S.rnp[c] || []).length ? `<span class="cfr">${rnPhTx(S.rnp[c].length)}</span>` : ''}</span>`;
   });
   const row = (l, v, cls) => `<div class="cfv"><span>${l}</span><b class="${cls || ''}">${v}</b></div>`;
   ovOpen(`<label class="shh">تأكيد إصدار المخالفة</label>
@@ -2728,9 +2775,11 @@ async function doSave(dt) {
   try {
     const name = empById(S.emp).name, notes = {};
     S.misses.forEach(c => { notes[c] = c === FOL ? S.fnt || '' : String(S.rn[c] || '').trim(); });
-    const res = await call('apiAdd', BOOT.key, {emp:S.emp, date:day, misses:S.misses, note:'', notes:notes, star: S.star ? {note:S.starNote} : null});
+    const shots = {}; S.misses.forEach(c => { if (c !== FOL && (S.rnp[c] || []).length) shots[c] = S.rnp[c].slice(0, RN_MAX); }); /* 174 */
+    const arg = {emp:S.emp, date:day, misses:S.misses, note:'', notes:notes, star: S.star ? {note:S.starNote} : null, shots: shots};
+    const res = Object.keys(shots).length ? await callT(120000, 'apiAdd', BOOT.key, arg) : await call('apiAdd', BOOT.key, arg);
     S.data = res; S.lastId = res.lastId; S.lastNote = res.lastNote || null;
-    S.misses = []; S.rn = {}; S.star = false; S.starNote = ''; S.note = ''; folReset(); S.dateMode = 'today'; S.date = S.data.today;
+    S.misses = []; S.rn = {}; S.rnp = {}; S.star = false; S.starNote = ''; S.note = ''; folReset(); S.dateMode = 'today'; S.date = S.data.today;
     S.busy = false;
     renderAdmin();
     toast((res.appended ? 'أُضيف إلى مخالفة اليوم عند ' + name : 'تم الحفظ لـ ' + name) + (res.skipped ? ' (' + res.skipped + ' مسجّل اليوم مسبقاً)' : '') + (res.carry ? ' · يُحتسب في حافز ' + res.carry : ''), undoLast);
@@ -2962,7 +3011,7 @@ function floorNote(m) { return !m.track && m.base - m.deduct + m.reward + m.clea
 function entryHtml(x, canDelete, noAmt) {
   const del = canDelete ? `<button class="del ${S.armed===x.id?'arm':''}" onclick="armLog('${x.id}')">${S.armed===x.id?'تأكيد الحذف':I('trash-2', 15)}</button>` : '';
   return `<div class="ent"><div class="ico ${x.type==='+'?'s':'m'}">${I(x.type==='+' ? 'star' : 'x', 15, 2.5)}</div>
-    <div class="t"><div>${x.type==='+' ? 'موقف مميز' : x.crits.map(c => esc(critL(c))).join('، ')}${x.note ? ' — ' + esc(x.note).replace(/\n/g, '<br>') : ''}</div><div class="d">${dmy(x.date)}${x.acc && !noAmt ? '<span> · </span><span class="acc">' + (x.type === '+' ? 'تُحتسب في حافز ' : 'تُحتسب من حافز ') + esc(x.acc) + '</span>' : ''}${noAmt ? '' : x.dup ? '<span> · </span><span>مكرر بنفس اليوم</span>' : x.over ? '<span> · </span><span>فوق حد المكافأة</span>' : ''}${x.type === '-' && x.at && BOOT.page === 'admin' && !S.preview ? '<span> · </span>' + (x.seen ? `<span class="sn ok">اطّلع عليها ${esc(t12(x.seen))}</span>` : '<span class="sn no">لم يطّلع</span>') : ''}</div></div>
+    <div class="t"><div>${x.type==='+' ? 'موقف مميز' : x.crits.map(c => esc(critL(c))).join('، ')}${x.note ? ' — ' + esc(x.note).replace(/\n/g, '<br>') : ''}</div>${x.type === '-' ? lgPh(x.photos) : ''}<div class="d">${dmy(x.date)}${x.acc && !noAmt ? '<span> · </span><span class="acc">' + (x.type === '+' ? 'تُحتسب في حافز ' : 'تُحتسب من حافز ') + esc(x.acc) + '</span>' : ''}${noAmt ? '' : x.dup ? '<span> · </span><span>مكرر بنفس اليوم</span>' : x.over ? '<span> · </span><span>فوق حد المكافأة</span>' : ''}${x.type === '-' && x.at && BOOT.page === 'admin' && !S.preview ? '<span> · </span>' + (x.seen ? `<span class="sn ok">اطّلع عليها ${esc(t12(x.seen))}</span>` : '<span class="sn no">لم يطّلع</span>') : ''}</div></div>
     ${noAmt ? '' : `<div class="p">${M(Math.abs(x.pts), x.pts > 0 ? '+' : x.pts < 0 ? '−' : '')}</div>`}${del}</div>`;
 }
 
