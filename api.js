@@ -119,7 +119,10 @@
   }
   /* 151: «تقاريره»: المشاريع التي يرى الموظف تقاريرها ويعمل عليها ({موظف: [مشاريع]}). القاعدة هي التي تفلتر، وهذه للعرض في إعدادات الموظف والمعاينة */
   let REPP = null; /* null = لم تُحمَّل بعد أو تعذّر تحميلها */
-  function repPerms_(m) { const o = {}; Object.keys(m && typeof m === 'object' ? m : {}).forEach(e => { o[String(e)] = (Array.isArray(m[e]) ? m[e] : []).map(String); }); REPP = o; }
+  function permMap_(m) { const o = {}; Object.keys(m && typeof m === 'object' ? m : {}).forEach(e => { o[String(e)] = (Array.isArray(m[e]) ? m[e] : []).map(String); }); return o; }
+  /* 180: مفتاحين مستقلين لكل مشروع: «التقرير» (REPP) و«الفواتير» (INVP، المشاريع اللي يرفع فواتيرها). يتحمّلون مع بعض من emp_perm_meta */
+  let INVP = null;
+  function permsMeta_(m) { if (!m || typeof m !== 'object' || !m.rep || typeof m.rep !== 'object' || !m.inv || typeof m.inv !== 'object') throw new Error('bad'); REPP = permMap_(m.rep); INVP = permMap_(m.inv); }
   /* 156: «ملاحظاتي» على الموظف، للمدير العام فقط ({id, emp, body, ts} من الأحدث). null = لم تُحمَّل أو تعذّر تحميلها */
   /* 163: البنوك بأسمائها. للمدير العام: القائمة بعدد فواتيرها والبطاقة اللي مع كل موظف. للموظف: البطاقة اللي معه أو null */
   let BANKS = null, MYBANK = null;
@@ -148,7 +151,7 @@
     if (CRED.k) {
       try { astNorm_(await rpc('asset_list', { k: CRED.k })); } catch (e) {}
       try { astMeta_(await rpc('asset_meta', { k: CRED.k }), true); } catch (e) {}
-      try { repPerms_(await rpc('emp_rep_meta', { k: CRED.k })); } catch (e) {} /* 151: «تقاريره» لكل موظف، للمدير العام فقط. لو فشل التحميل تبقى آخر قائمة صحيحة، ولو لم تُحمَّل أبداً تبقى null (لا تُعرض كأنها مطفية) */
+      try { permsMeta_(await rpc('emp_perm_meta', { k: CRED.k })); } catch (e) {} /* 180: «التقرير» و«الفواتير». 151: «تقاريره» لكل موظف، للمدير العام فقط. لو فشل التحميل تبقى آخر قائمة صحيحة، ولو لم تُحمَّل أبداً تبقى null (لا تُعرض كأنها مطفية) */
     } else if (CRED.t) {
       try { const r = await rpc('asset_emp', { t: CRED.t }); astNorm_(r && r.on ? r.assets : []); astMeta_(r, r && r.on); } catch (e) { AST = []; astMeta_(null, false); }
     }
@@ -667,12 +670,12 @@
       rules: settings_(),
       team: (RAW.team || []).filter(t => t.id !== emp.id).map(t => ({ id: t.id, name: t.name })),
       projects: RAW.projects.filter(p => !p.archived).map(p => ({ id: p.id, name: p.name })),
-      /* 152: مشاريع الفاتورة = «تقاريره». للموظف العلامة rep من القاعدة، وفي معاينة المدير العام من قائمة «تقاريره» */
+      /* 152، ومن 180: مشاريع الفاتورة = مفتاح «الفواتير». للموظف العلامة inv من القاعدة (rep لو القاعدة قبل 180)، وفي معاينة المدير العام من INVP */
       myBank: CRED.k ? (() => { const b = BANKS && BANKS.emps[emp.id] && BANKS.banks.find(v => v.id === BANKS.emps[emp.id]); return b ? { id: b.id, name: b.name } : null; })() : MYBANK, /* 163 */
       howto: CRED.k ? (HOWTO && HOWTO.emps[emp.id] ? HOWTO.items : null) : (HOWTO ? HOWTO.items : null), /* 165 */
       /* 178: في معاينتي يطلع للموظف الظاهر له بس من مشاريع «تقاريره»، مثل ما ترجّعه القاعدة له */
       pdocs: !PDOCS ? [] : CRED.k ? PDOCS.filter(d => d.see && (!REPP || (REPP[emp.id] || []).indexOf(d.project) >= 0)).map(d => Object.assign({}, d, { see: false })) : PDOCS,
-      invProjects: RAW.projects.filter(p => !p.archived && (CRED.k ? (!REPP || (REPP[emp.id] || []).indexOf(p.id) >= 0) : p.rep !== false)).map(p => ({ id: p.id, name: p.name })),
+      invProjects: RAW.projects.filter(p => !p.archived && (CRED.k ? (!INVP || (INVP[emp.id] || []).indexOf(p.id) >= 0) : 'inv' in p ? p.inv !== false : p.rep !== false)).map(p => ({ id: p.id, name: p.name })), /* 180: مفتاح «الفواتير» */
       attend: !!emp.attend,
       alerts: (RAW.alerts || []).filter(a => a.kind === 'task'),
       lang: emp.lang || 'ar',
@@ -720,6 +723,7 @@
       assets: AST, /* 148 */
       astPerms: ASTM.perms, astInvs: ASTM.invs, /* 148b */
       repPerms: REPP, /* 151 */
+      invPerms: INVP, /* 180 */
       empNotes: ENOTES, /* 156 */
       banks: BANKS ? BANKS.banks : null, empBank: BANKS ? BANKS.emps : {}, /* 163 */
       howto: HOWTO ? HOWTO.items : null, howEmps: HOWTO ? HOWTO.emps : {}, /* 165 */
@@ -1353,8 +1357,8 @@
       await rpc('emp_note', { k: k, op: 'del', a: { id: String(id) } });
       let lf = false; try { enotes_(await rpc('emp_note', { k: k, op: 'list', a: {} })); } catch (e) { ENOTES = null; lf = true; }
       const out = adminPayload_(); if (lf) out.__listFail = true; return out; },
-    async apiEmpRepSet(k, id, proj, on) { await rpc('emp_rep_set', { k: k, id: String(id), proj: String(proj), allow: !!on });
-      try { repPerms_(await rpc('emp_rep_meta', { k: k })); } catch (e) { REPP = null; throw new Error('تم الحفظ، لكن تعذّر تحديث القائمة. حدّث الصفحة قبل أي تغيير آخر'); }
+    async apiEmpPermSet(k, id, proj, what, on) { await rpc('emp_perm_set', { k: k, id: String(id), proj: String(proj), what: what === 'inv' ? 'inv' : 'rep', allow: !!on }); /* 180 */
+      try { permsMeta_(await rpc('emp_perm_meta', { k: k })); } catch (e) { REPP = null; INVP = null; throw new Error('تم الحفظ، لكن تعذّر تحديث القائمة. حدّث الصفحة قبل أي تغيير آخر'); }
       return adminPayload_(); },
     async apiEmpAssetPerm(k, id, on) { await rpc('emp_asset_perm', { k: k, id: String(id), allow: !!on }); await astLoad_(); return adminPayload_(); },
     async apiInvAsset(k, id, asset, type) {

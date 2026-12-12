@@ -1889,6 +1889,10 @@ html:root .xftot.w{background:#F6F0E4;color:#7D6236}
 html:root .xftot.ok{background:#E9F1EC;color:#44705A}
 html:root .xftot.bad{background:var(--red-soft);color:var(--red)}
 html:root .xfn{color:var(--muted)}
+/* 180: «تقاريره» بمفتاحين لكل مشروع: «التقرير» و«الفواتير» */
+html:root .rppc{display:flex;gap:12px;flex:none}
+html:root .rpph{display:flex;gap:12px;flex:none;font-size:12px;color:var(--muted)}
+html:root .rpph span{width:50px;text-align:center}
 </style>
 </head>
 <body>
@@ -1898,9 +1902,9 @@ html:root .xfn{color:var(--muted)}
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=179"></script>
+<script src="api.js?v=180"></script>
 <script>
-const APP_VER = '179';
+const APP_VER = '180';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -5683,10 +5687,10 @@ function invEdit(id) {
   rerenderEmp();
   setTimeout(() => { const el = document.querySelector('.ivform'); if (el) el.scrollIntoView({block: 'start', behavior: 'smooth'}); }, 60);
 }
-/* 152: الموظف يرسل الفاتورة على مشاريع «تقاريره» فقط (والقاعدة ترفض غيرها). الفاتورة المرجّعة يبقى مشروعها الأصلي ظاهراً حتى لو خرج من قائمته */
+/* 152، ومن 180: الموظف يرسل الفاتورة على المشاريع اللي مفتاح «الفواتير» فيها مشغّل فقط (والقاعدة ترفض غيرها). الفاتورة المرجّعة يبقى مشروعها الأصلي ظاهراً حتى لو خرج من قائمته */
 function invPs(d, keepId) { const l = d.invProjects || d.projects || []; return keepId && !l.some(p => p.id === keepId) ? l.concat((d.projects || []).filter(p => p.id === keepId)) : l; }
 function invNoProj(form) { /* 153: داخل النموذج (تصحيح فاتورة مرجّعة بدون أي تقرير) يبقى زر «إلغاء» حتى لا تعلق الصفحة */
-  return '<div class="sub invnp" style="margin-top:12px">لم يُحدَّد لك تقرير بعد، فلا يمكن إرسال فاتورة</div>'
+  return '<div class="sub invnp" style="margin-top:12px">لم يُحدَّد لك مشروع لرفع الفواتير بعد</div>' /* 180: القائمة من مفتاح «الفواتير» */
     + (form ? `<button class="btn2" style="width:100%;border:0;margin-top:8px" onclick="S.invForm=false;S.ishots=[];if(S.inv.edit)S.inv={amount:'',desc:'',project:''};rerenderEmp()">إلغاء</button>` : ''); }
 function invFormHtml(d) {
   const f = S.inv, ed = !!f.edit, ps = invPs(d, ed ? f.proj0 : ''), keep = ed ? (f.keep || []) : [], room = 3 - keep.length - S.ishots.length;
@@ -8250,20 +8254,28 @@ function astRepCard(r, isAdmin) {
     <div class="fxl dyc">${due.map(x => astRow(esc(x.p.name), esc(x.a.name) + ' · ' + astBadge(x.st), '', isAdmin ? `go('set');ssub('ast:${x.a.id}')` : `astRoOpen('${x.a.id}')`)).join('')}</div></div>`;
 }
 function astPerm(id) { return ((S.data && S.data.astPerms) || []).indexOf(id) >= 0; }
-/* 151: «تقاريره»: مفتاح لكل مشروع نشط. المشغّل = يرى التقرير ويعمل عليه، والمطفي لا يصله من القاعدة شيء منه */
+/* 151: «تقاريره»: المشغّل = يرى التقرير ويعمل عليه، والمطفي لا يصله من القاعدة شيء منه. ومن 180 لكل مشروع مفتاح ثاني مستقل «الفواتير» */
 function repPermOk() { return !!(S.data && S.data.repPerms); } /* false = تعذّر تحميل القائمة */
 function repPermOf(id) { return ((S.data && S.data.repPerms) || {})[id] || []; }
-function repPermRows(e) {
-  const ps = (S.data.projects || []).filter(p => !p.archived), mine = repPermOf(e.id), n = ps.filter(p => mine.indexOf(p.id) >= 0).length;
-  if (!repPermOk()) return `<div class="trow rpp"><div class="n"><b>تقاريره</b><small style="color:var(--red)">تعذّر تحميل القائمة. حدّث الصفحة قبل أي تغيير</small></div></div>`;
-  return `<div class="trow rpp" style="border-bottom:0;padding-bottom:4px"><div class="n"><b>تقاريره</b><small>التقارير التي يراها ويعمل عليها · ${ps.length ? n + ' من ' + ps.length : 'لا توجد مشاريع نشطة'}</small></div></div>`
-    + ps.map(p => `<div class="trow rpp" style="padding:8px 14px 8px 0;margin-inline-start:14px"><div class="n"><b style="font-weight:400">${esc(p.name)}</b></div><button class="tg ${mine.indexOf(p.id) >= 0 ? 'on' : ''}" onclick="toggleRep('${e.id}','${p.id}')" aria-label="تقرير ${esc(p.name)}"></button></div>`).join('');
+function invPermOk() { return !!(S.data && S.data.invPerms); } /* 180 */
+function invPermOf(id) { return ((S.data && S.data.invPerms) || {})[id] || []; }
+function repPermRows(e) { /* 180: مفتاحين مستقلين لكل مشروع: «التقرير» يشوفه ويشتغل عليه، و«الفواتير» يرفع فواتيره */
+  const ps = (S.data.projects || []).filter(p => !p.archived), mine = repPermOf(e.id), inv = invPermOf(e.id);
+  if (!repPermOk() || !invPermOk()) return `<div class="trow rpp"><div class="n"><b>تقاريره</b><small style="color:var(--red)">تعذّر تحميل القائمة. حدّث الصفحة قبل أي تغيير</small></div></div>`;
+  const nr = ps.filter(p => mine.indexOf(p.id) >= 0).length, ni = ps.filter(p => inv.indexOf(p.id) >= 0).length;
+  return `<div class="trow rpp" style="border-bottom:0;padding-bottom:4px"><div class="n"><b>تقاريره</b><small>المشاريع التي يرى تقاريرها ويرفع فواتيرها · ${ps.length ? `التقرير ${nr} من ${ps.length} · الفواتير ${ni} من ${ps.length}` : 'لا توجد مشاريع نشطة'}</small></div></div>`
+    + (ps.length ? `<div class="trow rpp" style="padding:0 14px 0 0;margin-inline-start:14px;border-bottom:0"><div class="n"></div><div class="rpph" aria-hidden="true"><span>التقرير</span><span>الفواتير</span></div></div>` : '')
+    + ps.map(p => `<div class="trow rpp" style="padding:8px 14px 8px 0;margin-inline-start:14px"><div class="n"><b style="font-weight:400">${esc(p.name)}</b></div><div class="rppc"><button class="tg ${mine.indexOf(p.id) >= 0 ? 'on' : ''}" onclick="toggleRep('${e.id}','${p.id}','rep')" aria-label="تقرير ${esc(p.name)}" aria-pressed="${mine.indexOf(p.id) >= 0}"></button><button class="tg ${inv.indexOf(p.id) >= 0 ? 'on' : ''}" onclick="toggleRep('${e.id}','${p.id}','inv')" aria-label="فواتير ${esc(p.name)}" aria-pressed="${inv.indexOf(p.id) >= 0}"></button></div></div>`).join('');
 }
-async function toggleRep(id, proj) {
-  if (!repPermOk()) return toast('تعذّر تحميل القائمة. حدّث الصفحة', null, 'in');
-  const on = repPermOf(id).indexOf(proj) < 0;
-  try { S.data = await call('apiEmpRepSet', BOOT.key, id, proj, on); renderAdmin(); toast(on ? 'صار يرى هذا التقرير' : 'أُوقف اطلاعه على هذا التقرير'); }
+async function toggleRep(id, proj, what) {
+  const w = what === 'inv' ? 'inv' : 'rep';
+  if (!repPermOk() || !invPermOk()) return toast('تعذّر تحميل القائمة. حدّث الصفحة', null, 'in');
+  if (S.rpBusy) return; /* 180: طلب واحد في نفس الوقت، عشان ما يوصل رد قديم بعد الجديد ويعرض المفتاح غلط */
+  const on = (w === 'inv' ? invPermOf(id) : repPermOf(id)).indexOf(proj) < 0;
+  S.rpBusy = true;
+  try { S.data = await call('apiEmpPermSet', BOOT.key, id, proj, w, on); renderAdmin(); toast(w === 'inv' ? (on ? 'صار يرفع فواتير هذا المشروع' : 'أُوقف رفعه لفواتير هذا المشروع') : (on ? 'صار يرى هذا التقرير' : 'أُوقف اطلاعه على هذا التقرير')); }
   catch (err) { const el = $('#e_' + id); if (el) el.textContent = err; else toastErr(err); }
+  finally { S.rpBusy = false; }
 }
 async function toggleAst(id) {
   const on = !astPerm(id);
