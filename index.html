@@ -1294,7 +1294,7 @@ html:root .tgl input[type=checkbox]:focus-visible{box-shadow:0 0 0 3px var(--acc
 html:root .rpmeta{flex-wrap:wrap;row-gap:8px}
 html:root .rpmeta>span{flex:1 1 calc(100% - 30px)}
 html:root .rpmeta>svg{flex:none}
-html:root .rpacts .edl{margin-inline-start:0!important;background:var(--acc-soft)!important;color:var(--acc-dk)!important;border:0!important;border-radius:999px!important;padding:6px 12px!important;font-size:13px!important;font-weight:500!important;min-height:32px;display:inline-flex;align-items:center;gap:4px}
+html:root .rpacts .edl{margin-inline-start:0!important;background:var(--acc-soft)!important;color:var(--acc-dk)!important;border:0!important;border-radius:999px!important;padding:6px 12px!important;font-size:13px!important;font-weight:500!important;min-height:44px;min-width:44px;justify-content:center;display:inline-flex;align-items:center;gap:5px}
 html:root .rpacts .edl.ok{background:var(--fill)!important;color:var(--green)!important}
 html:root .tkl .ibell{background:transparent!important}
 /* التقييم: الموظفين بسطر، واليوم جنب عنوانه، وملخص اليوم بطاقة وحدة */
@@ -1898,9 +1898,9 @@ html:root .xfn{color:var(--muted)}
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=177"></script>
+<script src="api.js?v=178"></script>
 <script>
-const APP_VER = '177';
+const APP_VER = '178';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -3231,7 +3231,7 @@ function ovOpen(html) {
   document.documentElement.classList.add('lock');
   if (top) { const sh = o.querySelector('.sheet'); if (sh) sh.scrollTop = top; }
 }
-function ovClose() { if (typeof camStop === 'function') camStop(); const o = $('#ov'); o.innerHTML = ''; o.classList.remove('on'); document.documentElement.classList.remove('lock'); S.sheet = false; RP.form = null; RP.edit = null; RP.td = null; S.gform = null; S.xe = null; }
+function ovClose() { if (typeof camStop === 'function') camStop(); const o = $('#ov'); o.innerHTML = ''; o.classList.remove('on'); document.documentElement.classList.remove('lock'); S.sheet = false; RP.form = null; RP.edit = null; RP.td = null; S.gform = null; S.xe = null; S.dcf = null; S.dcv = null; S.dcb = null; }
 
 async function addProject(from) {
   const inp = $('#pn_new'), err = $('#perr');
@@ -3743,13 +3743,181 @@ function agrRowHtml(a) {
     ${a.sup ? `<div class="ags">${esc(a.sup)}</div>` : ''}<div class="cbt"><i class="${left < 0 ? 'r' : a.paid ? '' : 'n'}" style="width:${Math.max(Math.min(pct, 100), 1)}%"></i></div>
     <div class="agf"><span>دُفع ${M(a.paid, '', 't')}</span><span>من ${M(a.amount, '', 't')}</span></div>${a.pend ? `<div class="ags">بانتظار الاعتماد ${M(a.pend, '', 't')}</div>` : ''}</button>`;
 }
+/* ===== الإصدار 178: مستندات المشروع. زر المجلد في تقرير المشروع يفتح قائمتها؛ كل مستند باسم إجباري وملفاته (صور أو PDF، حتى 5)،
+   ومفتاح «يظهر للموظف» مطفي افتراضياً. الإضافة والتعديل والحذف لي أنا بس (pdoc_exec)، والموظف يطّلع على الظاهر له بس ===== */
+const PDOC_SUG = ['رخصة البناء', 'صك الأرض', 'المخطط المعماري', 'المخطط الإنشائي', 'عقد المقاول'], PDOC_MAX = 5;
+function pdocAll() { return ((BOOT.page === 'emp' ? S.empData : S.data) || {}).pdocs || []; }
+function pdocFail() { return BOOT.page !== 'emp' && !!S.data && S.data.pdocs == null; } /* تعذّر تحميل القائمة: ما ينكتب «لا توجد مستندات» وهي ممكن موجودة */
+function pdocsOf(k) { return pdocAll().filter(d => d.project === k).sort((a, b) => a.name.localeCompare(b.name, 'ar') || (a.id < b.id ? -1 : 1)); }
+function pdocById(id) { return id ? pdocAll().find(d => d.id === id) : null; }
+function pdocArch(k) { const p = ((S.data || {}).projects || []).find(v => v.id === k); return !!(p && p.archived); }
+function pdocNorm(s) { return String(s || '').replace(/[\u200B-\u200D\uFEFF]/g, '').replace(/\s+/g, ' ').trim(); }
+function pdocCount(d) {
+  const n = d.files.length, img = d.files.every(f => !isPdfPath(f));
+  return img ? (n === 1 ? 'صورة' : n === 2 ? 'صورتان' : n + ' صور') : (n === 1 ? 'ملف' : n === 2 ? 'ملفان' : n + ' ملفات');
+}
+function pdocBtn(k) {
+  const emp = BOOT.page === 'emp', n = pdocsOf(k).length;
+  if (emp && !n) return '';
+  return `<button class="edl" onclick="pdocListOpen('${k}')" aria-label="مستندات" title="مستندات">${I('folder', 18)}${n ? `<span class="agbn">${n}</span>` : ''}</button>`;
+}
+function pdocListOpen(k) {
+  S.dcb = k; S.dcv = null; S.dcf = null;
+  const emp = BOOT.page === 'emp', l = pdocsOf(k);
+  ovOpen(`<div class="agd pdls"><label class="shh">المستندات</label><div class="sub" style="margin:-6px 0 10px">${esc(rpPName(k))}</div>
+    ${l.length ? `<div class="tbl2">${l.map(d => tbRow(d.files.every(f => !isPdfPath(f)) ? 'image' : 'file-text', `<span data-notr>${esc(d.name)}</span>`, !emp && d.see ? `${I('eye', 14)} للموظف` : pdocCount(d), `pdocOpen('${d.id}')`)).join('')}</div>` : `<div class="sub agemp">${pdocFail() ? 'تعذّر تحميل المستندات، حدّث الصفحة.' : 'لا توجد مستندات لهذا المشروع بعد.'}</div>`}
+    ${emp || pdocArch(k) || pdocFail() ? '' : `<button class="btn2 cu bkadd" onclick="pdocForm('${k}')">${I('plus', 16)}إضافة مستند</button>`}
+    <button class="clsb" onclick="S.dcb=null;ovClose()">إغلاق</button></div>`);
+}
+function pdocBack() { const k = S.dcb; S.dcv = null; S.dcf = null; if (k) pdocListOpen(k); else ovClose(); }
+function pdocOpen(id, keep) {
+  const d = pdocById(id);
+  if (!d) { toastErr('المستند غير موجود، حدّث الصفحة'); return pdocBack(); }
+  if (!keep || !S.dcv || S.dcv.id !== id) S.dcv = {id: id, arm: false, ren: false, name: d.name, busy: false};
+  S.dcb = S.dcb || d.project;
+  const g = S.dcv, emp = BOOT.page === 'emp', arch = pdocArch(d.project), full = d.files.length >= PDOC_MAX;
+  ovOpen(`<div class="agd pdv"><label class="shh" for="pdrn" data-notr>${esc(d.name)}</label>
+    <div class="sub" style="margin:-6px 0 10px"><span>${esc(rpPName(d.project))}</span>${d.at ? ` · <span>أُضيف ${dmy(d.at)}</span>` : ''} · <span>${pdocCount(d)}</span></div>
+    <div class="pgrid" id="pdph">${d.files.map(f => `<div class="pph" data-f="${esc(f)}">جاري التحميل…</div>`).join('')}</div>
+    ${emp ? '' : `<div class="trow pdsee"><div class="n"><b>يظهر للموظف</b><small>${d.see ? 'يراه من لديه تقرير المشروع في «تقاريره»' : 'لك أنت فقط'}</small></div><button class="tg ${d.see ? 'on' : ''}" role="switch" aria-checked="${!!d.see}" aria-label="يظهر للموظف" onclick="pdocSee('${id}')"></button></div>
+    ${g.ren ? `<div class="sub" style="margin:10px 0 4px">اسم المستند</div><input id="pdrn" maxlength="60" placeholder="اسم المستند" value="${esc(g.name)}" oninput="S.dcv.name=this.value" onkeydown="if(event.key==='Enter')pdocRenSave()">
+      <div class="err" id="pderr"></div>
+      <div class="g21"><button class="btn2 cu" id="pdbtn" onclick="pdocRenSave()">حفظ</button><button class="btn2" onclick="S.dcv.ren=false;pdocOpen('${id}',true)">إلغاء</button></div>`
+    : `<div class="err" id="pderr"></div><div class="grid2" style="margin-top:10px"><button class="btn2" onclick="S.dcv.ren=true;S.dcv.arm=false;S.dcv.name=pdocById('${id}').name;pdocOpen('${id}',true)">${I('pencil', 15)}تعديل الاسم</button>${arch || full ? `<button class="btn2" disabled>${I('paperclip', 15)}${full ? 'الحد ' + PDOC_MAX + ' ملفات' : 'المشروع مؤرشف'}</button>` : `<label class="btn2" id="pdaf">${I('paperclip', 15)}إضافة ملف<input type="file" accept="${ACC_INV}" multiple style="display:none" onchange="pdocAddF(this,'${id}')"></label>`}</div>
+      <button class="btn2 rd" id="pddel" style="width:100%;margin-top:8px" onclick="pdocDel('${id}')">${g.arm ? 'تأكيد حذف المستند' : 'حذف المستند'}</button>`}`}
+    <button class="clsb" onclick="pdocBack()">إغلاق</button></div>`);
+  if (g.ren) setTimeout(() => { const i = $('#pdrn'); if (i) i.focus(); }, 50);
+  const fs = d.files.slice();
+  if (fs.length) call('apiFileUrls', fs).then(m => { fs.forEach(f => { const el = document.querySelector('#pdph [data-f="' + f + '"]'), u = m && m[f]; if (el && u) el.outerHTML = isPdfPath(f) ? pdfLink(u, f) : `<img src="${u}" alt="صورة المستند" onclick="showFull('${u}','${f}','صورة المستند')">`; else if (el) el.textContent = 'تعذّر التحميل'; }); }).catch(() => { document.querySelectorAll('#pdph .pph').forEach(el => { el.textContent = 'تعذّر التحميل'; }); });
+}
+/* عمليات المستند المفتوح. ترجع 1 لو نجحت والنافذة باقية، 2 لو نجحت وانقفلت النافذة أو تغيّرت (البيانات تتحدث بدون فتح نافذة فوق اللي قدامي)، 0 لو فشلت.
+   القفل برقم المستند مو بالنافذة: إقفالها وفتحها والعملية جارية ما يرسل نفس الطلب مرتين */
+const PDOC_BUSY = {};
+async function pdocDo(op, a, shots, ms) {
+  const g = S.dcv; if (!g || PDOC_BUSY[g.id]) return 0;
+  PDOC_BUSY[g.id] = 1;
+  try {
+    const d = await (ms ? callT(ms, 'apiPdoc', BOOT.key, op, a, shots) : call('apiPdoc', BOOT.key, op, a, shots));
+    delete PDOC_BUSY[g.id]; S.data = d; renderAdmin(); return S.dcv === g ? 1 : 2;
+  } catch (e) {
+    delete PDOC_BUSY[g.id];
+    const el = S.dcv === g ? $('#pderr') : null; if (el) el.textContent = String(e && e.message ? e.message : e); else toastErr(e);
+    return 0;
+  }
+}
+async function pdocSee(id) {
+  const d = pdocById(id); if (!d) return;
+  if (S.dcv) { S.dcv.arm = false; }
+  if (await pdocDo('see', {id: id, on: !d.see}) === 1) pdocOpen(id, true);
+}
+async function pdocRenSave() {
+  const g = S.dcv, d = g && pdocById(g.id); if (!d) return;
+  const nm = pdocNorm(g.name), b = $('#pdbtn');
+  if (!nm) return $('#pderr').textContent = 'اكتب اسم المستند';
+  if (nm === d.name) { g.ren = false; return pdocOpen(g.id, true); }
+  if (pdocsOf(d.project).some(x => x.id !== d.id && x.name.toLowerCase() === nm.toLowerCase())) return $('#pderr').textContent = 'يوجد مستند بهذا الاسم في المشروع';
+  if (b) { if (b.disabled) return; b.disabled = true; b.textContent = 'جاري الحفظ…'; }
+  const r = await pdocDo('ren', {id: g.id, name: nm});
+  if (r) { g.ren = false; toast('تم تعديل الاسم'); if (r === 1) pdocOpen(g.id, true); }
+  else { const b2 = $('#pdbtn'); if (b2 && S.dcv === g) { b2.disabled = false; b2.textContent = 'حفظ'; } }
+}
+async function pdocAddF(input, id) {
+  const files = Array.from(input.files || []); input.value = '';
+  const d = pdocById(id), g = S.dcv; if (!d || !g || g.id !== id || PDOC_BUSY[id] || !files.length) return;
+  const room = PDOC_MAX - d.files.length, shots = [], er = $('#pderr');
+  if (er) er.textContent = '';
+  for (const v of files.slice(0, room)) { try { shots.push(await shotFrom(v)); } catch (e) { toastErr(e); } }
+  if (files.length > room) toastErr('الحد ' + PDOC_MAX + ' ملفات للمستند');
+  if (!shots.length || S.dcv !== g) return;
+  const ms = 120000 + Math.round(shots.reduce((n, s) => n + (s && s.pdf ? s.pdf.size : String(s || '').length * 0.75), 0) / 1048576 * 15000);
+  const tl = toastLoad('جاري رفع الملف…');
+  const r = await pdocDo('addf', {id: id}, shots, ms);
+  toastDone(tl);
+  if (r) { toast(S.data && S.data.__same ? 'الملف موجود في المستند من قبل' : shots.length === 1 ? 'أُضيف الملف' : 'أُضيفت الملفات'); if (r === 1) pdocOpen(id, true); }
+}
+async function pdocDel(id) {
+  const g = S.dcv; if (!g || g.id !== id) return;
+  if (!g.arm) { g.arm = true; return pdocOpen(id, true); }
+  const b = $('#pddel'); if (b) { if (b.disabled) return; b.disabled = true; b.textContent = 'جاري الحذف…'; }
+  const r = await pdocDo('del', {id: id});
+  if (r) { toast('حُذف المستند'); if (r === 1) pdocBack(); return; }
+  /* إعادة المحاولة بعد ضياع الرد: المستند انحذف من أول مرة، فالقاعدة ترد «غير موجود». يتحدث ويرجع للقائمة بدل خطأ مضلل */
+  const er = S.dcv === g ? $('#pderr') : null;
+  if (er && er.textContent.indexOf('المستند غير موجود') === 0) { try { await refresh(true); } catch (e) {} if (S.dcv === g) pdocBack(); return; }
+  const b2 = $('#pddel'); if (b2 && S.dcv === g) { b2.disabled = false; b2.textContent = 'تأكيد حذف المستند'; }
+}
+/* «مستند جديد»: الاسم إجباري والملف إجباري، و«حفظ» مقفل لين يكتملون وسبب القفل مكتوب تحته */
+function pdocNeed(f) {
+  const nm = pdocNorm(f.name);
+  return !nm ? 'اكتب اسم المستند' : pdocsOf(f.proj).some(x => x.name.toLowerCase() === nm.toLowerCase()) ? 'يوجد مستند بهذا الاسم في المشروع' : !f.shots.length ? 'أرفق ملف المستند' : '';
+}
+function pdocShotsHtml(f) {
+  return `${f.shots.map((s, i) => shotTile(s, `S.dcf.shots.splice(${i},1);pdocDraw()`, 'ملف المستند')).join('')}
+    ${f.shots.length < PDOC_MAX ? `<label class="madd">${I('paperclip', 20)}إرفاق صورة أو ملف<input type="file" accept="${ACC_INV}" multiple style="display:none" onchange="pdocPick(this)"></label>` : ''}`;
+}
+function pdocChk() {
+  const f = S.dcf; if (!f) return;
+  const need = pdocNeed(f), b = $('#pdbtn'), er = $('#pderr'), nm = pdocNorm(f.name);
+  if (b && !f.busy) b.disabled = !!need;
+  if (er && !f.busy) er.textContent = need;
+  document.querySelectorAll('#ov .pdsg button').forEach(x => { const on = x.textContent === nm; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+}
+function pdocDraw() { const f = S.dcf, el = $('#pdsh'); if (f && el) { el.innerHTML = pdocShotsHtml(f); pdocChk(); } }
+function pdocForm(k) {
+  S.dcf = {proj: k, name: '', shots: [], see: false, busy: false};
+  const f = S.dcf, used = pdocsOf(k).map(d => d.name), sug = PDOC_SUG.filter(s => used.indexOf(s) < 0);
+  S.dcv = null;
+  ovOpen(`<label class="shh" for="pdnm">مستند جديد</label>
+    <input id="pdnm" maxlength="60" placeholder="اسم المستند" value="${esc(f.name)}" oninput="S.dcf.name=this.value;pdocChk()">
+    ${sug.length ? `<div class="sub" style="margin:10px 0 -2px">أسماء جاهزة (اختياري)</div><div class="segc wr icat pdsg">${sug.map(s => `<button aria-pressed="false" onclick="pdocSug(this)">${s}</button>`).join('')}</div>` : ''}
+    <div class="sub" style="margin:10px 0 4px">الملف (صور أو PDF، حتى ${PDOC_MAX})</div>
+    <div class="shots" id="pdsh">${pdocShotsHtml(f)}</div>
+    <div class="trow pdsee"><div class="n"><b>يظهر للموظف</b><small id="pdseet">${f.see ? 'يراه من لديه تقرير المشروع في «تقاريره»' : 'لك أنت فقط'}</small></div><button class="tg ${f.see ? 'on' : ''}" id="pdseeb" role="switch" aria-checked="${!!f.see}" aria-label="يظهر للموظف" onclick="pdocSeeF()"></button></div>
+    <div class="err" id="pderr"></div>
+    <div class="g21"><button class="btn2 cu" id="pdbtn" onclick="pdocSave()">حفظ</button><button class="btn2" onclick="pdocBack()">إلغاء</button></div>`);
+  pdocChk();
+}
+function pdocSug(b) { const f = S.dcf, i = $('#pdnm'); if (!f || f.busy) return; f.name = b.textContent; if (i) i.value = f.name; pdocChk(); }
+function pdocSeeF() {
+  const f = S.dcf, b = $('#pdseeb'), t = $('#pdseet'); if (!f || f.busy) return;
+  f.see = !f.see;
+  if (b) { b.classList.toggle('on', f.see); b.setAttribute('aria-checked', f.see); }
+  if (t) t.textContent = f.see ? 'يراه من لديه تقرير المشروع في «تقاريره»' : 'لك أنت فقط';
+}
+async function pdocPick(input) {
+  const files = Array.from(input.files || []); input.value = '';
+  const f = S.dcf; if (!f || f.busy) return;
+  let cut = false;
+  for (const v of files) {
+    if (f.shots.length >= PDOC_MAX) { cut = true; break; }
+    try { const d = await shotFrom(v); if (S.dcf !== f) return; if (f.shots.length < PDOC_MAX) f.shots.push(d); else cut = true; } catch (e) { toastErr(e); }
+  }
+  if (cut) toastErr('الحد ' + PDOC_MAX + ' ملفات للمستند');
+  if (S.dcf === f) pdocDraw();
+}
+async function pdocSave() {
+  const f = S.dcf, b = $('#pdbtn'); if (!f || f.busy) return;
+  const need = pdocNeed(f); if (need) { $('#pderr').textContent = need; return; }
+  f.busy = true; if (b) { b.disabled = true; b.textContent = 'جاري الحفظ…'; }
+  const ms = 120000 + Math.round(f.shots.reduce((n, s) => n + (s && s.pdf ? s.pdf.size : String(s || '').length * 0.75), 0) / 1048576 * 15000);
+  try {
+    const d = await callT(ms, 'apiPdoc', BOOT.key, 'add', {project: f.proj, name: pdocNorm(f.name), see: f.see}, f.shots);
+    const here = S.dcf === f; S.data = d; f.busy = false; if (here) S.dcf = null;
+    renderAdmin(); if (here) pdocListOpen(f.proj); toast('تمت إضافة المستند');
+  } catch (e) {
+    f.busy = false;
+    const here = S.dcf === f, b2 = here ? $('#pdbtn') : null, er = here ? $('#pderr') : null;
+    if (b2) { b2.disabled = false; b2.textContent = 'حفظ'; }
+    if (er) er.textContent = String(e && e.message ? e.message : e); else toastErr(e);
+  }
+}
 /* الإصدار 159: الاتفاقات صارت في تقرير المشروع (زر «اتفاقات» جنب تعديل · تنبيه · توجيه، وعند الموظف جنب «قرار أو مرفق») وانشالت من صفحة المشروع في المالية.
    القائمة: الجارية (وأرقامها)، ثم «بانتظار التركيب»، ثم «المسددة والمقفلة» مطوية. الموظف يشوفها كاملة للمشاريع اللي في «تقاريره» للاطلاع */
 function agrOfProj(k) { return agrAll().filter(a => a.project === k); }
 function agrProjBtn(k) {
   const n = agrOfProj(k).length, rq = agrReqN(k);
   if (BOOT.page === 'emp' && !n) return '';
-  return `<button class="edl" onclick="agrProjOpen('${k}')">${I('handshake', 15)}اتفاقات${n ? ` <span class="agbn">${n}</span>` : ''}${rq ? `<i class="agdot" aria-label="بانتظار اعتمادك"></i>` : ''}</button>`;
+  return `<button class="edl" onclick="agrProjOpen('${k}')" aria-label="اتفاقات" title="اتفاقات">${I('handshake', 18)}${n ? `<span class="agbn">${n}</span>` : ''}${rq ? `<i class="agdot" aria-label="بانتظار اعتمادك"></i>` : ''}</button>`;
 }
 function agrSecHtml(k) {
   const emp = BOOT.page === 'emp', all = agrOfProj(k), wait = all.filter(agrWaitInst), open = all.filter(a => !agrDone(a) && !agrWaitInst(a)), done = all.filter(agrDone);
@@ -6061,9 +6229,9 @@ function rpDetailHtml(isAdmin) {
     <div class="rpmeta">${I('file-text', 15)}<span>آخر تحديث: ${esc(rpUpdBy(r))} · ${esc(rpTickWhen(r.upd || r.ts * 1000))}${r.edited && rpUpdBy(r) !== 'المدير العام' ? ' · <span class="edt">عدّله المدير العام</span>' : ''}</span></div>`;
   /* الإصدار 134: تنبيه التقرير تحت «آخر تحديث» مباشرة، وأزرار التعديل والتنبيه في سطر لحالها تحتهم */
   h += rpAlertLine(r, null, isAdmin);
-  if (isAdmin) h += `<div class="rpacts"><button class="edl" onclick="rpOpenEdit('${r.id}')">${I('pencil', 15)}تعديل</button>${RP.pinged === r.id ? `<button class="edl ok">${I('check', 15, 2.5)}أُرسل التنبيه</button>` : `<button class="edl" onclick="rpShareOpen('${r.id}')">${I('bell-ring', 15)}تنبيه</button>`}${gProjOn(r.proj) ? `<button class="edl" onclick="gOpen('${r.proj}')">${I('clipboard-list', 15)}توجيه</button>` : ''}${agrProjBtn(r.proj)}</div>`;
+  if (isAdmin) h += `<div class="rpacts"><button class="edl" onclick="rpOpenEdit('${r.id}')" aria-label="تعديل" title="تعديل">${I('pencil', 18)}</button>${RP.pinged === r.id ? `<button class="edl ok" aria-label="أُرسل التنبيه" title="أُرسل التنبيه">${I('check', 18, 2.5)}</button>` : `<button class="edl" onclick="rpShareOpen('${r.id}')" aria-label="تنبيه" title="تنبيه">${I('bell-ring', 18)}</button>`}${gProjOn(r.proj) ? `<button class="edl" onclick="gOpen('${r.proj}')" aria-label="توجيه" title="توجيه">${I('clipboard-list', 18)}</button>` : ''}${agrProjBtn(r.proj)}${pdocBtn(r.proj)}</div>`; /* 178: رموز بس في سطر واحد، والاسم في aria-label */
   /* الإصدار 155: «قرار أو مرفق» للموظف بدل زر «تحديث تقرير» (نفس النموذج على هالمشروع)، والتوجيهات داخل تقرير المشروع */
-  else if (!S.empPreview && (rpLast(r.proj) || {}).id === r.id) h += `<div class="rpacts"><button class="edl" onclick="rpOpenForm('${r.proj}',false)">${I('paperclip', 15)}قرار أو مرفق</button>${agrProjBtn(r.proj)}</div>`;
+  else if (!S.empPreview && (rpLast(r.proj) || {}).id === r.id) h += `<div class="rpacts"><button class="edl" onclick="rpOpenForm('${r.proj}',false)" aria-label="قرار أو مرفق" title="قرار أو مرفق">${I('paperclip', 18)}</button>${agrProjBtn(r.proj)}${pdocBtn(r.proj)}</div>`;
   h += gProjFold(r.proj, isAdmin);
   /* الإصدار 94: الملاحظات أول الصفحة (كانت آخرها)، والمدير يحذف الملاحظة بضغطتين */
   const decWait = isAdmin && dec.length && !r.reply;
@@ -6673,6 +6841,8 @@ function ovGuard() {
   if (gf && !gf.busy && (String(gf.title || '').trim() || gf.points.some(x => String(x || '').trim()))) { rpLeaveAsk('لم يُرسل التوجيه، وسيضيع ما كتبته عند الخروج.'); return true; }
   const xe = S.xe; /* 177: تعديل الحوالة ما له مسودة، فما يضيع بلمسة */
   if (xe && !xe.busy && xfSig(xe) !== xe.sig0) { rpLeaveAsk('لم تُحفظ التعديلات على الحوالة، وستضيع عند الخروج.'); return true; }
+  const df = S.dcf; /* 178: «مستند جديد» ما له مسودة، فما يضيع بلمسة */
+  if (df && !df.busy && (pdocNorm(df.name) || df.shots.length)) { rpLeaveAsk('لم يُحفظ المستند، وسيضيع ما كتبته عند الخروج.'); return true; }
   return false;
 }
 function ovTryClose() { if (ovGuard()) return; ovClose(); }

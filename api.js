@@ -129,6 +129,10 @@
     else if (CRED.t) { try { const r = await rpc('bank_me', { t: CRED.t }); MYBANK = r && r.id ? { id: String(r.id), name: String(r.name || '') } : null; } catch (e) {} }
   }
   /* 165: التعليمات (فيديوهات الاستلام). المدير العام: البنود والفيديوهات ومن يطّلع (howto_list)، والموظف: البنود لو مسموح له (howto_me، وإلا null) */
+  /* 178: مستندات المشروع ({id, project, name, files, see, at}). المدير العام: الكل، والموظف: الظاهر له من مشاريع «تقاريره». null = لم تُحمَّل أو تعذّر تحميلها */
+  let PDOCS = null;
+  function pdocNorm_(l) { PDOCS = (Array.isArray(l) ? l : []).map(d => ({ id: String(d.id), project: String(d.project || ''), name: String(d.name || ''), files: (Array.isArray(d.files) ? d.files : []).map(String), see: !!d.see, at: String(d.at || '') })); }
+  async function pdocLoad_() { try { pdocNorm_(await rpc('pdoc_list', { k: CRED.k || '', t: CRED.t || '' })); return true; } catch (e) { return false; } }
   let HOWTO = null;
   function howItems_(L) { return (Array.isArray(L) ? L : []).map(i => ({ id: String(i.id), name: String(i.name || ''), vids: (Array.isArray(i.vids) ? i.vids : []).map(v => ({ id: String(v.id), title: String(v.title || ''), url: String(v.url || '') })) })); }
   async function howLoad_() {
@@ -173,12 +177,12 @@
   /* الإصدار 60: التحميل الخفيف (آخر 90 يوم). من 118 ما فيه رجوع للدوال القديمة admin_raw و emp_raw */
   async function loadAdmin(k) {
     CRED = { k: k };
-    const r = await Promise.all([rpc('admin_raw2', { k: k, days: 90 }), agrLoad_(), astLoad_(), notesLoad_(k), bankLoad_(), howLoad_()]);
+    const r = await Promise.all([rpc('admin_raw2', { k: k, days: 90 }), agrLoad_(), astLoad_(), notesLoad_(k), bankLoad_(), howLoad_(), pdocLoad_()]);
     RAW = norm(r[0]); return RAW;
   }
   async function loadEmp(t) {
     CRED = { t: t };
-    const r = await Promise.all([rpc('emp_raw2', { t: t, days: 90 }), agrLoad_(), astLoad_(), bankLoad_(), howLoad_()]);
+    const r = await Promise.all([rpc('emp_raw2', { t: t, days: 90 }), agrLoad_(), astLoad_(), bankLoad_(), howLoad_(), pdocLoad_()]);
     RAW = norm(r[0]); return RAW;
   }
 
@@ -657,6 +661,8 @@
       /* 152: مشاريع الفاتورة = «تقاريره». للموظف العلامة rep من القاعدة، وفي معاينة المدير العام من قائمة «تقاريره» */
       myBank: CRED.k ? (() => { const b = BANKS && BANKS.emps[emp.id] && BANKS.banks.find(v => v.id === BANKS.emps[emp.id]); return b ? { id: b.id, name: b.name } : null; })() : MYBANK, /* 163 */
       howto: CRED.k ? (HOWTO && HOWTO.emps[emp.id] ? HOWTO.items : null) : (HOWTO ? HOWTO.items : null), /* 165 */
+      /* 178: في معاينتي يطلع للموظف الظاهر له بس من مشاريع «تقاريره»، مثل ما ترجّعه القاعدة له */
+      pdocs: !PDOCS ? [] : CRED.k ? PDOCS.filter(d => d.see && (!REPP || (REPP[emp.id] || []).indexOf(d.project) >= 0)).map(d => Object.assign({}, d, { see: false })) : PDOCS,
       invProjects: RAW.projects.filter(p => !p.archived && (CRED.k ? (!REPP || (REPP[emp.id] || []).indexOf(p.id) >= 0) : p.rep !== false)).map(p => ({ id: p.id, name: p.name })),
       attend: !!emp.attend,
       alerts: (RAW.alerts || []).filter(a => a.kind === 'task'),
@@ -708,6 +714,7 @@
       empNotes: ENOTES, /* 156 */
       banks: BANKS ? BANKS.banks : null, empBank: BANKS ? BANKS.emps : {}, /* 163 */
       howto: HOWTO ? HOWTO.items : null, howEmps: HOWTO ? HOWTO.emps : {}, /* 165 */
+      pdocs: PDOCS, /* 178 */
       employees: emps.map(e => {
         const mine = logs.filter(l => l.emp === e.id);
         const sal = salSt_(e, fin, logs, now);
@@ -1348,6 +1355,34 @@
     /* 163: البنوك: add (name) · ren (id, name) · del (id) · emp (emp, bank) */
     async apiBank(k, op, a) { const r = await rpc('bank_exec', { k: k, op: String(op), a: a || {} }); await bankLoad_(); return { r: r, d: adminPayload_() }; },
     /* 165: التعليمات: item_add (name) · item_ren (id, name) · item_del (id) · vid_add (item, title, url) · vid_upd (id, title, url) · vid_del (id) · emp (emp, on) */
+    /* 178: مستندات المشروع (للمدير العام). add و addf يرفعون الملفات أول (صور أو PDF، حتى 5)، والإضافة برقم طلب على المشروع والاسم بدون مسارات الملفات */
+    async apiPdoc(k, op, x, shots) {
+      x = x || {};
+      if (!RAW || CRED.k !== k) await loadAdmin(k);
+      const name = String(x.name || '').replace(/[\u200B-\u200D\uFEFF]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60).trim(), paths = [];
+      let a;
+      if (op === 'add' || op === 'ren') { if (!name) throw new Error('اكتب اسم المستند'); }
+      if (op === 'add' || op === 'addf') {
+        const list = (Array.isArray(shots) ? shots : []).slice(0, 5);
+        if (!list.length) throw new Error(op === 'add' ? 'أرفق ملف المستند' : 'أرفق ملفاً');
+        if (op === 'add' && !String(x.project || '')) throw new Error('المشروع غير موجود، حدّث الصفحة');
+        for (const d of list) paths.push(d && d.pdf ? await pdfUp_(k, '', d.pdf) : await API.apiUploadImg(k, d));
+      }
+      if (op === 'add') a = { project: String(x.project), name: name, see: !!x.see };
+      else if (op === 'ren') a = { id: String(x.id || ''), name: name };
+      else if (op === 'see') a = { id: String(x.id || ''), on: !!x.on };
+      else if (op === 'addf') a = { id: String(x.id || ''), files: paths };
+      else if (op === 'del') a = { id: String(x.id || '') };
+      else throw new Error('عملية غير معروفة');
+      const r = op === 'add' ? await withRid(v => rpc('pdoc_exec', { k: k, op: 'add', a: Object.assign({}, v, { files: paths }) }), 'pdoc_add', a)
+        : await rpc('pdoc_exec', { k: k, op: op, a: a });
+      /* المستندات ما تغيّر شي ثاني، فتتحدث قائمتها بس (طلب واحد). لو انحفظت وفشل تحديث القائمة ما يطلع خطأ: ترجع __stale مثل باقي العمليات */
+      const fresh = await pdocLoad_(), d = adminPayload_();
+      if (!fresh) d.__stale = true;
+      if (r && r.dup) d.__dup = true;
+      if (r && r.same) d.__same = true; /* إضافة ملف: كل الملفات موجودة في المستند من قبل */
+      return d;
+    },
     async apiHowto(k, op, a) { const r = await rpc('howto_exec', { k: k, op: String(op), a: a || {} }); await howLoad_(); return { r: r, d: adminPayload_() }; },
     async apiInvWarranty(k, id, until) {
       if (until && !/^\d{4}-\d{2}-\d{2}$/.test(until)) throw new Error('التاريخ غير صحيح');
