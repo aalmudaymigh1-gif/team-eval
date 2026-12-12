@@ -1898,9 +1898,9 @@ html:root .xfn{color:var(--muted)}
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=178"></script>
+<script src="api.js?v=179"></script>
 <script>
-const APP_VER = '178';
+const APP_VER = '179';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -3231,7 +3231,7 @@ function ovOpen(html) {
   document.documentElement.classList.add('lock');
   if (top) { const sh = o.querySelector('.sheet'); if (sh) sh.scrollTop = top; }
 }
-function ovClose() { if (typeof camStop === 'function') camStop(); const o = $('#ov'); o.innerHTML = ''; o.classList.remove('on'); document.documentElement.classList.remove('lock'); S.sheet = false; RP.form = null; RP.edit = null; RP.td = null; S.gform = null; S.xe = null; S.dcf = null; S.dcv = null; S.dcb = null; }
+function ovClose() { if (typeof camStop === 'function') camStop(); const o = $('#ov'); o.innerHTML = ''; o.classList.remove('on'); document.documentElement.classList.remove('lock'); S.sheet = false; RP.form = null; RP.edit = null; RP.td = null; S.gform = null; S.xe = null; S.dcf = null; S.dcv = null; S.dcb = null; S.grc = null; }
 
 async function addProject(from) {
   const inp = $('#pn_new'), err = $('#perr');
@@ -3295,8 +3295,9 @@ function invSt(x, emp) {
 }
 function invPhotosHtml(x, admin) {
   if (!x.nph) return '';
-  if (!S.iopen[x.id]) return `<button class="mbtn" onclick="openInvPh('${x.id}', ${admin})">${I('image', 15)}صورة الفاتورة${x.nph > 1 ? ' (' + x.nph + ')' : ''}</button>`;
-  return `<div class="pgrid">${x.photos.map(f => S.ic[f] && S.ic[f] !== 'loading' ? (isPdfPath(f) ? pdfLink(S.ic[f], f) : `<img src="${S.ic[f]}" alt="صورة الفاتورة" onclick="viewInvImg('${f}')">`) : '<div class="pph">جاري التحميل…</div>').join('')}</div>`;
+  const lb = x.kind === 'give' ? 'إيصال التحويل' : 'صورة الفاتورة'; /* 179 */
+  if (!S.iopen[x.id]) return `<button class="mbtn" onclick="openInvPh('${x.id}', ${admin})">${I('image', 15)}${lb}${x.nph > 1 ? ' (' + x.nph + ')' : ''}</button>`;
+  return `<div class="pgrid">${x.photos.map(f => S.ic[f] && S.ic[f] !== 'loading' ? (isPdfPath(f) ? pdfLink(S.ic[f], f) : `<img src="${S.ic[f]}" alt="${lb}" onclick="viewInvImg('${f}')">`) : '<div class="pph">جاري التحميل…</div>').join('')}</div>`;
 }
 function invList() { return BOOT.page === 'admin' && !S.preview ? ((S.data.inv || {}).items || []) : ((S.empData && S.empData.inv) ? S.empData.inv.items : []); }
 async function openInvPh(id, admin) {
@@ -3616,7 +3617,7 @@ function renderFinRv(c) {
 function finLedger(c, e) {
   const L = [], mine = c.items.filter(x => x.emp === e.id);
   mine.filter(x => x.kind === 'give').forEach(x => L.push({ts: x.ts, k: 'c', dc: x.paidBy === 'own' ? 0 : x.paidBy === 'ret' ? -x.amount : x.amount, h: `<div class="str"><span><b style="font-weight:600">${x.paidBy === 'own' ? 'سدّدت له' : x.paidBy === 'ret' ? 'إعادة من العهدة' : 'سلّمته عهدة'}</b>${x.desc && !['عهدة', 'سداد', 'رجّع الباقي', 'إعادة المتبقي'].includes(x.desc) ? ' · ' + esc(x.desc) : ''}<div class="tm">${t12(x.ts)}${x.method ? ' · ' + esc(x.method) : ''}%%B%%</div></span>
-      <span style="display:flex;align-items:center;gap:4px"><b class="iva ${x.paidBy === 'ret' ? 'r' : 'g'}">${M(x.amount, x.paidBy === 'ret' ? '−' : '+', x.paidBy === 'ret' ? 'neg' : 'pos')}</b><button class="ed" onclick="askGiveEdit('${x.id}')" aria-label="تعديل">${I('pencil', 16)}</button></span></div>`}));
+      <span style="display:flex;align-items:center;gap:4px">${x.nph ? `<button class="ivph ${S.iopen[x.id] ? 'on' : ''}" onclick="openInvPh('${x.id}', true)" aria-label="إيصال التحويل${x.nph > 1 ? ' (' + x.nph + ')' : ''}" aria-expanded="${!!S.iopen[x.id]}">${I('image', 16)}${x.nph > 1 ? `<small>${x.nph}</small>` : ''}</button>` : ''}<b class="iva ${x.paidBy === 'ret' ? 'r' : 'g'}">${M(x.amount, x.paidBy === 'ret' ? '−' : '+', x.paidBy === 'ret' ? 'neg' : 'pos')}</b><button class="ed" onclick="askGiveEdit('${x.id}')" aria-label="تعديل">${I('pencil', 16)}</button></span></div>${S.iopen[x.id] && x.nph ? invPhotosHtml(x, true) : ''}`})); /* 179 */
   mine.filter(x => x.kind === 'inv' && x.status === 'ok').forEach(x => {
     const fromC = (x.paidBy || 'cash') === 'cash';
     L.push({ts: x.ts, k: 'c', dc: fromC ? -x.amount : 0, h: `<button class="strb" onclick="openInvD('${x.id}')"><div class="str"><span><b style="font-weight:600">فاتورة · ${esc(x.desc)}</b>${wBadge(x)}<div class="tm">${t12(x.ts)} · ${esc(x.pname || 'عام')}%%B%%</div></span><b class="iva">${M(x.amount, fromC ? '−' : '', fromC ? 'neg' : '')} ‹</b></div></button>`});
@@ -4357,26 +4358,71 @@ async function delInvD(id) {
   try { S.data = await call('apiInvDelete', BOOT.key, id); S.armed = null; ovClose(); renderAdmin(); toast('تم الحذف', () => delRestore(0, id)); }
   catch (e) { S.armed = null; toastErr(e); }
 }
+/* ===== الإصدار 179: إيصال تحويل العهدة والسداد. مع «تحويل» الإيصال إجباري (صور أو PDF حتى 3)، و«كاش» وإعادة المتبقي بدونه.
+   S.grc: {shots: الجديدة, old: مسارات العهدة المعدّلة, edit, busy}. التعديل ما يطلب إيصال، ويضيف بدون حذف ===== */
+const GRC_MAX = 3;
+function giveRcHtml() {
+  const g = S.grc; if (!g || S.gm !== 'تحويل') return '';
+  const n = g.old.length + g.shots.length;
+  /* وقت الحفظ: بدون × ولا إرفاق، عشان اللي ينرسل في المحاولة الثانية هو نفسه */
+  return `<div class="shots" style="margin-bottom:10px">${g.old.map(p => `<div class="shot${isPdfPath(p) ? ' pdf' : ''}">${isPdfPath(p) ? pdfTile('ملف PDF') : S.ic[p] && S.ic[p] !== 'loading' ? `<img src="${S.ic[p]}" alt="إيصال التحويل">` : `<div class="pph" style="width:100%;height:100%;font-size:12px">${g.bad[p] ? 'تعذّر التحميل' : 'جاري التحميل…'}</div>`}</div>`).join('')}${g.shots.map((d, i) => shotTile(d, g.busy ? '' : `S.grc.shots.splice(${i},1);giveRcDraw()`, 'إيصال التحويل')).join('')}${n < GRC_MAX && !g.busy ? `<label class="madd">${I('paperclip', 20)}إرفاق إيصال التحويل<input type="file" accept="${ACC_INV}" multiple style="display:none" onchange="giveRcPick(this)"></label>` : ''}</div>`;
+}
+function giveRcDraw() { const el = $('#grc'); if (el) el.innerHTML = giveRcHtml(); }
+function giveRcInit(x) {
+  const g = S.grc = {shots: [], old: x ? (x.photos || []).slice() : [], m0: x ? String(x.method || '') : '', edit: !!x, busy: false, bad: {}};
+  if (x) (x.photos || []).filter(p => !isPdfPath(p) && !S.ic[p]).forEach(async p => {
+    S.ic[p] = 'loading';
+    try { S.ic[p] = await call('apiInvImgAdmin', BOOT.key, x.id, p); } catch (e) { delete S.ic[p]; g.bad[p] = 1; }
+    if (S.grc === g) giveRcDraw();
+  });
+}
+async function giveRcPick(input) {
+  const files = Array.from(input.files || []); input.value = '';
+  const g = S.grc; if (!g || g.busy) return;
+  let cut = false;
+  for (const v of files) {
+    if (g.old.length + g.shots.length >= GRC_MAX) { cut = true; break; }
+    try { const d = await shotFrom(v); if (S.grc !== g) return; if (g.old.length + g.shots.length < GRC_MAX) g.shots.push(d); else cut = true; } catch (e) { toastErr(e); }
+  }
+  if (cut) toastErr('الحد ' + GRC_MAX + ' مرفقات للإيصال');
+  if (S.grc === g) { giveRcDraw(); const er = $('#gerr'); if (er && g.shots.length) er.textContent = ''; }
+}
+/* الشاشة تفحص قبل النداء (ومثلها api.js والقاعدة): مع «تحويل» لازم إيصال، وفي التعديل بس لو تغيّرت من غير «تحويل» وما فيه إيصال */
+function giveRcNeed() {
+  const g = S.grc; if (!g || S.gm !== 'تحويل' || g.shots.length) return false;
+  return !g.edit || (g.m0 !== 'تحويل' && !g.old.length);
+}
+/* الإيصالات اللي تنرسل: مع «تحويل» بس. والمهلة على قد حجم الملفات */
+function giveRcSend() { const g = S.grc; return g && S.gm === 'تحويل' ? g.shots.slice() : []; }
+function giveRcMs(l) { return l.length ? 120000 + Math.round(l.reduce((n, d) => n + (d && d.pdf ? d.pdf.size : String(d || '').length * 0.75), 0) / 1048576 * 15000) : 0; }
+async function giveRcCall(fn, ...args) {
+  const l = args[args.length - 1], ms = giveRcMs(l), g = S.grc;
+  if (g) { g.busy = true; giveRcDraw(); }
+  try { return await (ms ? callT(ms, fn, ...args) : call(fn, ...args)); } finally { if (g) { g.busy = false; if (S.grc === g) giveRcDraw(); } }
+}
 function giveForm(title, x) {
   S.gm = (x && x.method) || S.gm || 'تحويل';
   return `<label class="shh" for="ga">${title}</label>
     <input id="ga" class="qtt" inputmode="decimal" placeholder="المبلغ" value="${x ? esc(x.amount) : ''}" oninput="amtPv(this.value,'apv_ga')">${amtPvHtml(x ? x.amount : '', 'apv_ga')}
-    <div class="segc" id="gmseg" style="margin:10px 0">${['تحويل', 'كاش'].map(m => `<button class="${S.gm === m ? 'on' : ''}" onclick="S.gm='${m}';document.querySelectorAll('#gmseg button').forEach(b=>b.classList.toggle('on',b.textContent==='${m}'))">${m}</button>`).join('')}</div>
+    <div class="segc" id="gmseg" style="margin:10px 0">${['تحويل', 'كاش'].map(m => `<button class="${S.gm === m ? 'on' : ''}" onclick="S.gm='${m}';document.querySelectorAll('#gmseg button').forEach(b=>b.classList.toggle('on',b.textContent==='${m}'));giveRcDraw()">${m}</button>`).join('')}</div><div id="grc">${giveRcHtml()}</div>
     <input id="gn" placeholder="ملاحظة (اختياري)" value="${x && x.desc !== 'عهدة' ? esc(x.desc) : ''}">
     <div class="err" id="gerr"></div>`;
 }
 function askGive(empId) {
   const e = S.data.employees.find(x => x.id === empId);
+  giveRcInit(null);
   ovOpen(giveForm('كم أعطيت ' + esc(e ? e.name : '') + '؟') + `<div class="g21"><button class="btn2 cu" onclick="doGive('${empId}')">حفظ</button><button class="btn2" onclick="ovClose()">إلغاء</button></div>`);
   setTimeout(() => { const i = $('#ga'); if (i) i.focus(); }, 80);
 }
 async function doGive(empId) {
+  if (giveRcNeed()) { $('#gerr').textContent = 'أرفق إيصال التحويل'; return; }
   const un = lockBtn();
-  try { S.data = await call('apiInvGive', BOOT.key, empId, $('#ga').value, $('#gn').value, S.gm); ovClose(); renderAdmin(); toast('تم الحفظ'); }
+  try { S.data = await giveRcCall('apiInvGive', BOOT.key, empId, $('#ga').value, $('#gn').value, S.gm, false, false, giveRcSend()); ovClose(); renderAdmin(); toast('تم الحفظ'); }
   catch (e) { un(); $('#gerr').textContent = e; }
 }
 function askRet(empId, amt) {
   const e = S.data.employees.find(x => x.id === empId);
+  S.grc = null; /* 179: إعادة المتبقي بدون إيصال */
   S.gm = S.gm || 'تحويل';
   ovOpen(`<label class="shh" for="ga">كم أعاد لك ${esc(e ? e.name : '')} من العهدة؟</label>
     <input id="ga" class="qtt" inputmode="decimal" value="${amt > 0 ? esc(amt) : ''}" placeholder="المبلغ" oninput="amtPv(this.value,'apv_ga')">${amtPvHtml(amt > 0 ? amt : '', 'apv_ga')}
@@ -4594,28 +4640,34 @@ async function doXfSave(st) {
 function askSdad(empId, amt) {
   const e = S.data.employees.find(x => x.id === empId);
   S.gm = S.gm || 'تحويل';
+  giveRcInit(null);
   ovOpen(`<label class="shh" for="ga">كم أعدت لـ ${esc(e ? e.name : '')}؟</label>
     <input id="ga" class="qtt" inputmode="decimal" value="${esc(amt)}" oninput="amtPv(this.value,'apv_ga')">${amtPvHtml(amt, 'apv_ga')}
-    <div class="segc" id="gmseg" style="margin:10px 0">${['تحويل', 'كاش'].map(m => `<button class="${S.gm === m ? 'on' : ''}" onclick="S.gm='${m}';document.querySelectorAll('#gmseg button').forEach(b=>b.classList.toggle('on',b.textContent==='${m}'))">${m}</button>`).join('')}</div>
+    <div class="segc" id="gmseg" style="margin:10px 0">${['تحويل', 'كاش'].map(m => `<button class="${S.gm === m ? 'on' : ''}" onclick="S.gm='${m}';document.querySelectorAll('#gmseg button').forEach(b=>b.classList.toggle('on',b.textContent==='${m}'));giveRcDraw()">${m}</button>`).join('')}</div><div id="grc">${giveRcHtml()}</div>
     <input id="gn" placeholder="ملاحظة (اختياري)">
     <div class="err" id="gerr"></div>
     <div class="g21"><button class="btn2 cu" onclick="doSdad('${empId}')">سجّل السداد</button><button class="btn2" onclick="ovClose()">إلغاء</button></div>`);
 }
 async function doSdad(empId) {
+  if (giveRcNeed()) { $('#gerr').textContent = 'أرفق إيصال التحويل'; return; }
   const un = lockBtn();
-  try { S.data = await call('apiInvGive', BOOT.key, empId, $('#ga').value, $('#gn').value, S.gm, true); ovClose(); renderAdmin(); toast('تسجّل السداد'); }
+  try { S.data = await giveRcCall('apiInvGive', BOOT.key, empId, $('#ga').value, $('#gn').value, S.gm, true, false, giveRcSend()); ovClose(); renderAdmin(); toast('تسجّل السداد'); }
   catch (e) { un(); $('#gerr').textContent = e; }
 }
 function askGiveEdit(id) {
   const x = ((S.data.inv || {}).items || []).find(v => v.id === id);
   if (!x) return;
   S.armed = null;
+  if (x.paidBy === 'ret') S.grc = null; else giveRcInit(x);
   ovOpen(giveForm('تعديل المبلغ', x) + `<div class="g21"><button class="btn2 cu" onclick="doGiveEdit('${id}')">حفظ</button><button class="btn2" onclick="ovClose()">إلغاء</button></div>
     <button class="btn2 rd" id="gdel" style="width:100%;margin-top:8px" onclick="delGive('${id}')">حذف المبلغ</button>`);
 }
 async function doGiveEdit(id) {
-  try { S.data = await call('apiInvEdit', BOOT.key, id, {amount: $('#ga').value, note: $('#gn').value, method: S.gm}); ovClose(); renderAdmin(); toast('تم الحفظ'); }
-  catch (e) { $('#gerr').textContent = e; }
+  const g = S.grc; if (g && g.busy) return;
+  if (giveRcNeed()) { $('#gerr').textContent = 'أرفق إيصال التحويل'; return; }
+  const un = lockBtn();
+  try { S.data = await giveRcCall('apiInvEdit', BOOT.key, id, {amount: $('#ga').value, note: $('#gn').value, method: S.gm}, giveRcSend()); ovClose(); renderAdmin(); toast('تم الحفظ'); }
+  catch (e) { un(); $('#gerr').textContent = e; }
 }
 async function delGive(id) {
   const b = $('#gdel');
@@ -5598,7 +5650,7 @@ function empInvHtml(d, isPreview) {
   const pw = x => x.kind !== 'inv' ? '' : x.paidBy === 'card' ? ' · <span class="pwd c">الدفع: ' + esc(cardLbl(x, false)) + '</span>' : x.paidBy === 'own' ? ' · <span class="pwd o">الدفع: من حسابي الخاص</span>' : '';
   const row = x => {
     const st = invSt(x, true), give = x.kind === 'give', op = !!S.iopen[x.id];
-    const pb = x.nph ? `<button class="ivph ${op ? 'on' : ''}" onclick="openInvPh('${x.id}', ${adm})" aria-label="صورة الفاتورة${x.nph > 1 ? ' (' + x.nph + ')' : ''}" aria-expanded="${op}">${I('image', 16)}${x.nph > 1 ? `<small>${x.nph}</small>` : ''}</button>` : '';
+    const pb = x.nph ? `<button class="ivph ${op ? 'on' : ''}" onclick="openInvPh('${x.id}', ${adm})" aria-label="${give ? 'إيصال التحويل' : 'صورة الفاتورة'}${x.nph > 1 ? ' (' + x.nph + ')' : ''}" aria-expanded="${op}">${I('image', 16)}${x.nph > 1 ? `<small>${x.nph}</small>` : ''}</button>` : '';
     return `<div class="ivr iv2"><div class="th"><span class="tt">${esc(x.desc)}</span><b class="iva ${give ? (x.paidBy === 'ret' ? 'r' : 'g') : ''}">${M(x.amount, give ? (x.paidBy === 'ret' ? '−' : '+') : '')}</b>${pb}</div>
       <div class="tm">${give ? (x.method ? esc(x.method) + ' · ' : '') : esc(x.pname || 'عام') + ' · ' + (invCatL(x) ? esc(invCatL(x)) + ' · ' : '')}${t12(x.ts)} · <span class="badge ${st[0]}">${st[1]}</span>${x.warrantyUntil ? ' · ضمان حتى ' + dmy(x.warrantyUntil) : ''}${pw(x)}</div>${invFixTag(x)}
       ${x.status === 'returned' && x.reason ? `<div class="note bad" style="margin-top:6px"><div><b>المدير العام يقول:</b> ${esc(x.reason)}</div></div>` : ''}
@@ -6841,6 +6893,8 @@ function ovGuard() {
   if (gf && !gf.busy && (String(gf.title || '').trim() || gf.points.some(x => String(x || '').trim()))) { rpLeaveAsk('لم يُرسل التوجيه، وسيضيع ما كتبته عند الخروج.'); return true; }
   const xe = S.xe; /* 177: تعديل الحوالة ما له مسودة، فما يضيع بلمسة */
   if (xe && !xe.busy && xfSig(xe) !== xe.sig0) { rpLeaveAsk('لم تُحفظ التعديلات على الحوالة، وستضيع عند الخروج.'); return true; }
+  const gr = S.grc; /* 179: الإيصال المرفق ما يضيع بلمسة */
+  if (gr && !gr.busy && gr.shots.length) { rpLeaveAsk('لم يُحفظ المبلغ، وسيضيع الإيصال المرفق عند الخروج.'); return true; }
   const df = S.dcf; /* 178: «مستند جديد» ما له مسودة، فما يضيع بلمسة */
   if (df && !df.busy && (pdocNorm(df.name) || df.shots.length)) { rpLeaveAsk('لم يُحفظ المستند، وسيضيع ما كتبته عند الخروج.'); return true; }
   return false;

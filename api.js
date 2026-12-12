@@ -238,6 +238,15 @@
   }
   /* الصورة اللي ارتفعت ما ترتفع مرة ثانية لو أعاد المحاولة */
   const UPD = new Map();
+  /* 179: رفع الإيصال مرة وحدة حتى لو انعادت المحاولة والرفع الأول ما خلص (الوعد نفسه، وينشال لو فشل) */
+  const GUP = new Map();
+  function giveUp_(k, d) {
+    const key = d && d.pdf ? d.pdf : d;
+    if (GUP.has(key)) return GUP.get(key);
+    const p = d && d.pdf ? pdfUp_(k, '', d.pdf) : API.apiUploadImg(k, d);
+    GUP.set(key, p); p.catch(() => GUP.delete(key));
+    return p;
+  }
   const thumbOf = p => /\.jpg$/.test(p) ? p.replace(/\.jpg$/, '_t.jpg') : '';
   async function makeThumb(blob) {
     let src;
@@ -747,11 +756,12 @@
     return out;
   }
   /* الإصدار 76: العملية وتحديث البيانات في طلب واحد (admin_exec2 و emp_exec2). من 118 ما فيه رجوع للطريقة القديمة */
-  function exec2(fn, args, op, a) {
-    return withRid(x => rpc(fn, Object.assign({}, args, { op: op, a: x, days: 90 })), op, a || {});
+  /* extra: حقول تنرسل بدون ما تدخل في رقم الطلب (179: مسارات الإيصالات، لأن المسار يتغير لو انرفع الملف من جديد) */
+  function exec2(fn, args, op, a, extra) {
+    return withRid(x => rpc(fn, Object.assign({}, args, { op: op, a: extra ? Object.assign({}, x, extra) : x, days: 90 })), op, a || {});
   }
-  async function adminDo(k, op, a) {
-    const x2 = await exec2('admin_exec2', { k: k }, op, a);
+  async function adminDo(k, op, a, extra) {
+    const x2 = await exec2('admin_exec2', { k: k }, op, a, extra);
     CRED = { k: k }; RAW = norm(x2.raw);
     if (/^inv_|^del_restore$/.test(op)) { await agrLoad_(); await astLoad_(); if (op !== 'inv_match') await bankLoad_(); } /* 145: المدفوع يتغير مع الاعتماد والحذف. 149: وسجل الأصل يتبع اعتماد الفاتورة */
     if (NOTIFY.indexOf(op) >= 0) flush();
@@ -1199,9 +1209,14 @@
     async apiIdeaOpen(k, id) { return adminDo(k, 'idea_open', { id: id }); },
     async apiIdeaDel(k, id) { return adminDo(k, 'idea_del', { id: id }); },
     async apiIdeaUndel(k, id) { return adminDo(k, 'idea_undel', { id: id }); },
-    async apiInvGive(k, empId, amount, note, method, sdad, ret) {
-      const n = cleanAmount_(amount);
-      return adminDo(k, 'inv_give', { emp: empId, amount: n, note: String(note || '').trim().slice(0, 200), method: String(method || ''), sdad: !!sdad, ret: !!ret });
+    /* 179: مع «تحويل» في تسليم العهدة والسداد لازم إيصال (shots: صور أو PDF حتى 3)، ينرفع قبل الحفظ. إعادة المتبقي و«كاش» بدونه */
+    async apiInvGive(k, empId, amount, note, method, sdad, ret, shots) {
+      const n = cleanAmount_(amount), rc = !ret && String(method || '') === 'تحويل';
+      const list = rc ? (Array.isArray(shots) ? shots : []).slice(0, 3) : [];
+      if (rc && !list.length) throw new Error('أرفق إيصال التحويل');
+      const paths = await Promise.all(list.map(d => giveUp_(k, d)));
+      /* رقم الطلب على المحتوى بدون المسارات، فإعادة المحاولة (حتى لو انرفع الملف من جديد) ما تكرر العهدة */
+      return adminDo(k, 'inv_give', { emp: empId, amount: n, note: String(note || '').trim().slice(0, 200), method: String(method || ''), sdad: !!sdad, ret: !!ret }, { photos: paths });
     },
     async apiInvAddAdmin(k, x, dataUrls) {
       const amount = cleanAmount_(x.amount);
@@ -1255,9 +1270,12 @@
       /* لو انحفظت وفشل تحديث البيانات بعدها ما يطلع خطأ (وإلا إعادة المحاولة تكرر الحوالة): ترجع __stale مثل باقي العمليات */
       return reloadAdmin(k, r);
     },
-    async apiInvEdit(k, id, x) {
-      const n = cleanAmount_(x.amount);
-      return adminDo(k, 'inv_edit', { id: id, amount: n, note: String(x.note || '').trim().slice(0, 200), method: String(x.method || '') });
+    async apiInvEdit(k, id, x, shots) {
+      const n = cleanAmount_(x.amount), a = { id: id, amount: n, note: String(x.note || '').trim().slice(0, 200), method: String(x.method || '') };
+      /* 179: إضافة إيصال التحويل من «تعديل المبلغ» (إضافة بدون حذف) */
+      const list = (Array.isArray(shots) ? shots : []).slice(0, 3);
+      const add = list.length ? await Promise.all(list.map(d => giveUp_(k, d))) : null;
+      return adminDo(k, 'inv_edit', Object.assign(a, add ? { addN: add.length } : {}), add ? { addPhotos: add } : null);
     },
     async apiInvUpd(k, id, x) {
       x = x || {};
