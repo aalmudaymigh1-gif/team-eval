@@ -260,7 +260,6 @@ select:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-ring)}
 
 .bigdo{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:8px 16px;font-size:14px;cursor:pointer;-webkit-user-select:none;user-select:none}
 .bigdo:active{transform:scale(.97)}
-.note.a2{background:var(--amber-soft);color:#85642B}
 .pform{margin-top:12px;background:var(--fill);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
 .pform input{background:var(--surface)}
 .pform .btn{box-shadow:none;max-width:none}
@@ -289,8 +288,6 @@ video.vid{height:auto;max-height:70vh;background:#000}
 .str .ed,.slp .ed{min-width:40px;min-height:40px;display:inline-flex;align-items:center;justify-content:center}
 .slp .ed{background:none;border:0;color:var(--muted);cursor:pointer;vertical-align:middle}
 .ent .del{min-width:40px;justify-content:center}
-details.rul summary{min-height:44px}
-.payr{min-height:44px;display:block}.payr .row>span{display:flex;align-items:center;gap:8px;color:var(--muted)}
 .slnx{margin:8px 2px 0}.slnx b{color:var(--red);font-weight:600}
 .ob{display:inline-block;background:var(--red-soft);color:var(--red);border-radius:5px;padding:0 5px;font-size:12px;font-weight:500;line-height:18px;margin-inline-start:4px;vertical-align:1px}
 .gb{display:inline-block;background:var(--green-soft);color:#3A6249;border-radius:5px;padding:0 5px;font-size:12px;font-weight:500;line-height:18px;margin-inline-start:4px;vertical-align:1px}
@@ -470,7 +467,6 @@ span.mn.mn.neg{color:var(--red)!important}
 .mn.big .rs{height:.66em}
 .mn.t{font-size:inherit;font-weight:500}
 .kpi .v,.stc .v,.ivd .amt{color:var(--text)!important}
-.tvseg{margin:14px 0 4px}
 
 .kpi .v small.gstar,.kpi .k .gstar{color:var(--amber)!important}.kpi .k .gstar{display:inline-flex}
 .vrec{margin-top:10px;display:flex;align-items:center;gap:10px;border:1.5px dashed var(--line2);border-radius:14px;padding:12px 14px;color:var(--acc-dk);font:inherit;font-size:14px;font-weight:500;background:none;width:100%;cursor:pointer;text-align:start}
@@ -1149,7 +1145,7 @@ html:root .ibell{border-radius:50%;background:var(--fill)}
 html:root .note{border-radius:18px}
 html:root .note.good{background:var(--green-soft);color:#3B5A48}
 html:root .note.bad{background:var(--red-soft);color:#7A3F39}
-html:root .note.warn,html:root .note.a2{background:var(--amber-soft);color:#5E4A28}
+html:root .note.warn{background:var(--amber-soft);color:#5E4A28}
 html:root .note.info{background:var(--fill);color:var(--muted)}
 html:root .tg2,html:root .badge,html:root .pill,html:root .rchip{border-radius:999px!important;font-weight:500}
 html:root .tg2.a,html:root .rchip.dec,html:root .badge.a,html:root .cb,html:root .sc.a{color:#5E4A28!important}
@@ -1312,18 +1308,10 @@ html:root .dsum>.at{grid-column:1/-1;display:flex;align-items:baseline;gap:8px;b
 html:root .dsum>.at>span{order:-1;margin:0!important;font-size:13px!important}
 html:root .dsum>.at>b{font-size:15px}
 /* المالية: الشهر ومصاريفه بسطر */
-html:root .fxs.one.mrow>div{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:10px;padding:12px 16px!important}
-html:root .fxs.one.mrow>div>b{grid-column:1;grid-row:1}
-html:root .fxs.one.mrow>div>small{grid-column:1;grid-row:2;margin:0!important}
-html:root .fxs.one.mrow>div>:not(b):not(small){grid-column:2;grid-row:1/3}
 /* تفاصيل الفاتورة: التصحيح والضمان جنب بعض */
 html:root .g2b{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 html:root .g2b>.btn2{margin:0!important;width:100%}
 /* فواتيري: زر الصورة على سطر الحالة (قاعدة 104) */
-html:root .ivrw{display:flex;align-items:center;gap:8px}
-html:root .ivrw>.tm{flex:1;min-width:0}
-html:root .ivrw>.mbtn{flex:none;margin:0!important;min-height:32px;padding:4px 10px!important;font-size:13px!important;width:auto!important;position:relative}
-html:root .ivrw>.mbtn::after{content:"";position:absolute;inset:-6px -4px}
 /* فاتورة الموظف: سطر «بترسل» */
 html:root .ipj{margin-top:8px}
 html:root .pform .ipj button:not(.on){background:var(--surface)!important}
@@ -1388,7 +1376,6 @@ html:root .nw2{white-space:nowrap}
 html:root .nw2 svg{vertical-align:-2px}
 html:root .tg2.tgtop{background:var(--acc-soft);color:var(--acc-dk);font-weight:600}
 html:root .tkl .qln{display:flex;gap:5px;align-items:flex-start;font-size:13px;color:var(--muted);line-height:1.5;margin-top:5px}
-html:root .tkl .qln .qok{color:var(--green);font-weight:500}
 html:root .tkl .qln>svg{flex:none;margin-top:3px}
 html:root .tkl .qln.ok>svg{color:var(--green)}
 html:root .tkl .qln .qlnk{min-height:0;padding:0 2px;font-size:13px;position:relative;text-decoration:underline;text-underline-offset:3px}
@@ -1458,11 +1445,6 @@ html:root .slpay .tbl{margin-top:2px}
 html:root .slac .salact{margin-bottom:0}
 html:root .lbl.slrh{margin-top:18px}
 /* الإصدار 132: المالية (بطاقة المصاريف، طريقة الدفع كلمة، الأيام القديمة مطوية)، كشف بطاقتي (الملخص ثابت فوق)، سجل الحضور (كل يوم سطر)، الفريق، المشاريع، إعدادات الموظف */
-html:root .fxtop{background:var(--surface);border:1px solid var(--line);border-radius:18px;margin-bottom:14px;overflow:hidden}
-html:root .fxtop .fxs{margin:0}
-html:root .fxtop .fxs div{border:0;border-radius:0!important;background:none!important}
-html:root .fxtop .r{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;font:inherit;font-size:14px;color:var(--text);background:none;border:0;border-top:1px solid var(--line);text-align:start;cursor:pointer;min-height:48px}
-html:root .fxtop .r em{margin-inline-start:auto;font-style:normal;color:var(--muted);display:flex;align-items:center;gap:6px}
 html:root .pwd.g{color:var(--green)}
 html:root .fxs.ln{gap:0;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:2px 0}
 html:root .fxs.ln div{border:0;border-radius:0!important;background:none!important;padding:10px 12px}
@@ -1681,7 +1663,6 @@ html:root .pg-fin .fvf select{-webkit-appearance:none;appearance:none;background
   html:root.adm .pg-task .rpl{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
   html:root.adm .pg-task .rpl>.rpc{margin:0!important}
   html:root.adm .pg-task .pfoot{margin-top:14px}
-  html:root.adm .tvseg{max-width:332px}
   /* المالية: الفواتير يميناً، والمشاريع دائماً ظاهرة يساراً (لا حاجة للتبديل) */
   html:root.adm .pg-fin .fseg{display:none}
   html:root.adm .pg-fin .fvf{margin-top:8px;max-width:520px}
@@ -1902,9 +1883,9 @@ html:root .rpph span{width:50px;text-align:center}
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=180"></script>
+<script src="api.js?v=181"></script>
 <script>
-const APP_VER = '180';
+const APP_VER = '181';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -6172,12 +6153,6 @@ function rpItems(arr, tags, cls, r, isAdmin) {
 function rpLaterHtml(arr) {
   if (!arr.length) return '<div class="rpe">لا يوجد</div>';
   return '<ul class="rpi lat">' + arr.map(x => `<li>${esc(x.t)}${rpReqTag(x)}<small>${x.after ? 'تبدأ بعد: ' + esc(x.after) : 'غير مرتبطة بعمل'}</small>${rpReqLine(x)}</li>`).join('') + '</ul>';
-}
-/* الإصدار 86: وقت تسجيل الإنجاز (لما ضغط الموظف «تم الإنجاز») ووقت الاعتماد، كل واحد لحاله وبتوقيت الرياض */
-function rpTkTimes(k) {
-  if (!k) return '';
-  const ap = k.okAt && k.by !== 'admin';
-  return `<small class="tkt">وقت تسجيل الإنجاز: ${esc(rpTickWhen(k.at))}${ap ? ' · وقت الاعتماد: ' + esc(rpTickWhen(k.okAt)) : ''}</small>`;
 }
 function rpTickDoc(k) {
   const fs = rpArr(k.files), img = fs.filter(f => f.t !== 'v'), vid = fs.filter(f => f.t === 'v');
