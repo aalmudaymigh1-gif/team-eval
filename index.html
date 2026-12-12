@@ -1871,6 +1871,24 @@ html:root .stl .row:last-child{border-bottom:0}
 html:root .stl{padding-block:6px}
 html:root .stl .row b{font-weight:600;white-space:nowrap}
 html:root .stdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:8px}
+/* 177: حوالة بتفصيل */
+html:root .xfm{margin:0 0 12px}
+html:root .xtg{color:var(--acc-dk);font-weight:500}
+html:root .xfl{border:1px solid var(--line);border-radius:20px;padding:0 14px;margin-bottom:8px}
+html:root .xfr{display:flex;align-items:center;gap:10px;min-height:56px;border-bottom:1px solid var(--line)}
+html:root .xfr:last-child{border-bottom:0}
+html:root .xft{flex:1;min-width:0;min-height:44px;background:none;border:0;padding:8px 0;font:inherit;color:inherit;text-align:start;cursor:pointer}
+html:root .xft b{display:block;font-size:15px;font-weight:500;overflow-wrap:anywhere}
+html:root .xft small{font-size:13px;color:var(--muted)}
+html:root .xfa{font-size:15px;font-weight:600;white-space:nowrap}
+html:root .xfx{flex:none;width:44px;height:44px;margin-inline-end:-8px;border:0;border-radius:999px;background:none;color:var(--muted);display:flex;align-items:center;justify-content:center;cursor:pointer}
+html:root .sheet .btn2.xfadd{width:100%;min-height:44px;background:var(--acc-soft);color:var(--acc-dk);border-color:transparent;font-size:14px}
+html:root .xftot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--muted);background:var(--fill);border-radius:16px;padding:10px 14px;margin-top:8px}
+html:root .xftot b{font-weight:600}
+html:root .xftot.w{background:#F6F0E4;color:#7D6236}
+html:root .xftot.ok{background:#E9F1EC;color:#44705A}
+html:root .xftot.bad{background:var(--red-soft);color:var(--red)}
+html:root .xfn{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -1880,9 +1898,9 @@ html:root .stdot{display:inline-block;width:10px;height:10px;border-radius:50%;m
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=176"></script>
+<script src="api.js?v=177"></script>
 <script>
-const APP_VER = '176';
+const APP_VER = '177';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -3213,7 +3231,7 @@ function ovOpen(html) {
   document.documentElement.classList.add('lock');
   if (top) { const sh = o.querySelector('.sheet'); if (sh) sh.scrollTop = top; }
 }
-function ovClose() { if (typeof camStop === 'function') camStop(); const o = $('#ov'); o.innerHTML = ''; o.classList.remove('on'); document.documentElement.classList.remove('lock'); S.sheet = false; RP.form = null; RP.edit = null; RP.td = null; S.gform = null; }
+function ovClose() { if (typeof camStop === 'function') camStop(); const o = $('#ov'); o.innerHTML = ''; o.classList.remove('on'); document.documentElement.classList.remove('lock'); S.sheet = false; RP.form = null; RP.edit = null; RP.td = null; S.gform = null; S.xe = null; }
 
 async function addProject(from) {
   const inp = $('#pn_new'), err = $('#perr');
@@ -3378,14 +3396,14 @@ function prefetchImgs() {
 
 function invRowHtml(x, showEmp) {
   const st = invSt(x, false), armDel = S.armed === 'inv_' + x.id, give = x.kind === 'give';
-  const meta = [showEmp ? esc(x.ename || (x.emp ? '' : 'أنت')) : '', give ? '' : esc(x.pname || 'عام'), esc(invCatL(x)), x.vendor ? esc(x.vendor) : '', dmyt(x.ts)].filter(Boolean).join(' · ');
+  const meta = [showEmp ? esc(x.ename || (x.emp ? '' : 'أنت')) : '', give ? '' : esc(x.pname || 'عام'), esc(invCatL(x)), xferTag(x), x.vendor ? esc(x.vendor) : '', dmyt(x.ts)].filter(Boolean).join(' · ');
   return `<div class="ivr ${x.status === 'review' ? 'rv' : ''}">
     <div class="th"><span class="tt">${esc(x.desc)}${wBadge(x)}</span><b class="iva ${give ? 'g' : ''}">${M(x.amount, give ? '+' : '')}</b>${invEditBtn(x, 'r')}</div>
     <div class="tm">${meta}${x.status !== 'ok' || give ? ' · <span class="badge ' + st[0] + '">' + st[1] + '</span>' : ''}${x.warrantyUntil ? ' · ضمان حتى ' + dmy(x.warrantyUntil) : ''}${x.taskDeleted ? ' · <span class="tdel">حُذفت مهمتها</span>' : ''}</div>${invFixTag(x)}${agrInvLine(x)}
     ${x.status === 'returned' && x.reason ? `<div class="note bad" style="margin-top:6px">${esc(x.reason)}</div>` : ''}
     ${invPhotosHtml(x, true)}
     ${x.status === 'review' ? `<div class="grid2" style="margin-top:8px"><button class="btn2 cu" onclick="invApprove('${x.id}')">${I('check', 16, 2.5)}اعتمدها</button><button class="btn2 rd" onclick="askInvReturn('${x.id}')">أعدها</button></div>` : ''}
-    <div class="ilinks">${give ? '' : `<button class="lnk dl" onclick="askWarranty('${x.id}')">${x.warrantyUntil ? 'تعديل الضمان' : 'إضافة ضمان'}</button><button class="lnk dl" onclick="openInvD('${x.id}')">طريقة الدفع</button>`}<button class="lnk dl ${armDel ? 'arm' : ''}" onclick="invDel('${x.id}')">${armDel ? 'تأكيد الحذف' : 'حذف'}</button></div>
+    <div class="ilinks">${give ? '' : `<button class="lnk dl" onclick="askWarranty('${x.id}')">${x.warrantyUntil ? 'تعديل الضمان' : 'إضافة ضمان'}</button><button class="lnk dl" onclick="openInvD('${x.id}')">طريقة الدفع</button>`}${x.xfer ? '' : `<button class="lnk dl ${armDel ? 'arm' : ''}" onclick="invDel('${x.id}')">${armDel ? 'تأكيد الحذف' : 'حذف'}</button>`}</div>
   </div>`;
 }
 
@@ -3482,7 +3500,7 @@ async function projMove(id, dir) {
 }
 
 /* الإصدار 106: كشف مشتريات بطاقتي. المعتمدة اللي مدفوعة ببطاقتي، مجمّعة باليوم، وعلى كل وحدة علامة «طابقتها» */
-function cardInv(c) { return c.items.filter(x => x.kind === 'inv' && x.status === 'ok' && x.paidBy === 'card'); }
+function cardInv(c) { return xferGroup(c.items.filter(x => x.kind === 'inv' && x.status === 'ok' && x.paidBy === 'card')); }
 function ymName(mk) { return MONTHS_AR[Number(mk.slice(5, 7)) - 1] + ' ' + mk.slice(0, 4); }
 function renderFinCard(c) {
   /* الإصدار 163: كل بنك مطابقته مع كشفه لحاله. الافتراضي أول بنك عليه مشتريات */
@@ -3505,7 +3523,7 @@ function renderFinCard(c) {
   if (!L.length) return $('#view').innerHTML = h + emptyHtml(un && inM.length ? 'check-check' : 'credit-card', un && inM.length ? 'تمت مطابقة كل مشتريات هذه الفترة' : 'لا توجد مشتريات بالبطاقة في هذه الفترة');
   const days = [], by = {};
   L.forEach(x => { const k = x.ts.slice(0, 10); if (!by[k]) { by[k] = []; days.push(k); } by[k].push(x); });
-  const cdRow = x => `<div class="cdr ${x.matched ? 'on' : ''}"><button class="cdk" aria-pressed="${!!x.matched}" aria-label="${x.matched ? 'طابقتها، اضغط للتراجع' : 'طابقتها'}" onclick="cardMatch('${x.id}',${!x.matched})">${I(x.matched ? 'circle-check' : 'circle', 24, 2)}</button><button class="cdt" onclick="openInvD('${x.id}')"><b>${esc(x.desc)}</b><span class="tm">${[esc(x.ename || 'أنت'), esc(x.pname || 'عام'), t12(x.ts)].filter(Boolean).join(' · ')}</span></button><span class="cda">${M(x.amount, '', 't')}</span></div>`;
+  const cdRow = x => `<div class="cdr ${x.matched ? 'on' : ''}"><button class="cdk" aria-pressed="${!!x.matched}" aria-label="${x.matched ? 'طابقتها، اضغط للتراجع' : 'طابقتها'}" onclick="${x.xg ? `xferMatch('${x.xfer}',${!x.matched})` : `cardMatch('${x.id}',${!x.matched})`}">${I(x.matched ? 'circle-check' : 'circle', 24, 2)}</button><button class="cdt" onclick="${x.xg ? `xferOpen('${x.xfer}')` : `openInvD('${x.id}')`}"><b>${esc(x.desc)}</b><span class="tm">${[esc(x.ename || 'أنت'), esc(x.pname || 'عام'), x.xg ? xferN(x.xg) : '', t12(x.ts)].filter(Boolean).join(' · ')}</span></button><span class="cda">${M(x.amount, '', 't')}</span></div>`;
   /* الإصدار 132: أحدث يوم مفتوح والأقدم مطوي بعدده ومجموعه */
   h += '<div class="fvl">' + days.map((k, i) => i === 0 ? `<div class="dyh"><b>${esc(invDayLabel(k, d.today))}</b><span>${M(sum(by[k]), '', 't')}</span></div><div class="card fxl dyc cdl">${by[k].map(cdRow).join('')}</div>`
     : foldCard('cdd' + k, '', esc(invDayLabel(k, d.today)), (by[k].length === 1 ? 'فاتورة واحدة' : by[k].length === 2 ? 'فاتورتين' : nInv(by[k].length)) + ' · ' + M(sum(by[k]), '', 't') + (by[k].every(x => x.matched) ? ' · <span class="cdall">طابقتها كلها</span>' : ''), `<div class="fxl dyc cdl">${by[k].map(cdRow).join('')}</div>`, false, 'dayf fvd')).join('') + '</div>';
@@ -3941,7 +3959,7 @@ function payWord(x) {
   return '';
 }
 function invDayRow(x, showEmp, noProj) {
-  const st = invSt(x, false), meta = [showEmp ? esc(x.ename || (x.emp ? '' : 'أنت')) : '', noProj ? '' : esc(x.pname || 'عام'), esc(invCatL(x)), x.vendor ? esc(x.vendor) : '', t12(x.ts)].filter(Boolean).join(' · ');
+  const st = invSt(x, false), meta = [showEmp ? esc(x.ename || (x.emp ? '' : 'أنت')) : '', noProj ? '' : esc(x.pname || 'عام'), esc(invCatL(x)), xferTag(x), x.vendor ? esc(x.vendor) : '', t12(x.ts)].filter(Boolean).join(' · ');
   return `<button class="strb" onclick="openInvD('${x.id}')"><div class="str"><span><b style="font-weight:600">${esc(x.desc)}</b><div class="tm">${meta}${payWord(x)}${x.status !== 'ok' ? ' · <span class="badge ' + st[0] + '">' + st[1] + '</span>' : ''}${x.warrantyUntil ? ' · ضمان حتى ' + dmy(x.warrantyUntil) : ''}${x.taskDeleted ? ' · <span class="tdel">حُذفت مهمتها</span>' : ''}${(x.photos || []).length ? `<span class="ic" aria-label="فيها صورة">${I('image', 13)}</span>` : ''}</div>${invFixTag(x)}${x.status === 'returned' && x.reason ? `<div class="tm rsn">${esc(x.reason)}</div>` : ''}</span><b class="iva">${M(x.amount)} ‹</b></div></button>${x.status === 'review' ? `<div class="rvb"><button class="btn2 cu" onclick="invApprove('${x.id}')">${I('check', 16, 2.5)}اعتمدها</button><button class="btn2 rd" onclick="askInvReturn('${x.id}')">أعدها</button></div>` : ''}`;
 }
 function invDaysHtml(list, showEmp, noProj, lim, allLabel, fold) {
@@ -4018,18 +4036,19 @@ function askInvEdit(id, from) {
   if (!invCanEdit(x)) return toastErr('الفاتورة غير موجودة، حدّث الصفحة');
   if (!S.ie || S.ie.id !== id) S.ie = {id: id, from: from || 'd', amount: String(x.amount), desc: x.desc || '', project: x.project || '', vendor: x.vendor || '', cat: x.cat || '', paidBy: x.paidBy || 'cash', bank: x.bank || '', warranty: x.warrantyUntil || '', agr: x.agr || '', emp: x.emp || '', add: []};
   const f = S.ie, ps = (d.projects || []).filter(p => !p.archived || p.id === x.project), e = d.employees.find(v => v.id === x.emp);
+  if (x.xfer) Object.assign(f, {amount: String(x.amount), vendor: x.vendor || '', project: x.project || '', paidBy: x.paidBy || 'card', bank: x.bank || '', emp: '', add: []}); /* 177: المقفل في سطر الحوالة من السطر نفسه دايم، مو من مسودة قديمة */
   ovOpen(`<label class="shh">تعديل الفاتورة</label>
-    <div class="grid2"><input class="qtt" inputmode="decimal" aria-label="المبلغ" placeholder="المبلغ" value="${esc(f.amount)}" oninput="S.ie.amount=this.value;amtPv(this.value,'apv_ie');agrRef()"><input aria-label="${vendLbl(f.cat)}" placeholder="${vendLbl(f.cat)}" value="${esc(f.vendor)}" oninput="S.ie.vendor=this.value"></div>${amtPvHtml(f.amount, 'apv_ie')}
+    ${x.xfer ? `<div class="sub xfn" style="margin-bottom:8px">سطر في حوالة إلى ${esc(x.vendor)} · ${M(x.amount, '', 't')}. المبلغ والمستلم والمشروع والبنك تُعدَّل من «عرض الحوالة كاملة».</div>` : `<div class="grid2"><input class="qtt" inputmode="decimal" aria-label="المبلغ" placeholder="المبلغ" value="${esc(f.amount)}" oninput="S.ie.amount=this.value;amtPv(this.value,'apv_ie');agrRef()"><input aria-label="${vendLbl(f.cat)}" placeholder="${vendLbl(f.cat)}" value="${esc(f.vendor)}" oninput="S.ie.vendor=this.value"></div>${amtPvHtml(f.amount, 'apv_ie')}`}
     <input aria-label="وصف المشتريات" placeholder="وصف المشتريات" value="${esc(f.desc)}" oninput="S.ie.desc=this.value">
-    ${x.task ? `<select aria-label="المشروع" disabled>${ps.map(p => `<option value="${p.id}" ${f.project === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>` : projPick((x.project ? [] : [{id: '', name: 'بدون مشروع'}]).concat(ps), f.project, 'S.ie')}
+    ${x.xfer ? '' : x.task ? `<select aria-label="المشروع" disabled>${ps.map(p => `<option value="${p.id}" ${f.project === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>` : projPick((x.project ? [] : [{id: '', name: 'بدون مشروع'}]).concat(ps), f.project, 'S.ie')}
     ${x.task ? '<div class="sub" style="margin-top:-4px">فاتورة مهمة، مشروعها يتغير من المهمة.</div>' : ''}
     ${catPick(f.cat || '', v => `S.ie.cat='${v}';askInvEdit('${id}')`)}
     ${agrBox('S.ie', id)}
-    ${iePayer(x, f)}
-    ${payChips({emp: f.emp}, f.paidBy, f.bank, (by, bk) => `S.ie.paidBy='${by}';S.ie.bank='${bk}';askInvEdit('${id}')`)}
+    ${x.xfer ? '' : iePayer(x, f)}
+    ${x.xfer ? '' : payChips({emp: f.emp}, f.paidBy, f.bank, (by, bk) => `S.ie.paidBy='${by}';S.ie.bank='${bk}';askInvEdit('${id}')`)}
     <div class="sub" style="margin:6px 0 4px">الضمان حتى (اختياري)</div>
     <div class="iewr"><input type="date" aria-label="الضمان حتى" value="${esc(f.warranty)}" onchange="S.ie.warranty=this.value">${f.warranty ? `<button class="btn2" onclick="S.ie.warranty='';askInvEdit('${id}')">بدون ضمان</button>` : ''}</div>
-    ${ieAttHtml(x)}
+    ${x.xfer ? '' : ieAttHtml(x)}
     ${f.emp !== (x.emp || '') ? '<div class="sub" style="margin-top:8px">يصل الموظف إشعار بنقل الفاتورة.</div>' : e ? `<div class="sub" style="margin-top:8px">يصل ${esc(shortName(e.name))} إشعار بما تغيّر.</div>` : ''}
     <div class="err" id="ieerr"></div>
     <div class="g21"><button class="btn2 cu" id="iebtn" onclick="doInvEdit()">حفظ التعديل</button><button class="btn2" onclick="invEditBack()">إلغاء</button></div>`);
@@ -4119,17 +4138,17 @@ function openInvD(id) {
   const e = d.employees.find(v => v.id === x.emp);
   S.armed = null;
   ovOpen(`<div class="ivd${invCanEdit(x) ? ' wed' : ''}">${invEditBtn(x, 'd')}<h3>${esc(x.desc)}</h3><div class="amt">${M(x.amount, '', 'big')}</div>${invFixTag(x)}
-    <div class="sub">${esc(e ? e.name : 'أنت')} · ${esc(x.pname || 'عام')}${x.vendor ? ' · ' + esc(x.vendor) : ''} · ${dmyt(x.ts)}</div>${agrInvBox(x)}
+    <div class="sub">${esc(e ? e.name : 'أنت')} · ${esc(x.pname || 'عام')}${x.vendor ? ' · ' + esc(x.vendor) : ''} · ${dmyt(x.ts)}</div>${xferBox(x)}${agrInvBox(x)}
     ${x.warrantyUntil ? `<div class="sub" style="margin-top:4px">ضمان حتى ${dmy(x.warrantyUntil)} · ${wLeft(x.warrantyUntil, d.today)[1]}</div>` : ''}
     ${x.taskDeleted ? `<div class="note info" style="margin-top:8px">${I('info', 16)}<div>كانت فاتورة مهمة «${esc(x.desc)}»، والمهمة حُذفت. الفاتورة وسجلّها باقيان.</div></div>` : ''}
     ${x.status === 'review' && x.kind === 'inv' ? `<div class="grid2" style="margin-top:10px"><button class="btn2 cu" onclick="ovClose();invApprove('${id}')">${I('check', 16, 2.5)}اعتمدها</button><button class="btn2 rd" onclick="ovClose();askInvReturn('${id}')">أعدها</button></div>` : ''}
     <div class="pgrid" id="ivdph">${x.photos.map(f => `<div class="pph" data-f="${esc(f)}">جاري التحميل…</div>`).join('')}</div>
-    ${x.kind !== 'inv' ? '' : payChips(x, x.paidBy || 'cash', x.bank || '', (by, bk) => `setPaidBy('${id}','${by}',true,'${bk}')`, true)}
+    ${x.kind !== 'inv' ? '' : x.xfer ? `<div class="sub" style="margin:6px 0">دفعتها من ${esc(cardLbl(x, true))}</div>` : payChips(x, x.paidBy || 'cash', x.bank || '', (by, bk) => `setPaidBy('${id}','${by}',true,'${bk}')`, true)}
     ${x.kind === 'inv' && x.cat === 'sal' && x.salEmp ? salInvNote(x) : x.kind === 'inv' ? catPick(x.cat || '', v => `setInvCat('${id}','${v}')`, 'البند') : ''}
-    ${x.status === 'ok' && x.kind === 'inv' ? '<div class="g2b">' : ''}${x.status === 'ok' && x.kind === 'inv' ? `<button class="btn2" onclick="askInvFix('${id}')">${I('pencil', 15)}تصحيح المبلغ</button>` : ''}
-    <button class="btn2" onclick="askWarranty('${id}')">${x.warrantyUntil ? 'تعديل الضمان' : 'إضافة ضمان'}</button>${x.status === 'ok' && x.kind === 'inv' ? '</div>' : ''}
+    ${x.status === 'ok' && x.kind === 'inv' && !x.xfer ? '<div class="g2b">' : ''}${x.status === 'ok' && x.kind === 'inv' && !x.xfer ? `<button class="btn2" onclick="askInvFix('${id}')">${I('pencil', 15)}تصحيح المبلغ</button>` : ''}
+    <button class="btn2" onclick="askWarranty('${id}')">${x.warrantyUntil ? 'تعديل الضمان' : 'إضافة ضمان'}</button>${x.status === 'ok' && x.kind === 'inv' && !x.xfer ? '</div>' : ''}
     ${astInvBtn(x)}
-    <button class="btn2 rd" id="ivddel" onclick="delInvD('${id}')">حذف الفاتورة</button>
+    ${x.xfer ? '<div class="sub xfn">لتعديل المبلغ أو الحذف: «عرض الحوالة كاملة».</div>' : `<button class="btn2 rd" id="ivddel" onclick="delInvD('${id}')">حذف الفاتورة</button>`}
     <button class="clsb" onclick="ovClose()">إغلاق</button></div>`);
   x.photos.forEach(async f => {
     try {
@@ -4207,8 +4226,9 @@ function askInvAdd() {
   const d = S.data, ps = (d.projects || []).filter(p => !p.archived);
   if (!S.ai) S.ai = {amount: '', vendor: '', cat: '', desc: '', project: S.view === 'fin' && S.fx.proj ? S.fx.proj : '', emp: '', shots: [], wOn: false, w: 0, wc: false};
   const f = S.ai;
+  if (f.mode === 'x') return xfForm('xf'); /* 177: حوالة بتفصيل */
   f.project = pickProj(f.project, ps);
-  ovOpen(`<label class="shh">فاتورة جديدة</label>
+  ovOpen(`<label class="shh">فاتورة جديدة</label>${xfModeSeg('')}
     <div class="grid2"><input class="qtt" inputmode="decimal" placeholder="المبلغ" value="${esc(f.amount)}" oninput="S.ai.amount=this.value;amtPv(this.value,'apv_ai');agrRef()"><input aria-label="${vendLbl(f.cat)}" placeholder="${vendLbl(f.cat)}" value="${esc(f.vendor)}" oninput="S.ai.vendor=this.value"></div>${amtPvHtml(f.amount, 'apv_ai')}
     <input placeholder="وصف المشتريات" value="${esc(f.desc)}" oninput="S.ai.desc=this.value">
     ${projPick(ps, f.project, 'S.ai')}
@@ -4242,6 +4262,166 @@ async function doInvAdd() {
     if (!f.emp && (f.bank || bankDef())) lsSet('tf_bank', f.bank || bankDef()); /* 163 */
     const ae = S.data.__agrErr; S.ai = null; ovClose(); renderAdmin(); if (ae) toastErr('حُفظت الفاتورة، وتعذّر ربطها بالاتفاق'); else toast('تم حفظ الفاتورة');
   } catch (e) { $('#aierr').textContent = e; if (b) { b.disabled = false; b.textContent = 'حفظ'; } }
+}
+/* 177: حوالة بتفصيل. أحوّل لشخص ويشتري للمشروع ويفصّل لي: مبلغ الحوالة والمستلم والمشروع والبنك، وأسطر التفصيل (وصف ومبلغ وبند)، وإيصال الحوالة.
+   كل سطر فاتورة معتمدة باسمي عليها رقم الحوالة (x.xfer)، ومبلغ الحوالة مجموع أسطرها. ما تنحفظ لين المتبقي 0 (قراري)، ومشروع واحد للحوالة.
+   النموذج نفسه للإضافة (S.xf) وللتعديل الكامل (S.xe)، والحماية في القاعدة (xfer_exec والزناد). */
+function xferTag(x) { return x && x.xfer ? '<span class="xtg">حوالة</span>' : ''; }
+function xferLines(xid) { return invList().filter(v => v.xfer === xid).reverse(); }
+function xferTot(L) { return Math.round(L.reduce((a, x) => a + x.amount, 0) * 100) / 100; }
+function xferN(n) { return n === 1 ? 'سطر واحد' : n === 2 ? 'سطران' : n + (n > 10 ? ' سطراً' : ' أسطر'); }
+/* مشتريات البطاقات: أسطر الحوالة سطر واحد بمجموعها (عملية وحدة في كشف البنك) */
+function xferGroup(L) {
+  const by = {}, out = [];
+  L.forEach(x => {
+    if (!x.xfer) return out.push(x);
+    const g = by[x.xfer];
+    if (!g) { out.push(by[x.xfer] = Object.assign({}, x, {desc: 'حوالة إلى ' + (x.vendor || ''), xg: 1})); return; }
+    g.amount = Math.round((g.amount + x.amount) * 100) / 100; g.matched = g.matched && x.matched; g.xg++; if (x.ts < g.ts) g.ts = x.ts;
+  });
+  return out;
+}
+function xferBox(x) {
+  if (!x.xfer) return '';
+  const L = xferLines(x.xfer), t = xferTot(L), o = L.length - 1;
+  return `<div class="agib xfb"><div class="agih">${I('wallet', 16)}<span>سطر في حوالة إلى ${esc(x.vendor)}</span></div>
+    <div class="agig"><div><i>مبلغ الحوالة</i>${M(t, '', 't')}</div><div><i>هذا السطر</i><b>${M(x.amount, '', 't')}</b></div>${o > 0 ? `<div><i>الأسطر الأخرى (${o})</i>${M(Math.round((t - x.amount) * 100) / 100, '', 't')}</div>` : ''}</div>
+    <button class="btn2 agio" onclick="xferOpen('${x.xfer}')">عرض الحوالة كاملة</button></div>`;
+}
+function xferOpen(xid) {
+  const L = xferLines(xid);
+  if (!L.length) return toastErr('الحوالة غير موجودة، حدّث الصفحة');
+  const x = L[0]; S.armed = null; S.xe = null;
+  ovOpen(`<div class="ivd xfv"><h3>حوالة إلى ${esc(x.vendor)}</h3><div class="amt">${M(xferTot(L), '', 'big')}</div>
+    <div class="sub">${esc(x.pname || 'عام')} · ${esc(cardLbl(x, true))} · ${dmyt(x.ts)}${L.every(v => v.matched) ? ' · طابقتها' : ''}</div>
+    <div class="sub" style="margin:12px 0 4px">تفصيل الحوالة (${xferN(L.length)})</div>
+    <div class="xfl">${L.map(l => `<div class="xfr"><button class="xft" onclick="openInvD('${l.id}')"><b>${esc(l.desc)}</b><small>${esc(invCatL(l))}${l.warrantyUntil ? ' · ضمان حتى ' + dmy(l.warrantyUntil) : ''}</small></button><b class="xfa">${M(l.amount, '', 't')}</b></div>`).join('')}</div>
+    <div class="pgrid" id="xfvph">${x.photos.map(f => `<div class="pph" data-f="${esc(f)}">جاري التحميل…</div>`).join('')}</div>
+    <button class="btn2" onclick="xferEdit('${xid}')">${I('pencil', 15)}تعديل الحوالة</button>
+    <button class="btn2 rd" id="xfvdel" onclick="xferDel('${xid}')">حذف الحوالة</button>
+    <button class="clsb" onclick="ovClose()">إغلاق</button></div>`);
+  x.photos.forEach(async f => {
+    try {
+      const u = S.ic[f] && S.ic[f] !== 'loading' ? S.ic[f] : await call('apiInvImgAdmin', BOOT.key, x.id, f);
+      S.ic[f] = u;
+      const el = document.querySelector('#xfvph [data-f="' + f + '"]');
+      if (el) el.outerHTML = isPdfPath(f) ? pdfLink(u, f) : `<img src="${u}" alt="إيصال الحوالة" onclick="showFull('${u}','${f}','إيصال الحوالة')">`;
+    } catch (err) {}
+  });
+}
+async function xferDel(xid) {
+  const b = $('#xfvdel'), n = xferLines(xid).length;
+  if (S.armed !== 'xfv_' + xid) { S.armed = 'xfv_' + xid; if (b) { b.textContent = 'تُحذف الحوالة بكل أسطرها (' + xferN(n) + ')، اضغط مرة ثانية للتأكيد'; b.classList.add('arm'); } return; }
+  try { S.data = await call('apiXfer', BOOT.key, 'del', {id: xid}); S.armed = null; ovClose(); renderAdmin(); toast('حُذفت الحوالة، وأسطرها في المحذوفات فواتير مستقلة'); }
+  catch (e) { S.armed = null; toastErr(e); }
+}
+async function xferMatch(xid, on) {
+  if (S.busyM) return; S.busyM = true;
+  try { S.data = await call('apiXfer', BOOT.key, 'match', {id: xid, on: !!on}); renderAdmin(); }
+  catch (e) { toastErr(e); }
+  S.busyM = false;
+}
+function xferEdit(xid) {
+  const L = xferLines(xid);
+  if (!L.length) return toastErr('الحوالة غير موجودة، حدّث الصفحة');
+  const x = L[0];
+  S.xe = {id: xid, first: x.id, amount: String(xferTot(L)), to: x.vendor || '', project: x.project || '', project0: x.project || '', bank: x.bank || '', lines: L.map(l => ({id: l.id, desc: l.desc || '', cat: l.cat || '', amount: l.amount})), shots: [], keep: (x.photos || []).slice(), ed: null};
+  S.xe.sig0 = xfSig(S.xe);
+  xfForm('xe');
+}
+function xfNew() { return {id: '', amount: '', to: '', project: S.view === 'fin' && S.fx.proj ? S.fx.proj : '', bank: '', lines: [], shots: [], keep: [], ed: null}; }
+function xfModeSeg(m) { return `<div class="segc xfm" role="group" aria-label="نوع الإضافة"><button class="${m ? '' : 'on'}" aria-pressed="${!m}" onclick="xfMode('')">فاتورة</button><button class="${m ? 'on' : ''}" aria-pressed="${!!m}" onclick="xfMode('x')">حوالة</button></div>`; }
+function xfMode(m) { if (!S.ai) return askInvAdd(); if ((S.ai.mode || '') === m) return; S.ai.mode = m; askInvAdd(); }
+function xfSig(f) { return JSON.stringify([f.amount, f.to, f.project, f.bank, f.lines, f.shots.length, f.ed]); }
+function xfSum(f) { return Math.round(f.lines.reduce((a, l) => a + (API.parseAmt(l.amount) || 0), 0) * 100) / 100; }
+function xfLeft(f) { const t = API.parseAmt(f.amount); return t > 0 ? Math.round((t - xfSum(f)) * 100) / 100 : null; }
+function xfTotHtml(f) {
+  const t = API.parseAmt(f.amount), sum = xfSum(f), left = xfLeft(f);
+  if (!(t > 0)) return '<div class="xftot">اكتب مبلغ الحوالة ثم أضف أسطر التفصيل.</div>';
+  if (!f.lines.length) return `<div class="xftot">لم يُفصَّل شيء بعد من ${M(t, '', 't')}</div>`;
+  return `<div class="xftot ${left === 0 ? 'ok' : left > 0 ? 'w' : 'bad'}"><span>المفصّل <b>${M(sum, '', 't')}</b> من ${M(t, '', 't')}</span><span>${left === 0 ? 'مطابق' : (left > 0 ? 'المتبقي ' : 'زائد ') + `<b>${M(Math.abs(left), '', 't')}</b>`}</span></div>`;
+}
+function xfTot(st) { const f = S[st], el = $('#xftot'), b = $('#xfbtn'), h = $('#xfhint'), ok = !!(f && f.lines.length && xfLeft(f) === 0); if (!f || !el) return; el.innerHTML = xfTotHtml(f); if (b) b.disabled = !ok; if (h) h.hidden = ok; }
+function xfForm(st) {
+  const d = S.data;
+  if (!S[st]) { if (st !== 'xf') return ovClose(); S.xf = xfNew(); }
+  const f = S[st], ed = !!f.id, ps = (d.projects || []).filter(p => !p.archived || (ed && p.id === f.project0));
+  if (f.ed) return xfLineForm(st);
+  f.project = pickProj(f.project, ps);
+  const bl = bankList(), bk = f.bank || bankDef(), nA = f.keep.length + f.shots.length, okSave = f.lines.length && xfLeft(f) === 0;
+  ovOpen(`<label class="shh">${ed ? 'تعديل الحوالة' : 'حوالة جديدة'}</label>${ed ? '' : xfModeSeg('x')}
+    <div class="grid2"><input class="qtt" inputmode="decimal" aria-label="مبلغ الحوالة" placeholder="مبلغ الحوالة" value="${esc(f.amount)}" oninput="S.${st}.amount=this.value;amtPv(this.value,'apv_xf');xfTot('${st}')"><input aria-label="المستلم" placeholder="المستلم" value="${esc(f.to)}" oninput="S.${st}.to=this.value"></div>${amtPvHtml(f.amount, 'apv_xf')}
+    ${projPick(ps, f.project, 'S.' + st)}
+    ${bl.length > 1 ? `<div class="sub" style="margin:6px 0 4px">من أي بنك؟</div><div class="segc wr xfbk" role="group" aria-label="من أي بنك؟">${bl.map(b => `<button class="${bk === b.id ? 'on' : ''}" aria-pressed="${bk === b.id}" onclick="S.${st}.bank='${b.id}';chipOn(this)">${esc(b.name)}</button>`).join('')}</div>` : bl.length ? `<div class="sub" style="margin:6px 0">من ${esc(bl[0].name)}</div>` : ''}
+    <div class="sub" style="margin:8px 0 4px">تفصيل الحوالة</div>
+    ${f.lines.length ? `<div class="xfl">${f.lines.map((l, i) => `<div class="xfr"><button class="xft" onclick="xfLineEd('${st}',${i})"><b>${esc(l.desc)}</b><small>${esc(catName(l.cat))}</small></button><b class="xfa">${M(API.parseAmt(l.amount), '', 't')}</b><button class="xfx" aria-label="حذف السطر" onclick="S.${st}.lines.splice(${i},1);xfForm('${st}')">${I('x', 14, 2.5)}</button></div>`).join('')}</div>` : ''}
+    <button class="btn2 xfadd" onclick="xfLineEd('${st}',-1)">${I('plus', 16, 2.5)}إضافة سطر</button>
+    <div id="xftot">${xfTotHtml(f)}</div>
+    <div class="sub" style="margin:10px 0 4px">إيصال الحوالة${ed ? '' : ' (إجباري)'}</div>
+    <div class="shots" id="xfph">${f.keep.map(p => `<div class="shot${isPdfPath(p) ? ' pdf' : ''}" data-f="${esc(p)}">${ieTile(p)}</div>`).join('')}${f.shots.map((s, i) => shotTile(s, `S.${st}.shots.splice(${i},1);xfForm('${st}')`, 'إيصال الحوالة')).join('')}
+    ${nA < 3 ? `<label class="madd">${I('paperclip', 20)}إرفاق إيصال<input type="file" accept="${ACC_INV}" multiple style="display:none" onchange="pickXf(this,'${st}')"></label>` : ''}</div>
+    <div class="sub" style="margin-top:8px">${ed ? 'السطر الذي تحذفه يذهب إلى المحذوفات فاتورةً مستقلة. والإيصال الحالي لا يُحذف.' : 'يُحفظ كل سطر فاتورة معتمدة مربوطة بهذه الحوالة.'}</div>
+    <div class="err" id="xferr"></div>
+    <div class="g21"><button class="btn2 cu" id="xfbtn" ${okSave ? '' : 'disabled'} onclick="doXfSave('${st}')">${ed ? 'حفظ التعديل' : 'حفظ'}</button><button class="btn2" onclick="${ed ? `xferOpen('${f.id}')` : 'ovClose()'}">إلغاء</button></div>
+    <div class="sub xfn" id="xfhint" style="margin-top:6px"${okSave ? ' hidden' : ''}>يتفعّل «${ed ? 'حفظ التعديل' : 'حفظ'}» عندما يصبح المتبقي 0.</div>`);
+  if (ed) f.keep.filter(p => !isPdfPath(p) && !S.ic[p]).forEach(async p => {
+    S.ic[p] = 'loading';
+    try { S.ic[p] = await call('apiInvImgAdmin', BOOT.key, f.first, p); } catch (e) { delete S.ic[p]; return; }
+    const el = document.querySelector('#xfph [data-f="' + p + '"]'); if (el) el.innerHTML = ieTile(p);
+  });
+}
+async function pickXf(input, st) {
+  const files = Array.from(input.files || []); input.value = '';
+  const f = S[st]; if (!f) return;
+  for (const v of files) { if (f.keep.length + f.shots.length >= 3) { toastErr('الحد 3 مرفقات للحوالة'); break; } try { f.shots.push(await shotFrom(v)); } catch (e) { toastErr(e); } }
+  const b = $('#xfbtn');
+  if (S[st] === f && !f.ed && $('#xftot') && !(b && b.textContent === 'جاري الحفظ…')) xfForm(st);
+}
+function xfLineEd(st, i) {
+  const f = S[st], l = i >= 0 ? f.lines[i] : null, left = xfLeft(f);
+  if (!l && f.lines.length >= 30) return toastErr('الحد 30 سطراً للحوالة');
+  f.ed = {i: i, desc: l ? l.desc : '', cat: l ? l.cat : '', amount: l ? String(l.amount) : (left > 0 ? String(left) : ''), auto: !l && left > 0};
+  xfForm(st);
+}
+function xfLineForm(st) {
+  const e = S[st].ed;
+  ovOpen(`<label class="shh">${e.i >= 0 ? 'تعديل السطر' : 'سطر في الحوالة'}</label>
+    <input aria-label="وصف المشتريات" placeholder="وصف المشتريات" value="${esc(e.desc)}" oninput="S.${st}.ed.desc=this.value">
+    <input class="qtt" inputmode="decimal" aria-label="المبلغ" placeholder="المبلغ" value="${esc(e.amount)}" oninput="S.${st}.ed.amount=this.value;amtPv(this.value,'apv_xl')">${amtPvHtml(e.amount, 'apv_xl')}
+    ${e.auto ? '<div class="sub" style="margin-top:4px">المبلغ مملوء بالمتبقي من الحوالة، ويمكن تغييره.</div>' : ''}
+    ${catPick(e.cat || '', v => `S.${st}.ed.cat='${v}';xfForm('${st}')`)}
+    <div class="err" id="xlerr"></div>
+    <div class="g21"><button class="btn2 cu" id="xlbtn" onclick="xfLineSave('${st}')">${e.i >= 0 ? 'حفظ' : 'إضافة'}</button><button class="btn2" onclick="S.${st}.ed=null;xfForm('${st}')">إلغاء</button></div>`);
+}
+function xfLineSave(st) {
+  const f = S[st], e = f.ed, n = API.parseAmt(e.amount), err = m => { $('#xlerr').textContent = m; };
+  if (!String(e.desc || '').trim()) return err('اكتب وصف المشتريات');
+  if (!(n > 0)) return err('اكتب المبلغ');
+  if (!e.cat) return err('اختر البند');
+  const l = {id: e.i >= 0 ? (f.lines[e.i].id || '') : '', desc: String(e.desc).trim(), cat: e.cat, amount: n};
+  if (e.i >= 0) f.lines[e.i] = l; else f.lines.push(l);
+  f.ed = null; xfForm(st);
+}
+async function doXfSave(st) {
+  const f = S[st], b = $('#xfbtn'), err = m => { $('#xferr').textContent = m; };
+  if (!f) return;
+  if (!(API.parseAmt(f.amount) > 0)) return err('اكتب مبلغ الحوالة');
+  if (!String(f.to || '').trim()) return err('اكتب اسم المستلم');
+  if (!f.project) return err('اختر المشروع');
+  if (!f.lines.length) return err('أضف سطراً واحداً على الأقل في تفصيل الحوالة');
+  if (xfLeft(f) !== 0) return err('مجموع التفصيل لا يساوي مبلغ الحوالة');
+  if (!f.keep.length && !f.shots.length) return err('أرفق إيصال الحوالة');
+  if (b && b.disabled) return;
+  if (b) { b.disabled = true; b.textContent = 'جاري الحفظ…'; }
+  f.busy = true;
+  const bank = f.bank || bankDef(), ms = 120000 + Math.round(f.shots.reduce((n, d) => n + (d && d.pdf ? d.pdf.size : String(d || '').length * 0.75), 0) / 1048576 * 15000);
+  try {
+    S.data = await callT(ms, 'apiXfer', BOOT.key, f.id ? 'upd' : 'add', {id: f.id, amount: f.amount, to: f.to, project: f.project, bank: bank, lines: f.lines}, f.shots);
+    if (!f.id && bank) lsSet('tf_bank', bank);
+    S[st] = null; S.ie = null; if (st === 'xf') S.ai = null;
+    ovClose(); renderAdmin();
+    if (f.id) { xferOpen(f.id); toast('تم حفظ التعديل'); } else toast('تم حفظ الحوالة');
+  } catch (e) { f.busy = false; err(e && e.message || e); if (b) { b.disabled = false; b.textContent = f.id ? 'حفظ التعديل' : 'حفظ'; } }
 }
 function askSdad(empId, amt) {
   const e = S.data.employees.find(x => x.id === empId);
@@ -6491,6 +6671,8 @@ function ovGuard() {
   if (td && !td.busy && (td.files.length || String(td.note || '').trim())) { rpLeaveAsk('لم يُحفظ توثيق الإنجاز، وستضيع الصور والملاحظة عند الخروج.'); return true; }
   const gf = S.gform; /* 155: نموذج التوجيه نافذة، فما يضيع اللي انكتب بلمسة */
   if (gf && !gf.busy && (String(gf.title || '').trim() || gf.points.some(x => String(x || '').trim()))) { rpLeaveAsk('لم يُرسل التوجيه، وسيضيع ما كتبته عند الخروج.'); return true; }
+  const xe = S.xe; /* 177: تعديل الحوالة ما له مسودة، فما يضيع بلمسة */
+  if (xe && !xe.busy && xfSig(xe) !== xe.sig0) { rpLeaveAsk('لم تُحفظ التعديلات على الحوالة، وستضيع عند الخروج.'); return true; }
   return false;
 }
 function ovTryClose() { if (ovGuard()) return; ovClose(); }

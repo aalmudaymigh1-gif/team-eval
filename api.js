@@ -623,7 +623,7 @@
       pname: x.project ? (pmap[x.project] || '') : '', nph: x.photos.length, photos: x.photos, status: x.status, reason: x.reason,
       method: x.method || '', warrantyUntil: x.warrantyUntil || '', vendor: x.vendor || '', cat: x.cat || '', salEmp: x.cat === 'sal' ? (x.salEmp || '') : '', task: x.task || '', taskDeleted: !!x.taskDeleted,
       paidBy: ['card', 'own', 'ret'].indexOf(x.paidBy) >= 0 ? x.paidBy : 'cash', oldAmount: x.oldAmount == null ? null : Number(x.oldAmount), agr: AGRMAP[x.id] || '' /* 145 */,
-      bank: x.paidBy === 'card' ? String(x.bank || '') : '', bankName: x.paidBy === 'card' ? String(x.bankName || '') : '' /* 163 */ };
+      bank: x.paidBy === 'card' ? String(x.bank || '') : '', bankName: x.paidBy === 'card' ? String(x.bankName || '') : '' /* 163 */, xfer: String(x.xfer || '') /* 177: رقم الحوالة لسطرها */ };
   }
 
   function empPayload_(emp) {
@@ -1213,6 +1213,40 @@
       const nw = RAW.invoices.filter(v => !before.has(v.id) && v.kind === 'inv' && v.project === x.project && Math.abs(v.amount - amount) < 0.005)[0];
       if (!nw) { out.__agrErr = 'لم تُربط الفاتورة بالاتفاق'; return out; }
       return agrAfter_(out, { k: k }, nw.id, x.agr, adminPayload_);
+    },
+    /* 177: حوالة بتفصيل (xfer_exec): add إضافة · upd تعديل كامل · del حذف كل الأسطر · match مطابقة كشف البنك. الإيصال ينرفع قبل الحفظ */
+    async apiXfer(k, op, x, dataUrls) {
+      x = x || {};
+      if (!RAW || CRED.k !== k) await loadAdmin(k);
+      let a, paths = [];
+      if (op === 'match') a = { id: String(x.id || ''), on: !!x.on };
+      else if (op === 'del') a = { id: String(x.id || '') };
+      else if (op === 'add' || op === 'upd') {
+        const amount = parseAmt_(x.amount), to = String(x.to || '').replace(/\s+/g, ' ').trim().slice(0, 100);
+        if (!(amount > 0) || amount > 1000000) throw new Error('اكتب مبلغ الحوالة');
+        if (!to) throw new Error('اكتب اسم المستلم');
+        if (!String(x.project || '')) throw new Error('اختر المشروع');
+        const lines = (Array.isArray(x.lines) ? x.lines : []).map(l => ({ id: op === 'upd' ? String(l.id || '') : '', desc: String(l.desc || '').trim().slice(0, 200), cat: String(l.cat || ''), amount: parseAmt_(l.amount) }));
+        if (!lines.length) throw new Error('أضف سطراً واحداً على الأقل في تفصيل الحوالة');
+        if (lines.length > 30) throw new Error('الحد 30 سطراً للحوالة');
+        lines.forEach((l, i) => {
+          if (!l.desc) throw new Error('اكتب وصف المشتريات في السطر ' + (i + 1));
+          if (!(l.amount > 0) || l.amount > 1000000) throw new Error('اكتب المبلغ في السطر ' + (i + 1));
+          if (!l.cat || l.cat === 'sal' || INV_CAT_OK_.indexOf(l.cat) < 0) throw new Error('اختر البند في السطر ' + (i + 1));
+          l.amount = String(Math.round(l.amount * 100) / 100);
+        });
+        if (Math.abs(lines.reduce((n, l) => n + Number(l.amount), 0) - amount) > 0.004) throw new Error('مجموع التفصيل لا يساوي مبلغ الحوالة');
+        const list = (dataUrls || []).slice(0, 3);
+        if (op === 'add' && !list.length) throw new Error('أرفق إيصال الحوالة');
+        for (const d of list) paths.push(d && d.pdf ? await pdfUp_(k, '', d.pdf) : await API.apiUploadImg(k, d));
+        a = { id: op === 'upd' ? String(x.id || '') : '', amount: String(Math.round(amount * 100) / 100), to: to, project: String(x.project), bank: String(x.bank || ''), lines: lines };
+      } else throw new Error('عملية غير معروفة');
+      /* رقم الطلب (للإضافة والتعديل) على محتوى الحوالة بدون مسارات الصور: إعادة المحاولة بعد انقطاع ما تكرر الحوالة حتى لو انرفع الإيصال من جديد */
+      const r = op === 'add' ? await withRid(v => rpc('xfer_exec', { k: k, op: 'add', a: Object.assign({}, v, { photos: paths }) }), 'xfer_add', a)
+        : op === 'upd' ? await withRid(v => rpc('xfer_exec', { k: k, op: 'upd', a: paths.length ? Object.assign({}, v, { addPhotos: paths }) : v }), 'xfer_upd', a)
+        : await rpc('xfer_exec', { k: k, op: op, a: a });
+      /* لو انحفظت وفشل تحديث البيانات بعدها ما يطلع خطأ (وإلا إعادة المحاولة تكرر الحوالة): ترجع __stale مثل باقي العمليات */
+      return reloadAdmin(k, r);
     },
     async apiInvEdit(k, id, x) {
       const n = cleanAmount_(x.amount);
