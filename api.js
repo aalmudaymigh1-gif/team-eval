@@ -495,7 +495,7 @@
   function invNeed_(x) {
     const c = INV_CAT_OK_.indexOf(String(x.cat || '')) >= 0 ? String(x.cat) : '';
     if (!c) throw new Error('اختر البند');
-    if (c !== 'sal' && !String(x.vendor || '').trim()) throw new Error(c === 'wage' ? 'اكتب اسم العامل أو المقاول' : 'اكتب اسم المحل');
+    if (c !== 'sal' && !String(x.vendor || '').trim()) throw new Error(c === 'wage' ? 'اكتب اسم المقاول أو الفني' : 'اكتب اسم المحل');
   }
   function cleanAmount_(v) {
     const n = parseAmt_(v);

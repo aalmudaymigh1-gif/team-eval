@@ -1883,9 +1883,9 @@ html:root .rpph span{width:50px;text-align:center}
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=182"></script>
+<script src="api.js?v=183"></script>
 <script>
-const APP_VER = '182';
+const APP_VER = '183';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -2086,7 +2086,7 @@ function attCardHtml(d, isPreview) { return attCardHtml0(d, isPreview) + (d.atte
 function violHtml(d) {
   const v = d.viol || [], n = v.length, me = BOOT.page === 'emp' && !S.empPreview;
   if (!n) return '';
-  const tl = n === 1 ? 'تم رصد مخالفة' : n === 2 ? 'تم رصد مخالفتين' : 'تم رصد ' + n + (n <= 10 ? ' مخالفات' : ' مخالفة');
+  const tl = n === 1 ? 'تم رصد تقصير' : n === 2 ? 'تم رصد تقصيرين' : 'تم رصد ' + n + (n <= 10 ? ' حالات تقصير' : ' حالة تقصير');
   return `<div class="note bad" style="margin-top:8px"><div style="flex:1"><b>${tl}</b> · <span>اليوم</span>${v.map(x => `<div class="vl"><b>${esc(critL(x.crit))}</b>${x.note ? ' — ' + esc(x.note).replace(/\n/g, '<br>') : ''}${lgPh(x.photos)}</div>`).join('')}${me ? `<button class="ackb attok" onclick="violSeen(this)">${I('check', 16, 2.5)}فهمت</button>` : ''}</div></div>`;
 }
 async function violSeen(btn) {
@@ -2711,7 +2711,7 @@ const RN_MAX = 3;
 function rnPhTx(n) { return n === 1 ? 'مرفق: صورة واحدة' : n === 2 ? 'مرفق: صورتان' : 'مرفق: ' + n + ' صور'; }
 function rnPhHtml(c, i) {
   const l = S.rnp[c] || [];
-  return l.length ? `<div class="rnpw">${l.map((u, k) => `<span class="rnt"><img src="${u}" alt="صورة المخالفة"><button onclick="rnPhDel(${i},${k})" aria-label="حذف الصورة">${I('x', 14, 2.5)}</button></span>`).join('')}</div>` : '';
+  return l.length ? `<div class="rnpw">${l.map((u, k) => `<span class="rnt"><img src="${u}" alt="صورة التقصير"><button onclick="rnPhDel(${i},${k})" aria-label="حذف الصورة">${I('x', 14, 2.5)}</button></span>`).join('')}</div>` : '';
 }
 function rnPhDel(i, k) { const c = S.data.criteria[i].n; (S.rnp[c] || []).splice(k, 1); renderRec(); }
 function rnPhAsk(i) {
@@ -2735,7 +2735,7 @@ function fldA11y(root) {
 }
 new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) { if (n.classList && n.classList.contains('field')) fldA11y(n.parentElement || n); else fldA11y(n); } }).observe(document.documentElement, {childList: true, subtree: true});
 /* 174: مصغّرات صور المخالفة في المواقف وبطاقة مخالفات اليوم. الرابط الموقّع من API.cachedUrl، واللي ما تحمّل ينطلب دفعة وحدة بعد الرسم */
-function lgImg(p, u) { return `<img src="${esc(u)}" alt="صورة المخالفة" onclick="event.stopPropagation();showFull(this.src,'${esc(p)}','صورة المخالفة')">`; }
+function lgImg(p, u) { return `<img src="${esc(u)}" alt="صورة التقصير" onclick="event.stopPropagation();showFull(this.src,'${esc(p)}','صورة التقصير')">`; }
 function lgPh(ps) {
   ps = ps || []; if (!ps.length) return '';
   if (ps.some(p => !API.cachedUrl(p))) lgLoadSoon();
@@ -2792,8 +2792,8 @@ function save() {
     return `<span class="cfi">${esc(critL(c))}${dup ? (c === FOL && fnt ? ' <small>(مسجّلة اليوم، يُضاف إليها)</small>' : ' <small>(مسجّل اليوم، لا يتكرر)</small>') : ''}${why && !(dup && c !== FOL) ? `<span class="cfr">${esc(why).replace(/\n/g, '<br>')}</span>` : ''}${!dup && c !== FOL && (S.rnp[c] || []).length ? `<span class="cfr">${rnPhTx(S.rnp[c].length)}</span>` : ''}</span>`;
   });
   const row = (l, v, cls) => `<div class="cfv"><span>${l}</span><b class="${cls || ''}">${v}</b></div>`;
-  ovOpen(`<label class="shh">تأكيد إصدار المخالفة</label>
-    <div class="sub" style="margin:-6px 0 6px">بعد التأكيد توصله المخالفة فورًا</div>
+  ovOpen(`<label class="shh">تأكيد تسجيل التقصير</label>
+    <div class="sub" style="margin:-6px 0 6px">بعد التأكيد يصله التقصير فورًا</div>
     ${row('الموظف', esc(e.name))}${row('اليوم', esc(dayLabel(S.date)))}${row(S.misses.length > 1 ? 'المعايير' : 'المعيار', crit.join(''))}
     ${S.star ? row('موقف مميز', esc(S.starNote.trim()) + (e.track ? '' : ' · ' + M(st.star, '+', 't')), 'nw') : ''}
     ${e.track ? row('الخصم', 'متابعة فقط') : row('الخصم', ded ? M(ded, '', 't') : 'بدون خصم جديد', ded ? 'neg' : '')}
@@ -2817,7 +2817,7 @@ async function doSave(dt) {
     S.misses = []; S.rn = {}; S.rnp = {}; S.star = false; S.starNote = ''; S.note = ''; folReset(); S.dateMode = 'today'; S.date = S.data.today;
     S.busy = false;
     renderAdmin();
-    toast((res.appended ? 'أُضيف إلى مخالفة اليوم عند ' + name : 'تم الحفظ لـ ' + name) + (res.skipped ? ' (' + res.skipped + ' مسجّل اليوم مسبقاً)' : '') + (res.carry ? ' · يُحتسب في حافز ' + res.carry : ''), undoLast);
+    toast((res.appended ? 'أُضيف إلى تقصير اليوم عند ' + name : 'تم الحفظ لـ ' + name) + (res.skipped ? ' (' + res.skipped + ' مسجّل اليوم مسبقاً)' : '') + (res.carry ? ' · يُحتسب في حافز ' + res.carry : ''), undoLast);
   } catch (e) {
     S.busy = false; renderRec(); $('#err').textContent = e;
   }
@@ -3385,7 +3385,7 @@ function invRowHtml(x, showEmp) {
   const meta = [showEmp ? esc(x.ename || (x.emp ? '' : 'أنت')) : '', give ? '' : esc(x.pname || 'عام'), esc(invCatL(x)), xferTag(x), x.vendor ? esc(x.vendor) : '', dmyt(x.ts)].filter(Boolean).join(' · ');
   return `<div class="ivr ${x.status === 'review' ? 'rv' : ''}">
     <div class="th"><span class="tt">${esc(x.desc)}${wBadge(x)}</span><b class="iva ${give ? 'g' : ''}">${M(x.amount, give ? '+' : '')}</b>${invEditBtn(x, 'r')}</div>
-    <div class="tm">${meta}${x.status !== 'ok' || give ? ' · <span class="badge ' + st[0] + '">' + st[1] + '</span>' : ''}${x.warrantyUntil ? ' · ضمان حتى ' + dmy(x.warrantyUntil) : ''}${x.taskDeleted ? ' · <span class="tdel">حُذفت مهمتها</span>' : ''}</div>${invFixTag(x)}${agrInvLine(x)}
+    <div class="tm">${meta}${x.status !== 'ok' || give ? ' · <span class="badge ' + st[0] + '">' + st[1] + '</span>' : ''}${x.warrantyUntil ? ' · ضمان حتى ' + dmy(x.warrantyUntil) : ''}${x.taskDeleted ? ' · <span class="tdel">حُذف عملها</span>' : ''}</div>${invFixTag(x)}${agrInvLine(x)}
     ${x.status === 'returned' && x.reason ? `<div class="note bad" style="margin-top:6px">${esc(x.reason)}</div>` : ''}
     ${invPhotosHtml(x, true)}
     ${x.status === 'review' ? `<div class="grid2" style="margin-top:8px"><button class="btn2 cu" onclick="invApprove('${x.id}')">${I('check', 16, 2.5)}اعتمدها</button><button class="btn2 rd" onclick="askInvReturn('${x.id}')">أعدها</button></div>` : ''}
@@ -3706,7 +3706,7 @@ function agrBoxIn(st, invId) {
   if (!l.length) return '';
   const cur = agrCur(f), n = API.parseAmt(f.amount), over = cur ? Math.round((n - agrRoom(cur, invId)) * 100) / 100 : 0;
   return `<div class="sub" style="margin:4px 0 -2px">تخص أي اتفاق؟</div><div class="segc wr icat iagr" role="group" aria-label="تخص أي اتفاق؟">${l.map(a => `<button class="${cur === a ? 'on' : ''}" aria-pressed="${cur === a}" onclick="agrSet('${st}','${a.id}')"><span>${esc(agrShort(a))}</span> <span>المتبقي ${agrN(Math.max(agrRoom(a, invId), 0))} ريال</span></button>`).join('')}<button class="${cur ? '' : 'on'}" aria-pressed="${!cur}" onclick="agrSet('${st}','')">بدون اتفاق</button></div>`
-    + (cur && n > 0 && over > 0 ? `<div class="sub agw" role="status"><span>المبلغ أكثر من المتبقي له بـ ${agrN(over)} ريال</span>${BOOT.page === 'emp' ? ' · <span>يُرسل ويحتاج موافقة المدير العام</span>' : ''}</div>` : '');
+    + (cur && n > 0 && over > 0 ? `<div class="sub agw" role="status"><span>المبلغ أكثر من المتبقي له بـ ${agrN(over)} ريال</span>${BOOT.page === 'emp' ? ' · <span>يُرسل ويحتاج اعتماد المدير العام</span>' : ''}</div>` : '');
 }
 function agrBox(st, invId) { return `<div id="agrbx" data-st="${st}" data-inv="${esc(invId || '')}">${agrBoxIn(st, invId)}</div>`; }
 function agrRef() { const el = document.getElementById('agrbx'); if (el) el.innerHTML = agrBoxIn(el.dataset.st, el.dataset.inv); }
@@ -4114,7 +4114,7 @@ function payWord(x) {
 }
 function invDayRow(x, showEmp, noProj) {
   const st = invSt(x, false), meta = [showEmp ? esc(x.ename || (x.emp ? '' : 'أنت')) : '', noProj ? '' : esc(x.pname || 'عام'), esc(invCatL(x)), xferTag(x), x.vendor ? esc(x.vendor) : '', t12(x.ts)].filter(Boolean).join(' · ');
-  return `<button class="strb" onclick="openInvD('${x.id}')"><div class="str"><span><b style="font-weight:600">${esc(x.desc)}</b><div class="tm">${meta}${payWord(x)}${x.status !== 'ok' ? ' · <span class="badge ' + st[0] + '">' + st[1] + '</span>' : ''}${x.warrantyUntil ? ' · ضمان حتى ' + dmy(x.warrantyUntil) : ''}${x.taskDeleted ? ' · <span class="tdel">حُذفت مهمتها</span>' : ''}${(x.photos || []).length ? `<span class="ic" aria-label="فيها صورة">${I('image', 13)}</span>` : ''}</div>${invFixTag(x)}${x.status === 'returned' && x.reason ? `<div class="tm rsn">${esc(x.reason)}</div>` : ''}</span><b class="iva">${M(x.amount)} ‹</b></div></button>${x.status === 'review' ? `<div class="rvb"><button class="btn2 cu" onclick="invApprove('${x.id}')">${I('check', 16, 2.5)}اعتمدها</button><button class="btn2 rd" onclick="askInvReturn('${x.id}')">أعدها</button></div>` : ''}`;
+  return `<button class="strb" onclick="openInvD('${x.id}')"><div class="str"><span><b style="font-weight:600">${esc(x.desc)}</b><div class="tm">${meta}${payWord(x)}${x.status !== 'ok' ? ' · <span class="badge ' + st[0] + '">' + st[1] + '</span>' : ''}${x.warrantyUntil ? ' · ضمان حتى ' + dmy(x.warrantyUntil) : ''}${x.taskDeleted ? ' · <span class="tdel">حُذف عملها</span>' : ''}${(x.photos || []).length ? `<span class="ic" aria-label="فيها صورة">${I('image', 13)}</span>` : ''}</div>${invFixTag(x)}${x.status === 'returned' && x.reason ? `<div class="tm rsn">${esc(x.reason)}</div>` : ''}</span><b class="iva">${M(x.amount)} ‹</b></div></button>${x.status === 'review' ? `<div class="rvb"><button class="btn2 cu" onclick="invApprove('${x.id}')">${I('check', 16, 2.5)}اعتمدها</button><button class="btn2 rd" onclick="askInvReturn('${x.id}')">أعدها</button></div>` : ''}`;
 }
 function invDaysHtml(list, showEmp, noProj, lim, allLabel, fold) {
   const d = S.data, L = list.slice().sort((a, b) => a.ts < b.ts ? 1 : a.ts > b.ts ? -1 : 0), days = [], by = {};
@@ -4159,8 +4159,8 @@ function catPick(cur, on, lab, sal) {
   return `<div class="sub" style="margin:4px 0 -2px">${lab || 'البند'}</div><div class="segc wr icat">${(sal ? INV_CATS.concat([SAL_CAT]) : INV_CATS).map(o => `<button class="${cur === o[0] ? 'on' : ''}" aria-pressed="${cur === o[0]}"${cur === o[0] ? '' : ` onclick="${on(o[0])}"`}>${o[1]}</button>`).join('')}</div>`;
 }
 /* 168: اسم المحل إجباري، وفي «أجور» المستلم، و«راتب موظف» بدونه (الموظف مختار) */
-function vendLbl(c) { return c === 'wage' ? 'العامل أو المقاول' : 'اسم المحل'; }
-function invNeedErr(f) { return !f.cat ? 'اختر البند' : f.cat !== 'sal' && !String(f.vendor || '').trim() ? (f.cat === 'wage' ? 'اكتب اسم العامل أو المقاول' : 'اكتب اسم المحل') : ''; }
+function vendLbl(c) { return c === 'wage' ? 'المقاول أو الفني' : 'اسم المحل'; }
+function invNeedErr(f) { return !f.cat ? 'اختر البند' : f.cat !== 'sal' && !String(f.vendor || '').trim() ? (f.cat === 'wage' ? 'اكتب اسم المقاول أو الفني' : 'اكتب اسم المحل') : ''; }
 async function setInvCat(id, c) {
   try { S.data = await call('apiInvCat', BOOT.key, id, c); renderAdmin(); openInvD(id); toast('البند: ' + catName(c)); }
   catch (e) { toastErr(e); }
@@ -4195,7 +4195,7 @@ function askInvEdit(id, from) {
     ${x.xfer ? `<div class="sub xfn" style="margin-bottom:8px">سطر في حوالة إلى ${esc(x.vendor)} · ${M(x.amount, '', 't')}. المبلغ والمستلم والمشروع والبنك تُعدَّل من «عرض الحوالة كاملة».</div>` : `<div class="grid2"><input class="qtt" inputmode="decimal" aria-label="المبلغ" placeholder="المبلغ" value="${esc(f.amount)}" oninput="S.ie.amount=this.value;amtPv(this.value,'apv_ie');agrRef()"><input aria-label="${vendLbl(f.cat)}" placeholder="${vendLbl(f.cat)}" value="${esc(f.vendor)}" oninput="S.ie.vendor=this.value"></div>${amtPvHtml(f.amount, 'apv_ie')}`}
     <input aria-label="وصف المشتريات" placeholder="وصف المشتريات" value="${esc(f.desc)}" oninput="S.ie.desc=this.value">
     ${x.xfer ? '' : x.task ? `<select aria-label="المشروع" disabled>${ps.map(p => `<option value="${p.id}" ${f.project === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>` : projPick((x.project ? [] : [{id: '', name: 'بدون مشروع'}]).concat(ps), f.project, 'S.ie')}
-    ${x.task ? '<div class="sub" style="margin-top:-4px">فاتورة مهمة، مشروعها يتغير من المهمة.</div>' : ''}
+    ${x.task ? '<div class="sub" style="margin-top:-4px">فاتورة عمل، مشروعها يتغير من العمل.</div>' : ''}
     ${catPick(f.cat || '', v => `S.ie.cat='${v}';askInvEdit('${id}')`)}
     ${agrBox('S.ie', id)}
     ${x.xfer ? '' : iePayer(x, f)}
@@ -4294,7 +4294,7 @@ function openInvD(id) {
   ovOpen(`<div class="ivd${invCanEdit(x) ? ' wed' : ''}">${invEditBtn(x, 'd')}<h3>${esc(x.desc)}</h3><div class="amt">${M(x.amount, '', 'big')}</div>${invFixTag(x)}
     <div class="sub">${esc(e ? e.name : 'أنت')} · ${esc(x.pname || 'عام')}${x.vendor ? ' · ' + esc(x.vendor) : ''} · ${dmyt(x.ts)}</div>${xferBox(x)}${agrInvBox(x)}
     ${x.warrantyUntil ? `<div class="sub" style="margin-top:4px">ضمان حتى ${dmy(x.warrantyUntil)} · ${wLeft(x.warrantyUntil, d.today)[1]}</div>` : ''}
-    ${x.taskDeleted ? `<div class="note info" style="margin-top:8px">${I('info', 16)}<div>كانت فاتورة مهمة «${esc(x.desc)}»، والمهمة حُذفت. الفاتورة وسجلّها باقيان.</div></div>` : ''}
+    ${x.taskDeleted ? `<div class="note info" style="margin-top:8px">${I('info', 16)}<div>كانت فاتورة عمل «${esc(x.desc)}»، والعمل حُذف. الفاتورة وسجلّها باقيان.</div></div>` : ''}
     ${x.status === 'review' && x.kind === 'inv' ? `<div class="grid2" style="margin-top:10px"><button class="btn2 cu" onclick="ovClose();invApprove('${id}')">${I('check', 16, 2.5)}اعتمدها</button><button class="btn2 rd" onclick="ovClose();askInvReturn('${id}')">أعدها</button></div>` : ''}
     <div class="pgrid" id="ivdph">${x.photos.map(f => `<div class="pph" data-f="${esc(f)}">جاري التحميل…</div>`).join('')}</div>
     ${x.kind !== 'inv' ? '' : x.xfer ? `<div class="sub" style="margin:6px 0">دفعتها من ${esc(cardLbl(x, true))}</div>` : payChips(x, x.paidBy || 'cash', x.bank || '', (by, bk) => `setPaidBy('${id}','${by}',true,'${bk}')`, true)}
@@ -7033,12 +7033,12 @@ function duLine(r, item, isAdmin) {
   if (d.kind === 'meet') return meetLine(r, d, isAdmin);
   const mine = !isAdmin && d.emp === duMe(), k = rpTk(r, item), sep = ' · ';
   const who = mine ? '' : `${sep}<span>المسؤول:</span> <span>${esc(shortName(d.name || ''))}</span>`;
-  if (d.st === 'miss') return `<small class="dul r">${I('alarm-clock', 13)}<span><span>فات الموعد</span> (${duWhenH(d.due)})${d.viol ? sep + `<span>${mine ? 'سُجّلت عليك مخالفة' : 'سُجّلت مخالفة'}</span>` : ''}${who}</span></small>`;
+  if (d.st === 'miss') return `<small class="dul r">${I('alarm-clock', 13)}<span><span>فات الموعد</span> (${duWhenH(d.due)})${d.viol ? sep + `<span>${mine ? 'سُجّل عليك تقصير' : 'سُجّل تقصير'}</span>` : ''}${who}</span></small>`;
   const pend = rpSt(k) === 'pend' && (k.at || 0) <= d.due, left = d.due - Date.now(), late = left <= 0;
   const cls = pend ? 'ok' : late ? 'r' : left <= 36e5 ? 'g' : '';
   const can = mine && !d.req && !pend && !late && !S.empPreview;
   let h = `<small class="dul ${cls}">${I('alarm-clock', 13)}<span><span>الموعد:</span> ${duWhenH(d.due)}${sep}<span>${pend ? 'أُنجز قبل الموعد' : late ? 'فات الموعد' : duLeft(d.due)}</span>${who}${can ? `${sep}<button class="qlnk" onclick="duReqOpen('${r.id}','${d.id}')">طلب تمديد</button>` : ''}</span></small>`;
-  if (mine && !pend && !late && !d.req) h += '<small class="tkt dutx">إذا لم تُنجزه قبل الموعد تُسجَّل عليك مخالفة</small>';
+  if (mine && !pend && !late && !d.req) h += '<small class="tkt dutx">إذا لم تُنجزه قبل الموعد يُسجَّل عليك تقصير</small>';
   if (d.req) h += `<small class="dul q">${I('hourglass', 12)}<span><span>${mine ? 'طلبت التمديد إلى:' : 'طلب تمديد إلى:'}</span> ${duWhenH(d.req.due)}${sep}<span>${isAdmin ? 'بانتظار قرارك' : 'بانتظار الاعتماد'}</span>${mine && !S.empPreview ? `${sep}<button class="qlnk" onclick="duReqUndo('${d.id}',this)">إلغاء الطلب</button>` : ''}</span></small>`;
   else if (d.rej && (mine || isAdmin) && Date.now() - (d.rej.at || 0) < 3 * 864e5) h += `<small class="retn">${I('x', 12)}<span><span>لم يُعتمد التمديد</span>${d.rej.note ? ': <span data-notr>' + esc(d.rej.note) + '</span>' : ''}</span></small>`;
   return h;
@@ -7081,10 +7081,10 @@ function duDraw() {
   const ra = ms ? Date.parse(duDayAdd(nfDay(ms), -1) + 'T21:00:00+03:00') : 0, hr = ms - 36e5 > Date.now() + 6e4;
   const pv = !ok ? '' : mt ? `<div class="dupv"><div><b>${esc(f.emp ? nm(f.emp) : 'بدون موظف')}</b>: <span>${esc(duWhen(ms))}</span></div>
     <small>${ra > Date.now() + 6e4 ? `${f.emp ? 'يصلكما' : 'يصلك'} تذكير ${esc(duWhen(ra))}${hr ? '، وتنبيه قبل الموعد بساعة' : ''}` : hr ? `${f.emp ? 'يصلكما' : 'يصلك'} تنبيه قبل الموعد بساعة` : 'الموعد قريب، بدون تذكير'}</small>
-    <small>لا تُسجَّل مخالفة تلقائياً. عند الموعد يظهر زر «تم الموعد»${f.emp ? ' للموظف ولك' : ''}</small>
+    <small>لا يُسجَّل تقصير تلقائياً. عند الموعد يظهر زر «تم الموعد»${f.emp ? ' للموظف ولك' : ''}</small>
     ${f.did && f.emp0 && f.emp !== f.emp0 ? `<small>يُلغى الموعد عن ${esc(nm(f.emp0))} ويصله إشعار</small>` : ''}</div>` : `<div class="dupv"><div><b>${esc(nm(f.emp))}</b>: <span>${esc(duWhen(ms))}</span></div>
     <small>${wa > Date.now() + 6e4 ? `يصله تذكير ${duRemLbl(f.rem)} وقت الدوام${f.rem < 60 ? ' حتى الموعد' : ''}، وتنبيه أخير ${esc(duWhen(wa))}` : `يصله التنبيه الأخير الآن ويصلك إشعار معه${f.rem < 60 ? '، ثم يصله تذكير ' + duRemLbl(f.rem) + ' وقت الدوام حتى الموعد' : ''}`}${wa > Date.now() + 6e4 ? '، ويصلك إشعار معه' : ''}</small>
-    <small>إذا ما أنجزه قبل الموعد تنزل عليه مخالفة «متابعة الأعمال الموكلة» تلقائياً، وتقدر تتراجع عنها من صفحة التقييم</small>
+    <small>إذا ما أنجزه قبل الموعد يُسجَّل عليه تقصير «متابعة الأعمال الموكلة» تلقائياً، وتقدر تتراجع عنها من صفحة التقييم</small>
     ${f.did && f.emp !== f.emp0 ? `<small>ينلغي الموعد عن ${esc(nm(f.emp0))} ويصله إشعار</small>` : ''}</div>`;
   ovOpen(`<label class="shh">${mt ? (f.did ? 'تعديل الموعد المجدول' : 'تحديد موعد مجدول') : f.did ? 'تعديل موعد الإنجاز' : 'تحديد موعد الإنجاز'}</label>
     <div class="sub" style="margin:-6px 0 8px">${esc(f.item)} · ${esc(rpPName(r.proj))}</div>
@@ -7202,7 +7202,7 @@ function duToday(me) {
   a.sort((x, y) => x[1].due - y[1].due);
   const now = Date.now(), nx = a.find(x => x[1].st === 'on' && x[1].due > now), nl = a.filter(x => x[1].kind !== 'meet' && (x[1].st === 'miss' || x[1].due <= now)).length; /* 142: المجدول ما ينحسب «فات» */
   const sub = [nx ? 'الأقرب ' + nfTime(nx[1].due) : '', nl ? (nl === 1 ? 'فات واحد' : 'فات ' + nl) : '', a.some(x => x[1].kind === 'meet' && x[1].st === 'on' && x[1].due <= now) ? 'حان الموعد' : ''].filter(Boolean).join(' · ');
-  const st = (r, d) => { const k = rpTk(r, d.item); return d.kind === 'meet' ? [d.due <= now ? 'g' : '', d.due <= now ? 'حان الموعد' : 'موعد مجدول'] : d.st === 'miss' ? ['r', d.viol ? 'فات · سُجّلت مخالفة' : 'فات الموعد'] : rpSt(k) === 'pend' && (k.at || 0) <= d.due ? ['ok', me ? 'بانتظار الاعتماد' : 'بانتظار اعتمادك'] : d.due <= now ? ['r', 'فات الموعد'] : d.req ? ['g', 'طلب تمديد'] : [d.due - now <= 36e5 ? 'g' : '', duLeft(d.due)]; };
+  const st = (r, d) => { const k = rpTk(r, d.item); return d.kind === 'meet' ? [d.due <= now ? 'g' : '', d.due <= now ? 'حان الموعد' : 'موعد مجدول'] : d.st === 'miss' ? ['r', d.viol ? 'فات · سُجّل تقصير' : 'فات الموعد'] : rpSt(k) === 'pend' && (k.at || 0) <= d.due ? ['ok', me ? 'بانتظار الاعتماد' : 'بانتظار اعتمادك'] : d.due <= now ? ['r', 'فات الموعد'] : d.req ? ['g', 'طلب تمديد'] : [d.due - now <= 36e5 ? 'g' : '', duLeft(d.due)]; };
   return {n: a.length, sub: sub, late: nl, body: `<ul class="dtl">${a.map(([r, d]) => { const s = st(r, d); return `<li role="button" tabindex="0" onclick="rpOpen('${r.id}')"><b class="nw2 ${s[0]}">${nfTime(d.due)}</b><span><span class="dtt">${esc(d.kind === 'meet' && d.note ? d.note : d.item)}</span><small>${esc(rpPName(r.proj))}${me || !d.name ? '' : ' · ' + esc(shortName(d.name))}</small></span><small class="dts ${s[0]}">${esc(s[1])}</small></li>`; }).join('')}</ul>`};
 }
 function rpLreqRows(r) {
@@ -7211,7 +7211,7 @@ function rpLreqRows(r) {
   const me = BOOT.page === 'emp' && S.empData ? S.empData.id : '';
   return '<ul class="tkl nwl lrq">' + a.map(x => {
     const no = x.st === 'no', who = x.by === me ? 'أضفته' : 'أضافه ' + esc(shortName(x.name || ''));
-    return `<li><span class="tkb wt" ${no ? 'style="background:var(--red-soft);color:var(--red)"' : ''}>${I(no ? 'x' : 'hourglass', 15)}</span><span style="opacity:.75">${esc(x.t)}<span class="tg2 ${no ? 'r' : 'a'}">${no ? 'مرفوض' : 'بانتظار الاعتماد'}</span><small>${x.after ? 'تبدأ بعد: ' + esc(x.after) : 'غير مرتبطة بعمل'}</small>${no ? `<small class="retn">${I('x', 12)}${x.note ? 'ملاحظة المدير العام: ' + esc(x.note) : 'لم يعتمد المدير العام إضافته'} · ${esc(rpTickWhen(x.rat))}</small>` : `<small class="tkt">${who} · يُضاف بعد موافقة المدير العام · ${esc(rpTickWhen(x.at))}</small>`}</span></li>`;
+    return `<li><span class="tkb wt" ${no ? 'style="background:var(--red-soft);color:var(--red)"' : ''}>${I(no ? 'x' : 'hourglass', 15)}</span><span style="opacity:.75">${esc(x.t)}<span class="tg2 ${no ? 'r' : 'a'}">${no ? 'مرفوض' : 'بانتظار الاعتماد'}</span><small>${x.after ? 'تبدأ بعد: ' + esc(x.after) : 'غير مرتبطة بعمل'}</small>${no ? `<small class="retn">${I('x', 12)}${x.note ? 'ملاحظة المدير العام: ' + esc(x.note) : 'لم يعتمد المدير العام إضافته'} · ${esc(rpTickWhen(x.rat))}</small>` : `<small class="tkt">${who} · يُضاف بعد اعتماد المدير العام · ${esc(rpTickWhen(x.at))}</small>`}</span></li>`;
   }).join('') + '</ul>';
 }
 function rpLreqItem(r, x) {
@@ -7678,7 +7678,7 @@ function rpNowList(r, arr, isAdmin) {
     /* الإصدار 123: زر «تغيير» عند الموظف يطلب تغيير «تبدأ بعد»، و«إلغاء الطلب» لطلبه */
     const ab = isAdmin || x.req ? '' : x.areq ? (x.areq.by === me ? `<button class="aqb" onclick="rpAqUndo('${r.id}',${i},this)">إلغاء الطلب</button>` : '') : `<button class="aqb" onclick="rpAqOpen('${r.id}',${i})">تغيير</button>`;
     return `<li>${b}<span>${esc(x.t)}${rpReqTag(x)}<small>${rpAftTxt(x.after)}</small>${x.def ? `<small class="dfr">مؤجّل ${esc(rpTickWhen(x.def))}${x.why ? ' · ' + esc(x.why) : ''}</small>` : ''}${rpReqLine(x)}</span>${ab}</li>`;
-  }).join('') + `</ul><div class="rhint" style="margin-top:6px">${I('info', 13)}${isAdmin ? 'اضغط السهم لنقل العمل إلى الأعمال الحالية' : 'اضغط السهم لطلب نقل العمل للحالية، وينتقل بعد موافقة المدير العام'}</div>`;
+  }).join('') + `</ul><div class="rhint" style="margin-top:6px">${I('info', 13)}${isAdmin ? 'اضغط السهم لنقل العمل إلى الأعمال الحالية' : 'اضغط السهم لطلب نقل العمل للحالية، وينتقل بعد اعتماد المدير العام'}</div>`;
 }
 /* الإصدار 88: حالة طلب النقل على العمل اللاحق */
 function rpReqTag(x) { return x && (x.req || x.areq) ? '<span class="tg2 a">بانتظار الاعتماد</span>' : x && x.rej ? '<span class="tg2 r">مرفوض</span>' : rpArejShow(x) ? `<span class="tg2 r">${x.arej.auto ? 'أُلغي الطلب' : 'مرفوض'}</span>` : ''; }
