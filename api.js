@@ -108,7 +108,8 @@
         m: numN_(p.m), km: numN_(p.km), due: String(p.due || ''), dueKm: numN_(p.dueKm), photos: (Array.isArray(p.photos) ? p.photos : []).map(String) /* 150: صور الوثيقة، للمدير العام فقط */ })),
       logs: (Array.isArray(a.logs) ? a.logs : []).map(g => ({ id: String(g.id), plan: String(g.plan || ''), date: String(g.date || ''), type: String(g.type || 'other'), what: String(g.what || ''),
         amount: Number(g.amount) || 0, odo: numN_(g.odo), warranty: String(g.warranty || ''), shop: String(g.shop || ''), inv: String(g.inv || ''),
-        photos: (Array.isArray(g.photos) ? g.photos : []).map(String), auto: !!g.auto })) }));
+        photos: (Array.isArray(g.photos) ? g.photos : []).map(String), auto: !!g.auto })),
+      notifs: (Array.isArray(a.notifs) ? a.notifs : []).map(n => ({ t: String(n.t || ''), b: String(n.b || ''), at: Number(n.at) || 0 })) /* 183: إشعارات الأصل، للمدير العام فقط */ }));
   }
   /* 148b: للمدير العام من له صلاحية الاطلاع (perms) والفواتير المختار لها أصل (invs). وللموظف صاحب الصلاحية: الأصول للاطلاع وفواتيره (asset_emp) */
   let ASTM = { on: false, perms: [], invs: {} };

@@ -1883,9 +1883,9 @@ html:root .rpph span{width:50px;text-align:center}
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=183"></script>
+<script src="api.js?v=184"></script>
 <script>
-const APP_VER = '183';
+const APP_VER = '184';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -6759,6 +6759,7 @@ function goLink(u) {
     if (k === 'f') { go('fin'); if (id.slice(0, 2) === 'p:') openFinProj(id.slice(2)); else openFinRv(); return; }
     if (k === 'r') { go('task'); S.tview = 'r'; if (!rpArr(RP.reps).some(r => r.id === rpResolve(id))) RP.need = true; rpOpen(id); return; }
     if (k === 's' && id === 'store') { go('set'); ssub('store'); loadStore(); return; } /* 176: إشعار المساحة يفتح صفحتها */
+    if (k === 's' && id.slice(0, 4) === 'ast-') { const a = astById(id.slice(4)); S.fo = S.fo || {}; if (a) S.fo['astn' + a.id] = true; go('set'); ssub(a ? 'ast:' + a.id : 'ast'); return; } /* 183: إشعار الأصل يفتح صفحته وقسم إشعاراته */
     return renderAdmin();
   }
   if (k === 'a') return alOpen(id);
@@ -7903,6 +7904,17 @@ function astLeftRow(x) {
   const sub = doc ? (p.due ? (st.n < 0 ? 'انتهى ' : 'ينتهي ') + dmy(p.due) : 'اكتب تاريخه ليُحسب المتبقي') : [astEvery(p), p.km && a.odo != null ? 'العداد ' + astN(a.odo) + ' كم' : '', p.due ? 'القادمة ' + dmy(p.due) : ''].filter(Boolean).join(' · ');
   return `<button class="alr" onclick="astPlanOpen('${p.id}')"><div class="alt"><b>${esc(p.name)}</b><span style="color:${col}">${o.join(' · ')}</span></div>${sub ? `<div class="als">${sub}</div>` : ''}${pct == null ? '' : `<div class="alb"><i style="width:${pct}%;background:${col}"></i></div>`}</button>`;
 }
+/* 183: إشعارات الأصل في صفحته (قراري): كل إشعار موعد أرسله asset_tick لهذا الأصل، من الأحدث. للمدير العام فقط، ومطوي */
+function astNotifCard(a) {
+  if (S.astRO) return '';
+  const l = a.notifs || [], sfx = ' · ' + a.name.slice(0, 60); /* القاعدة تكتب أول 60 حرف من الاسم */
+  const tl = t => { t = String(t || ''); return t.slice(-sfx.length) === sfx ? t.slice(0, -sfx.length) : t; };
+  const when = ms => ms ? dmy(nfDay(ms)) + ' · ' + nfTime(ms) : '';
+  const body = l.length ? `<div class="card fxl dyc" style="margin:0">${l.map(n => `<div class="str astnr" style="padding:12px 0"><span><b style="font-weight:600">${esc(tl(n.t))}</b><div class="tm">${esc([n.b, n.at ? 'أُرسل ' + when(n.at) : ''].filter(Boolean).join(' · '))}</div></span></div>`).join('')}</div>`
+    : '<div class="sub" style="padding:4px 2px 2px">لا توجد إشعارات لهذا الأصل بعد.</div>';
+  return foldCard('astn' + a.id, 'bell', 'الإشعارات', l.length ? nNotif(l.length) + ' · <span>آخرها</span> ' + dmy(nfDay(l[0].at)) : 'لا توجد إشعارات بعد', body, false, 'astnf');
+}
+function nNotif(n) { return n === 1 ? 'إشعار واحد' : n === 2 ? 'إشعاران' : n <= 10 ? n + ' إشعارات' : n + ' إشعاراً'; }
 function astLeftCard(a) { const ps = astSorted(a); return a.kind === 'car' && !S.astRO && ps.length ? `<div class="sech">المتبقي</div><div class="card fxl dyc" id="astleft">${ps.map(astLeftRow).join('')}</div>` : ''; }
 function astSorted(a) { return a.plans.map(p => ({a: a, p: p, st: astSt(p, a)})).sort((x, y) => x.st.rk - y.st.rk || (x.st.n == null ? 1e9 : x.st.n) - (y.st.n == null ? 1e9 : y.st.n)); }
 function astDue() { let o = []; astAll().forEach(a => { if (!a.archived) o = o.concat(astSorted(a).filter(x => x.st.lv === 'late')); }); return o.sort((x, y) => (x.st.n == null ? -1e9 : x.st.n) - (y.st.n == null ? -1e9 : y.st.n)); }
@@ -7965,6 +7977,7 @@ function astPageHtml(a) {
   return `<div class="fxs ln"><div style="min-width:0"><b>أقرب موعد</b><span class="mn" style="font-size:14px${w && w.st.lv === 'late' ? ';color:var(--red)' : !w && astNoDate(a).length && !ro ? ';color:var(--amber)' : ''}">${w ? w.st.tx : astNoDate(a).length ? 'ناقص تاريخ' : 'لا يوجد'}</span>${w ? `<small style="display:block;font-size:12px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(w.p.name)}</small>` : ''}</div><div><b>صُرف في ${yr}</b>${M(spent)}</div><div><b>${car ? 'العداد' : 'الضمان'}</b><span class="mn" style="font-size:14px">${car ? (a.odo != null ? astN(a.odo) + ' كم' : 'غير مسجّل') : (a.warranty ? wLeft(a.warranty, d.today)[1] : 'لا يوجد')}</span></div></div>
     ${a.archived ? `<div class="note info" style="margin-top:10px">${I('info', 16)}<div>هذا الأصل مؤرشف، ومواعيده لا تُحسب في المستحق.</div></div>` : ''}
     ${astLeftCard(a)}
+    ${astNotifCard(a)}
     ${car ? `<div class="sech agh">الوثائق والمواعيد${ro ? '' : `<button class="agnb" onclick="astPlanNew('${id}','doc')">+ وثيقة</button>`}</div>${sec(docs, '')}` : ''}
     <div class="sech agh">الصيانة الدورية${ro ? '' : `<button class="agnb" onclick="astPlanNew('${id}','maint')">+ صيانة دورية</button>`}</div>${sec(mts, ro ? 'لا توجد صيانة دورية.' : car ? 'لا توجد صيانة دورية. أضف الأعمال المتكررة، مثل تغيير الزيت أو الكفرات.' : 'لا توجد صيانة دورية. أضف الأعمال المتكررة، مثل صيانة المصعد أو تعبئة الطفايات.')}
     <div class="sech agh">${car ? 'سجل السيارة' : 'السجل'}${ro ? '' : `<button class="agnb" onclick="astLogNew('${id}')">+ إضافة للسجل</button>`}</div>
