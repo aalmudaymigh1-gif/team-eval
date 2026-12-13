@@ -1725,13 +1725,16 @@ html:root .iagr button>span+span::before{content:"· "}
 html:root .card.agc{display:block;padding:4px 16px}
 html:root .agr{display:block;width:100%;min-height:44px;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 0;text-align:start;font:inherit;color:inherit;cursor:pointer}
 html:root .agr:last-child{border-bottom:0}
-html:root .agr .agt{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+html:root .agr .agt{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 html:root .agr .agt b{font-size:15px;font-weight:600}
-html:root .agr .agt>span{font-size:14px;font-weight:600;color:var(--acc-dk);white-space:nowrap}
-html:root .agr.dn .agt>span{color:var(--muted)}
+html:root .agr .agt>span{font-size:15px;font-weight:600;color:var(--text);white-space:nowrap}
+html:root .agr .agt>span.m{font-size:13px;font-weight:500;color:var(--muted)}
+html:root .agr .agt>span.r{color:var(--red)}
+html:root .agr .agt>span small{font-size:12px;font-weight:500;margin-inline-end:6px}
+html:root .agr.dn .agt b{font-weight:500}
 html:root .agr .ags{font-size:13px;color:var(--muted);margin-top:2px}
-html:root .agr .cbt{margin-top:8px}
-html:root .agr .agf{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:6px}
+html:root .agr .cbt{height:4px;margin-top:10px}
+html:root .agr .ags .mn{font-weight:400}
 html:root .agemp{margin:0 4px}
 html:root .agn3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;background:var(--fill);border-radius:16px;padding:12px;margin:12px 0}
 html:root .agn3 div{font-size:15px;font-weight:600}
@@ -1763,7 +1766,7 @@ html:root .agig i{display:block;font-style:normal;font-size:13px;color:var(--mut
 html:root .agig b{font-weight:600}
 html:root .agiw{color:var(--red)}
 html:root .agio{width:100%;margin-top:10px;background:var(--surface)}
-html:root .agr .agt b.agwi{color:var(--amber);font-weight:600;font-size:14px}
+html:root .agr .agt b.agwi{color:var(--amber);font-weight:600;font-size:13px}
 html:root .agr .ags.agrq{color:var(--red)}
 html:root .agbn{color:var(--muted)}
 html:root .agdot{display:inline-block;width:8px;height:8px;border-radius:999px;background:var(--red);margin-inline-start:4px}
@@ -1874,6 +1877,15 @@ html:root .xfn{color:var(--muted)}
 html:root .rppc{display:flex;gap:12px;flex:none}
 html:root .rpph{display:flex;gap:12px;flex:none;font-size:12px;color:var(--muted)}
 html:root .rpph span{width:50px;text-align:center}
+/* ===== الإصدار 187: قائمة الاتفاقات. الملخص بطاقة أرقام (--fill بدون حد) المتبقي فيها أول، وعنوان عمود «المتبقي» داخل بطاقة الجارية ===== */
+html:root .agsum{background:var(--fill);border-radius:16px;padding:14px 16px;margin:12px 0 0}
+html:root .agsl{font-size:13px;color:var(--muted)}
+html:root .agsn{margin:2px 0 10px}
+html:root .agsn .mn{font-size:17px;font-weight:600}
+html:root .agsum .cbt{height:4px;margin-top:0}
+html:root .agss{font-size:13px;color:var(--muted);margin-top:8px}
+html:root .agss .mn{font-weight:500;color:var(--text)}
+html:root .agcap{font-size:12px;color:var(--muted);text-align:end;padding:10px 0 0;margin-bottom:-8px}
 </style>
 </head>
 <body>
@@ -1883,9 +1895,9 @@ html:root .rpph span{width:50px;text-align:center}
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=186"></script>
+<script src="api.js?v=187"></script>
 <script>
-const APP_VER = '186';
+const APP_VER = '187';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -3722,12 +3734,15 @@ function agrQLine(q) {
   const a = agrAll().find(v => v.quote === q.id); if (!a || (BOOT.page === 'emp' && a.st !== 'open')) return ''; /* 159: الموظف يوصله المقفل بعد، وسطر السعر يبقى مثل قبل */
   return `<div class="qln agl">${I('wallet', 13)}<span>${agrLeft(a) <= 0 ? '<span>مسدد بالكامل</span>' : `<span>دُفع ${agrN(a.paid)}</span> · <span>المتبقي ${agrN(agrLeft(a))} ريال</span>`}</span></div>`;
 }
+/* الإصدار 187 (معتمد 13 ديسمبر): سطر الاتفاق بترتيب واحد في الأقسام الثلاثة: الاسم وقباله المتبقي (رقم، وعنوانه مرة فوق العمود) أو كلمة الحالة،
+   وتحته سطر واحد «المقاول · دُفع … من …»، والشريط خط رفيع لما فيه متبقٍ أو زيادة بس، والتنبيهات آخر السطر. نفس المعلومات والحسبة */
 function agrRowHtml(a) {
   const left = agrLeft(a), pct = a.amount ? Math.round(a.paid / a.amount * 100) : 0, dn = agrDone(a);
   const emp = BOOT.page === 'emp', rq = agrReq(a), mine = rq && a.instReq.by === (S.empData || {}).id;
-  return `<button class="agr${dn ? ' dn' : ''}" onclick="${emp ? 'agrEmpOpen' : 'agrOpen'}('${a.id}')"><div class="agt"><b>${esc(a.item)}</b><span>${a.st !== 'open' ? 'مقفل' : agrWaitInst(a) ? '<b class="agwi">بانتظار التركيب</b>' : left < 0 ? 'زيادة ' + M(-left, '', 't') : left === 0 ? 'مسدد' : 'المتبقي ' + M(left, '', 't')}</span></div>${rq ? `<div class="ags agrq">${emp ? (mine ? 'طلبت تأكيد التركيب' : 'طُلب تأكيد التركيب') + ' · بانتظار اعتماد المدير العام' : 'طلب ' + esc(a.instReq.name || '') + ' تأكيد التركيب · بانتظار اعتمادك'}</div>` : ''}
-    ${a.sup ? `<div class="ags">${esc(a.sup)}</div>` : ''}<div class="cbt"><i class="${left < 0 ? 'r' : a.paid ? '' : 'n'}" style="width:${Math.max(Math.min(pct, 100), 1)}%"></i></div>
-    <div class="agf"><span>دُفع ${M(a.paid, '', 't')}</span><span>من ${M(a.amount, '', 't')}</span></div>${a.pend ? `<div class="ags">بانتظار الاعتماد ${M(a.pend, '', 't')}</div>` : ''}</button>`;
+  const v = a.st !== 'open' ? '<span class="agv m">مقفل</span>' : agrWaitInst(a) ? '<span class="agv"><b class="agwi">بانتظار التركيب</b></span>' : left < 0 ? `<span class="agv r"><small>زيادة</small>${M(-left, '', 't')}</span>` : left === 0 ? '<span class="agv m">مسدد</span>' : `<span class="agv" aria-label="المتبقي ${agrN(left)} ريال">${M(left, '', 't')}</span>`;
+  return `<button class="agr${dn ? ' dn' : ''}" onclick="${emp ? 'agrEmpOpen' : 'agrOpen'}('${a.id}')"><div class="agt"><b>${esc(a.item)}</b>${v}</div>
+    <div class="ags">${a.sup ? `<span>${esc(a.sup)}</span> · ` : ''}دُفع ${M(a.paid, '', 't')} من ${M(a.amount, '', 't')}</div>${left !== 0 ? `<div class="cbt"><i class="${left < 0 ? 'r' : a.paid ? '' : 'n'}" style="width:${Math.max(Math.min(pct, 100), 1)}%"></i></div>` : ''}
+    ${rq ? `<div class="ags agrq">${emp ? (mine ? 'طلبت تأكيد التركيب' : 'طُلب تأكيد التركيب') + ' · بانتظار اعتماد المدير العام' : 'طلب ' + esc(a.instReq.name || '') + ' تأكيد التركيب · بانتظار اعتمادك'}</div>` : ''}${a.pend ? `<div class="ags">بانتظار الاعتماد ${M(a.pend, '', 't')}</div>` : ''}</button>`;
 }
 /* ===== الإصدار 178: مستندات المشروع. زر المجلد في تقرير المشروع يفتح قائمتها؛ كل مستند باسم إجباري وملفاته (صور أو PDF، حتى 5)،
    ومفتاح «يظهر للموظف» مطفي افتراضياً. الإضافة والتعديل والحذف لي أنا بس (pdoc_exec)، والموظف يطّلع على الظاهر له بس ===== */
@@ -3910,8 +3925,11 @@ function agrSecHtml(k) {
   const sum = f => open.reduce((s, a) => s + f(a), 0);
   let h = '';
   if (!all.length) h += `<div class="sub agemp">لا توجد اتفاقات على هذا المشروع بعد.${emp ? '' : ' تُنشأ تلقائياً عند اعتماد سعر بالمقطوعية.'}</div>`;
-  if (open.length) h += `<div class="agn3"><div><b>المتفق</b>${M(sum(a => a.amount), '', 't')}</div><div><b>المدفوع</b>${M(sum(a => a.paid), '', 't')}</div><div><b>المتبقي</b>${M(sum(agrLeft), '', 't')}</div></div><div class="card agc">${open.map(agrRowHtml).join('')}</div>`;
-  if (wait.length) h += `<div class="sech">بانتظار التركيب<span>${wait.length}</span></div><div class="card agc">${wait.map(agrRowHtml).join('')}</div>`;
+  /* 187: الملخص بطاقة أرقام وحدة: المتبقي أول، وشريط واحد، وسطر «دُفع … من …». و«الجارية» بعنوان وعدد مثل القسمين */
+  const tot = sum(a => a.amount), paid = sum(a => a.paid), pc = tot ? Math.round(paid / tot * 100) : 0;
+  if (open.length) h += `<div class="agsum"><div class="agsl">المتبقي على الاتفاقات الجارية</div><div class="agsn">${M(sum(agrLeft), '', 't')}</div><div class="cbt"><i class="${paid ? '' : 'n'}" style="width:${Math.max(Math.min(pc, 100), 1)}%"></i></div><div class="agss">دُفع ${M(paid, '', 't')} من ${M(tot, '', 't')}</div></div>
+    <div class="sech">الجارية<span>${open.length}</span></div><div class="card agc"><div class="agcap">المتبقي</div>${open.map(agrRowHtml).join('')}</div>`;
+  if (wait.length) h += `<div class="sech a">بانتظار التركيب<span>${wait.length}</span></div><div class="card agc">${wait.map(agrRowHtml).join('')}</div>`;
   if (done.length) h += foldCard('agd' + k, '', 'المسددة والمقفلة', done.length + ' · ' + M(done.reduce((s, a) => s + a.paid, 0), '', 't'), `<div class="agc">${done.map(agrRowHtml).join('')}</div>`, !open.length && !wait.length, 'agfo');
   return h;
 }
