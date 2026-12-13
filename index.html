@@ -1883,9 +1883,9 @@ html:root .rpph span{width:50px;text-align:center}
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=184"></script>
+<script src="api.js?v=185"></script>
 <script>
-const APP_VER = '184';
+const APP_VER = '185';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -3046,7 +3046,7 @@ function floorNote(m) { return !m.track && m.base - m.deduct + m.reward + m.clea
 function entryHtml(x, canDelete, noAmt) {
   const del = canDelete ? `<button class="del ${S.armed===x.id?'arm':''}" aria-label="حذف" onclick="armLog('${x.id}')">${S.armed===x.id?'تأكيد الحذف':I('trash-2', 15)}</button>` : '';
   return `<div class="ent"><div class="ico ${x.type==='+'?'s':'m'}">${I(x.type==='+' ? 'star' : 'x', 15, 2.5)}</div>
-    <div class="t"><div>${x.type==='+' ? 'موقف مميز' : x.crits.map(c => esc(critL(c))).join('، ')}${x.note ? ' — ' + esc(x.note).replace(/\n/g, '<br>') : ''}</div>${x.type === '-' ? lgPh(x.photos) : ''}<div class="d">${dmy(x.date)}${x.acc && !noAmt ? '<span> · </span><span class="acc">' + (x.type === '+' ? 'تُحتسب في حافز ' : 'تُحتسب من حافز ') + esc(x.acc) + '</span>' : ''}${noAmt ? '' : x.dup ? '<span> · </span><span>مكرر بنفس اليوم</span>' : x.over ? '<span> · </span><span>فوق حد المكافأة</span>' : ''}${x.type === '-' && x.at && BOOT.page === 'admin' && !S.preview ? '<span> · </span>' + (x.seen ? `<span class="sn ok">اطّلع عليها ${esc(t12(x.seen))}</span>` : '<span class="sn no">لم يطّلع</span>') : ''}</div></div>
+    <div class="t"><div>${x.type==='+' ? 'موقف مميز' : x.crits.map(c => esc(critL(c))).join('، ')}${x.note ? ' — ' + esc(x.note).replace(/\n/g, '<br>') : ''}</div>${x.type === '-' ? lgPh(x.photos) : ''}<div class="d">${dmy(x.date)}${x.acc && !noAmt ? '<span> · </span><span class="acc">' + (x.type === '+' ? 'تُحتسب في حافز ' : 'يُحتسب من حافز ') + esc(x.acc) + '</span>' : ''}${noAmt ? '' : x.dup ? '<span> · </span><span>مكرر بنفس اليوم</span>' : x.over ? '<span> · </span><span>فوق حد المكافأة</span>' : ''}${x.type === '-' && x.at && BOOT.page === 'admin' && !S.preview ? '<span> · </span>' + (x.seen ? `<span class="sn ok">اطّلع عليها ${esc(t12(x.seen))}</span>` : '<span class="sn no">لم يطّلع</span>') : ''}</div></div>
     ${noAmt ? '' : `<div class="p">${M(Math.abs(x.pts), x.pts > 0 ? '+' : x.pts < 0 ? '−' : '')}</div>`}${del}</div>`;
 }
 
@@ -6109,7 +6109,7 @@ function krPageHtml() {
     <div class="rpcard krc"><div class="rch"><span class="ci">${I('lightbulb', 16)}</span>الأفكار${op.length ? `<span class="cn">${op.length}</span>` : ''}</div>
     <div class="ladd one rca"><input id="kr_n" placeholder="اكتب فكرة" maxlength="300" value="${esc(RP.kd || '')}" oninput="RP.kd=this.value" onkeydown="if(event.key==='Enter')krAdd()"><button class="btn2 cu" onclick="krAdd()">${I('plus', 16)}إضافة</button></div>`;
   h += op.length ? `<ul class="tkl">${op.map(krLine).join('')}</ul>` : `<div class="kempty">الكراسة فارغة. اكتب أول فكرة لمشروع ${esc(projName(p))}.</div>`;
-  h += `<div class="rhint" style="margin-top:6px">${I('lock', 14)}لك فقط، ولا يراها الموظف. اضغط الفكرة لاعتمادها أو استبعادها أو تعديلها، ولا تتحول إلى مهمة أو عمل.</div></div>`;
+  h += `<div class="rhint" style="margin-top:6px">${I('lock', 14)}لك فقط، ولا يراها الموظف. اضغط الفكرة لاعتمادها أو استبعادها أو تعديلها، ولا تتحول إلى عمل.</div></div>`;
   if (ar.length) {
     h += `<button class="rpfold kfold" aria-expanded="${!!RP.kf}" onclick="RP.kf=!RP.kf;rpRerender()"><span class="ic">${I('archive', 16)}</span><span class="k">المؤرشفة</span><span class="v">${ar.length}<span class="cv2 ${RP.kf ? 'on' : ''}">${I('chevron-left', 16)}</span></span></button>`;
     if (RP.kf) h += `<div class="rpcard krc"><ul class="tkl">${ar.map(krLine).join('')}</ul></div>`;
@@ -6500,7 +6500,7 @@ function rpLaterFormHtml() {
     if (st(x.t).req || st(x.t).areq) return '<span class="tg2 a" style="flex:none">بانتظار الاعتماد</span>';
     return `<button class="lmv ${x.ask ? 'on' : ''}" onclick="rpAsk(${i})">${x.ask ? 'إلغاء طلب النقل' : 'طلب نقل للحالية'}</button>`;
   };
-  const rows = f.later.map((x, i) => `<div class="lrow ${rpWillMove(x) ? 'mv' : ''}"><div class="lt"><b>${esc(x.t)}</b><small>${x.after ? (rpWillMove(x) ? I('check', 12, 3) + 'أُنجز «' + esc(x.after) + '»، وستنتقل إلى الأعمال الحالية عند الإرسال' : 'تبدأ بعد: ' + esc(x.after)) : 'غير مرتبطة بعمل'}</small>${!f.admin && x.ask && !st(x.t).req ? '<small>يُرسل طلب النقل للمدير العام مع التقرير، وينتقل بعد موافقته</small>' : !f.admin && !x.ask && st(x.t).rej ? rpReqLine(st(x.t)) : ''}${!f.admin && !st(x.t).t ? '<small>عمل جديد: يُرسل للمدير العام للاعتماد مع التقرير</small>' : ''}</div>
+  const rows = f.later.map((x, i) => `<div class="lrow ${rpWillMove(x) ? 'mv' : ''}"><div class="lt"><b>${esc(x.t)}</b><small>${x.after ? (rpWillMove(x) ? I('check', 12, 3) + 'أُنجز «' + esc(x.after) + '»، وستنتقل إلى الأعمال الحالية عند الإرسال' : 'تبدأ بعد: ' + esc(x.after)) : 'غير مرتبطة بعمل'}</small>${!f.admin && x.ask && !st(x.t).req ? '<small>يُرسل طلب النقل للمدير العام مع التقرير، وينتقل بعد اعتماده</small>' : !f.admin && !x.ask && st(x.t).rej ? rpReqLine(st(x.t)) : ''}${!f.admin && !st(x.t).t ? '<small>عمل جديد: يُرسل للمدير العام للاعتماد مع التقرير</small>' : ''}</div>
     ${!x.after && (f.admin || st(x.t).t) ? mvb(x, i) : ''}${f.admin ? `<button class="mx2" onclick="rpRmLater(${i})" aria-label="حذف">${I('x', 14, 2.5)}</button>` : ''}</div>`).join('');
   return `<div class="lbox">${rows || '<div class="rpe" style="padding:8px 2px">لا توجد أعمال لاحقة</div>'}
     <div class="ladd"><input id="f_nl" placeholder="عمل لاحق جديد" value="${esc(f.nl)}" oninput="RP.form.nl=this.value;rpDraftSave()">
@@ -6522,7 +6522,7 @@ function rpDraw() {
   const f = RP.form;
   if (!f) return;
   if (f.sent) {
-    ovOpen(`<div class="rok"><div class="rokc">${I('check', 30, 2.5)}</div><b>تم حفظ التقرير</b><div>${esc(rpPName(f.proj))}</div><div class="sub">${esc(dayLabel(rpToday()))}</div>${f.nDone ? `<div class="rokm">${I('check-check', 14)}${f.nDone <= 2 || f.nDone > 10 ? 'نُقل ' : 'نُقلت '}${rpNDone(f.nDone)} إلى الأعمال المنجزة</div>` : ''}${f.moved.length ? `<div class="rokm">${I('clock', 14)}انتقل إلى الأعمال الحالية: ${esc(f.moved.join('، '))}</div>` : ''}${f.lq ? `<div class="rokm">${I('hourglass', 14)}${f.lq === 1 ? 'أُرسل عمل لاحق جديد' : 'أُرسل ' + f.lq + ' أعمال لاحقة جديدة'} للمدير العام، ويُضاف بعد موافقته</div>` : ''}${f.asked ? `<div class="rokm">${I('hourglass', 14)}${f.asked === 1 ? 'أُرسل طلب نقل عمل واحد إلى الأعمال الحالية' : 'أُرسل طلب نقل ' + f.asked + ' أعمال إلى الأعمال الحالية'}، بانتظار اعتماد المدير العام</div>` : ''}${f.dupNote ? `<div class="rokm">${I('info', 14)}وصل التقرير من المحاولة الأولى، ولم تُضَف التعديلات التي أجريتها بعدها</div>` : ''}</div>
+    ovOpen(`<div class="rok"><div class="rokc">${I('check', 30, 2.5)}</div><b>تم حفظ التقرير</b><div>${esc(rpPName(f.proj))}</div><div class="sub">${esc(dayLabel(rpToday()))}</div>${f.nDone ? `<div class="rokm">${I('check-check', 14)}${f.nDone <= 2 || f.nDone > 10 ? 'نُقل ' : 'نُقلت '}${rpNDone(f.nDone)} إلى الأعمال المنجزة</div>` : ''}${f.moved.length ? `<div class="rokm">${I('clock', 14)}انتقل إلى الأعمال الحالية: ${esc(f.moved.join('، '))}</div>` : ''}${f.lq ? `<div class="rokm">${I('hourglass', 14)}${f.lq === 1 ? 'أُرسل عمل لاحق جديد' : 'أُرسل ' + f.lq + ' أعمال لاحقة جديدة'} للمدير العام، ويُضاف بعد اعتماده</div>` : ''}${f.asked ? `<div class="rokm">${I('hourglass', 14)}${f.asked === 1 ? 'أُرسل طلب نقل عمل واحد إلى الأعمال الحالية' : 'أُرسل طلب نقل ' + f.asked + ' أعمال إلى الأعمال الحالية'}، بانتظار اعتماد المدير العام</div>` : ''}${f.dupNote ? `<div class="rokm">${I('info', 14)}وصل التقرير من المحاولة الأولى، ولم تُضَف التعديلات التي أجريتها بعدها</div>` : ''}</div>
       <button class="ackb" onclick="ovClose()">${I('check', 16, 2.5)}فهمت</button>`);
     return;
   }
@@ -7085,7 +7085,7 @@ function duDraw() {
     <small>لا يُسجَّل تقصير تلقائياً. عند الموعد يظهر زر «تم الموعد»${f.emp ? ' للموظف ولك' : ''}</small>
     ${f.did && f.emp0 && f.emp !== f.emp0 ? `<small>يُلغى الموعد عن ${esc(nm(f.emp0))} ويصله إشعار</small>` : ''}</div>` : `<div class="dupv"><div><b>${esc(nm(f.emp))}</b>: <span>${esc(duWhen(ms))}</span></div>
     <small>${wa > Date.now() + 6e4 ? `يصله تذكير ${duRemLbl(f.rem)} وقت الدوام${f.rem < 60 ? ' حتى الموعد' : ''}، وتنبيه أخير ${esc(duWhen(wa))}` : `يصله التنبيه الأخير الآن ويصلك إشعار معه${f.rem < 60 ? '، ثم يصله تذكير ' + duRemLbl(f.rem) + ' وقت الدوام حتى الموعد' : ''}`}${wa > Date.now() + 6e4 ? '، ويصلك إشعار معه' : ''}</small>
-    <small>إذا ما أنجزه قبل الموعد يُسجَّل عليه تقصير «متابعة الأعمال الموكلة» تلقائياً، وتقدر تتراجع عنها من صفحة التقييم</small>
+    <small>إذا ما أنجزه قبل الموعد يُسجَّل عليه تقصير «متابعة الأعمال الموكلة» تلقائياً، وتقدر تتراجع عنه من صفحة التقييم</small>
     ${f.did && f.emp !== f.emp0 ? `<small>ينلغي الموعد عن ${esc(nm(f.emp0))} ويصله إشعار</small>` : ''}</div>`;
   ovOpen(`<label class="shh">${mt ? (f.did ? 'تعديل الموعد المجدول' : 'تحديد موعد مجدول') : f.did ? 'تعديل موعد الإنجاز' : 'تحديد موعد الإنجاز'}</label>
     <div class="sub" style="margin:-6px 0 8px">${esc(f.item)} · ${esc(rpPName(r.proj))}</div>
@@ -7378,7 +7378,7 @@ function rpLaterAddHtml(r, isAdmin) {
   const cur = rpArr(r.cur), st = RP.la && RP.la.id === r.id ? RP.la : {t: '', a: ''};
   return `<div class="lad2"><input id="rla_t" placeholder="عمل لاحق جديد" value="${esc(st.t)}" oninput="rpLaSet('${r.id}','t',this.value)" onkeydown="if(event.key==='Enter')rpLaterAdd('${r.id}')">
     <div class="r2"><select id="rla_a" onchange="rpLaSet('${r.id}','a',this.value)" aria-label="تبدأ بعد"><option value="">تبدأ بعد: غير مرتبطة</option>${cur.map((c, i) => `<option value="${i}" ${st.a === String(i) ? 'selected' : ''}>تبدأ بعد: ${esc(c.length > 30 ? c.slice(0, 30) + '…' : c)}</option>`).join('')}</select>
-    <button class="btn2 cu" onclick="rpLaterAdd('${r.id}')">${I('plus', 16)}إضافة</button></div></div>${isAdmin ? '' : `<div class="rhint" style="margin-top:6px">${I('info', 13)}العمل اللاحق الجديد يُرسل للمدير العام، ويُضاف بعد موافقته</div>`}`;
+    <button class="btn2 cu" onclick="rpLaterAdd('${r.id}')">${I('plus', 16)}إضافة</button></div></div>${isAdmin ? '' : `<div class="rhint" style="margin-top:6px">${I('info', 13)}العمل اللاحق الجديد يُرسل للمدير العام، ويُضاف بعد اعتماده</div>`}`;
 }
 function rpLaSet(id, k, v) { if (!RP.la || RP.la.id !== id) RP.la = {id: id, t: '', a: ''}; RP.la[k] = v; }
 async function rpLaterAdd(id) {
