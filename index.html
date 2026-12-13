@@ -1883,9 +1883,9 @@ html:root .rpph span{width:50px;text-align:center}
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=185"></script>
+<script src="api.js?v=186"></script>
 <script>
-const APP_VER = '185';
+const APP_VER = '186';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -7919,7 +7919,8 @@ function astLeftCard(a) { const ps = astSorted(a); return a.kind === 'car' && !S
 function astSorted(a) { return a.plans.map(p => ({a: a, p: p, st: astSt(p, a)})).sort((x, y) => x.st.rk - y.st.rk || (x.st.n == null ? 1e9 : x.st.n) - (y.st.n == null ? 1e9 : y.st.n)); }
 function astDue() { let o = []; astAll().forEach(a => { if (!a.archived) o = o.concat(astSorted(a).filter(x => x.st.lv === 'late')); }); return o.sort((x, y) => (x.st.n == null ? -1e9 : x.st.n) - (y.st.n == null ? -1e9 : y.st.n)); }
 function astDueN() { return astDue().length; }
-function astDueTx() { const n = astDueN(); return n ? `<span class="bkw">${n === 1 ? 'موعد واحد مستحق' : n === 2 ? 'موعدان مستحقان' : n + (n <= 10 ? ' مواعيد مستحقة' : ' موعداً مستحقاً')}</span>` : (astAll().filter(a => !a.archived).length ? String(astAll().filter(a => !a.archived).length) : ''); }
+function astDueNTx(n) { return n === 1 ? 'موعد واحد مستحق' : n === 2 ? 'موعدان مستحقان' : n + (n <= 10 ? ' مواعيد مستحقة' : ' موعداً مستحقاً'); }
+function astDueTx() { const n = astDueN(); return n ? `<span class="bkw">${astDueNTx(n)}</span>` : (astAll().filter(a => !a.archived).length ? String(astAll().filter(a => !a.archived).length) : ''); }
 function astRegNeed(a) {
   const f = c => { const p = a.plans.find(x => x.doc === c); return !p || !p.due ? 'بدون تاريخ' : p.due >= astD().today ? 'ساري' : 'منتهٍ'; };
   return 'للتجديد: الفحص ' + f('insp') + ' · التأمين ' + f('ins');
@@ -7934,6 +7935,8 @@ function astAssetMeta(a) {
   const o = [], w = astSorted(a).filter(x => x.st.lv !== 'none')[0];
   if (a.kind === 'tool' && a.holder) o.push('مع ' + esc(a.holder));
   if (a.kind === 'tool' && a.project) o.push(esc(astPN(a.project)));
+  const late = astSorted(a).filter(x => x.st.lv === 'late'); /* 186: أكثر من مستحق: العدد أول */
+  if (late.length > 1) o.push(`<span style="color:var(--${late.some(x => x.st.over) ? 'red' : 'amber'})">${astDueNTx(late.length)}</span>`);
   if (w) o.push(esc(w.p.name) + ' · ' + (astBadge(w.st) || dmy(w.p.due)));
   else if (!astNoDate(a).length) o.push(a.kind === 'car' ? 'بدون مواعيد مكتوبة' : 'بدون صيانة دورية');
   if (astNoDate(a).length) o.push(S.astRO ? astDocN(astNoDate(a).length) + ' بدون تاريخ' : `<span style="color:var(--amber)">${astDocN(astNoDate(a).length)} بدون تاريخ</span>`);
@@ -7943,19 +7946,16 @@ function astAssetMeta(a) {
 }
 function astRow(t, m, r, on) { return `<button class="strb" onclick="${on}"><div class="str"><span><b style="font-weight:600">${t}</b><div class="tm">${m}</div></span><b class="iva">${r || ''} ‹</b></div></button>`; }
 function astListHtml() {
-  const d = astD(), ro = !!S.astRO, all = astAll(), act = all.filter(a => !a.archived), arch = all.filter(a => a.archived), due = astDue(), over = due.filter(x => x.st.over).length;
+  const d = astD(), ro = !!S.astRO, all = astAll(), act = all.filter(a => !a.archived), arch = all.filter(a => a.archived);
   const go1 = id => ro ? `astRoOpen('${id}')` : `ssub('ast:${id}')`;
   const row = a => astRow(esc(a.name), astAssetMeta(a), '', go1(a.id));
   const grp = (t, l) => l.length ? `<div class="sech">${esc(t)}<span>${l.length}</span></div><div class="card fxl dyc">${l.map(row).join('')}</div>` : '';
   const eq = act.filter(a => a.kind === 'equip'), cars = act.filter(a => a.kind === 'car'), tools = act.filter(a => a.kind === 'tool');
   const pids = (d.projects || []).map(p => p.id).filter(id => eq.some(a => a.project === id));
   const lost = eq.filter(a => pids.indexOf(a.project) < 0);
-  return `<div class="fxs two fft"><div class="${due.length ? 'due' : ''}"><b>مواعيد مستحقة</b><span class="mn">${due.length}</span><small>${due.length ? (over ? 'المتأخر منها ' + over : 'خلال 7 أيام') : 'لا يوجد'}</small></div>
-    <div><b>الأصول</b><span class="mn">${act.length}</span><small>${act.length ? 'سيارات ' + cars.length + ' · غيرها ' + (act.length - cars.length) : 'لم تُضف بعد'}</small></div></div>
-    ${due.length ? `<div class="sech">المستحق<span>${due.length}</span></div><div class="card fxl dyc">${due.map(x => astRow(esc(x.p.name), esc(x.a.name) + ' · ' + astBadge(x.st), '', go1(x.a.id))).join('')}</div>` : ''}
-    ${(nd => nd.length && !ro ? `<div class="sech">وثائق بدون تاريخ<span>${nd.length}</span></div><div class="card fxl dyc">${nd.map(x => astRow(esc(x.p.name), esc(x.a.name) + ' · <span style="color:var(--amber)">اكتب تاريخ الانتهاء</span>', '', `astPlanEdit('${x.p.id}')`)).join('')}</div>` : '')([].concat(...act.map(a => astNoDate(a).map(p => ({a: a, p: p})))))}
-    ${all.length || ro ? '' : `<div class="note info" style="margin-top:12px">${I('info', 16)}<div>أضف سيارتك أو أي شيء له صيانة دورية أو ضمان، واكتب مواعيده وما يُصرف عليه.</div></div>`}
-    ${pids.map(id => grp(astPN(id), eq.filter(a => a.project === id))).join('')}${grp('معدات بدون مكان', lost)}${grp('العدة', tools)}${grp('السيارات', cars)}
+  /* 186: الصفحة تبدأ بالسيارات مباشرة. المستحق والوثائق بدون تاريخ داخل صفحة كل أصل، وسطر الأصل هنا يقول كم مستحق عليه */
+  return `${all.length || ro ? '' : `<div class="note info" style="margin-top:12px">${I('info', 16)}<div>أضف سيارتك أو أي شيء له صيانة دورية أو ضمان، واكتب مواعيده وما يُصرف عليه.</div></div>`}
+    ${grp('السيارات', cars)}${pids.map(id => grp(astPN(id), eq.filter(a => a.project === id))).join('')}${grp('معدات بدون مكان', lost)}${grp('العدة', tools)}
     ${ro ? '' : `<button class="btn2 cu" style="width:100%;margin-top:14px" onclick="astAddOpen('')">${I('plus', 16, 2.5)}إضافة أصل</button>`}
     ${arch.length && !ro ? `<details style="margin-top:10px"><summary>المؤرشفة (${arch.length})</summary><div class="card fxl dyc">${arch.map(row).join('')}</div></details>` : ''}`;
 }
