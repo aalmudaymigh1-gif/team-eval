@@ -1886,6 +1886,13 @@ html:root .agsum .cbt{height:4px;margin-top:0}
 html:root .agss{font-size:13px;color:var(--muted);margin-top:8px}
 html:root .agss .mn{font-weight:500;color:var(--text)}
 html:root .agcap{font-size:12px;color:var(--muted);text-align:end;padding:10px 0 0;margin-bottom:-8px}
+/* ===== الإصدار 188: صور العمل الحالي. زر الكاميرا جنب خانة الإضافة (48 مثل الخانة)، والمصغّرات من .rnpw و .lgph الموجودة ===== */
+html:root .rca{grid-template-columns:minmax(0,1fr) auto auto}
+html:root .rca:not(:has(.rcph)){grid-template-columns:minmax(0,1fr) auto}
+html:root .rcph{flex:none;width:48px;height:48px;border:0;border-radius:999px;background:var(--acc-soft);color:var(--acc-dk);display:flex;align-items:center;justify-content:center;cursor:pointer}
+html:root .rcpw .pph{display:block;width:56px;height:56px;aspect-ratio:auto}
+html:root .tkl .lgph,html:root .rpi .lgph,html:root .pdl .lgph{margin-top:8px}
+html:root .wpadd{width:100%;margin-top:12px}
 </style>
 </head>
 <body>
@@ -1895,9 +1902,9 @@ html:root .agcap{font-size:12px;color:var(--muted);text-align:end;padding:10px 0
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=187"></script>
+<script src="api.js?v=188"></script>
 <script>
-const APP_VER = '187';
+const APP_VER = '188';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -2747,11 +2754,11 @@ function fldA11y(root) {
 }
 new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) { if (n.classList && n.classList.contains('field')) fldA11y(n.parentElement || n); else fldA11y(n); } }).observe(document.documentElement, {childList: true, subtree: true});
 /* 174: مصغّرات صور المخالفة في المواقف وبطاقة مخالفات اليوم. الرابط الموقّع من API.cachedUrl، واللي ما تحمّل ينطلب دفعة وحدة بعد الرسم */
-function lgImg(p, u) { return `<img src="${esc(u)}" alt="صورة التقصير" onclick="event.stopPropagation();showFull(this.src,'${esc(p)}','صورة التقصير')">`; }
-function lgPh(ps) {
+function lgImg(p, u, alt) { alt = alt || 'صورة التقصير'; return `<img src="${esc(u)}" alt="${esc(alt)}" onclick="event.stopPropagation();showFull(this.src,'${esc(p)}','${esc(alt)}')">`; } /* 188: النص البديل اختياري */
+function lgPh(ps, alt) {
   ps = ps || []; if (!ps.length) return '';
   if (ps.some(p => !API.cachedUrl(p))) lgLoadSoon();
-  return `<div class="lgph">${ps.map(p => API.cachedUrl(p) ? lgImg(p, API.cachedUrl(p)) : `<span class="pph" data-lf="${esc(p)}"></span>`).join('')}</div>`;
+  return `<div class="lgph">${ps.map(p => API.cachedUrl(p) ? lgImg(p, API.cachedUrl(p), alt) : `<span class="pph" data-lf="${esc(p)}"${alt ? ` data-la="${esc(alt)}"` : ''}></span>`).join('')}</div>`;
 }
 let lgT = null;
 function lgLoadSoon() {
@@ -2760,7 +2767,7 @@ function lgLoadSoon() {
     lgT = null;
     const ps = [...new Set([...document.querySelectorAll('[data-lf]')].map(e => e.dataset.lf))];
     if (!ps.length) return;
-    try { const m = await call('apiFileUrls', ps) || {}; document.querySelectorAll('[data-lf]').forEach(el => { const u = m[el.dataset.lf]; if (u) el.outerHTML = lgImg(el.dataset.lf, u); }); } catch (e) {}
+    try { const m = await call('apiFileUrls', ps) || {}; document.querySelectorAll('[data-lf]').forEach(el => { const u = m[el.dataset.lf]; if (u) el.outerHTML = lgImg(el.dataset.lf, u, el.dataset.la); }); } catch (e) {}
   }, 60);
 }
 /* 164: السبب إجباري لكل معيار جديد (5 حروف أو أرقام على الأقل، API.reasonLen). «متابعة الأعمال» سببها خانتها (الأعمال المختارة أو الملاحظة) */
@@ -3228,7 +3235,7 @@ function ovOpen(html) {
   document.documentElement.classList.add('lock');
   if (top) { const sh = o.querySelector('.sheet'); if (sh) sh.scrollTop = top; }
 }
-function ovClose() { if (typeof camStop === 'function') camStop(); const o = $('#ov'); o.innerHTML = ''; o.classList.remove('on'); document.documentElement.classList.remove('lock'); S.sheet = false; RP.form = null; RP.edit = null; RP.td = null; S.gform = null; S.xe = null; S.dcf = null; S.dcv = null; S.dcb = null; S.grc = null; }
+function ovClose() { if (typeof camStop === 'function') camStop(); const o = $('#ov'); o.innerHTML = ''; o.classList.remove('on'); document.documentElement.classList.remove('lock'); S.sheet = false; RP.form = null; RP.edit = null; RP.td = null; S.gform = null; S.xe = null; S.dcf = null; S.dcv = null; S.dcb = null; S.grc = null; RP.wp = null; }
 
 async function addProject(from) {
   const inp = $('#pn_new'), err = $('#perr');
@@ -6166,7 +6173,7 @@ function rpAddWhen(ms) { const d = nfDay(ms); if (d === rpToday()) return 'ال�
 function rpAddLine(r, item) { const a = rpAddOf(r, item); return a ? `<small class="addl">${I('user-round', 13)}<span><span>أضافه ${esc(shortName(a.name || ''))}</span> · <span>${esc(rpAddWhen(a.at))}</span></span></small>` : ''; }
 function rpItems(arr, tags, cls, r, isAdmin) {
   if (!arr.length) return '<div class="rpe">لا يوجد</div>';
-  return '<ul class="rpi ' + (cls || '') + '">' + arr.map((x, i) => { const qb = r ? rqBlock(r, x, rpArr(r.cur).indexOf(x), isAdmin) : ''; const ss = r && cls === 'cur' ? stOf(r, x) : []; return `<li>${esc(x)}${tags && tags[i] ? `<span class="tg2 ${tags[i][1] || ''}">${tags[i][0]}</span>${tags[i][2] || ''}` : ''}${r ? rqTag(r, x, isAdmin) : ''}${r && cls === 'cur' ? duLine(r, x, isAdmin) : ''}${ss.length ? stNowHtml(ss) : ''}${r ? rqOkLines(r, x, rpArr(r.cur).indexOf(x), isAdmin) : ''}${r && cls === 'cur' ? rpAddLine(r, x) : ''}${qb ? `<div class="qsub">${qb}</div>` : ''}</li>`; }).join('') + '</ul>';
+  return '<ul class="rpi ' + (cls || '') + '">' + arr.map((x, i) => { const qb = r ? rqBlock(r, x, rpArr(r.cur).indexOf(x), isAdmin) : ''; const ss = r && cls === 'cur' ? stOf(r, x) : []; return `<li>${esc(x)}${tags && tags[i] ? `<span class="tg2 ${tags[i][1] || ''}">${tags[i][0]}</span>${tags[i][2] || ''}` : ''}${r ? rqTag(r, x, isAdmin) : ''}${r && cls === 'cur' ? duLine(r, x, isAdmin) : ''}${ss.length ? stNowHtml(ss) : ''}${r ? rqOkLines(r, x, rpArr(r.cur).indexOf(x), isAdmin) : ''}${r && cls === 'cur' ? rpAddLine(r, x) + rpWphHtml(r, x) : ''}${qb ? `<div class="qsub">${qb}</div>` : ''}</li>`; }).join('') + '</ul>';
 }
 function rpLaterHtml(arr) {
   if (!arr.length) return '<div class="rpe">لا يوجد</div>';
@@ -6332,7 +6339,7 @@ function rpPendHtml(r, pend, isAdmin, reqs, lqs, aqs, dqs, sqs) {
     if (isAdmin && rpCanTick(r, true)) act = rv ? `<div class="rvf"><textarea id="rv_note" class="rta sm" placeholder="سبب الإرجاع، يظهر للموظف على العمل" oninput="RP.rv.note=this.value;rpGrow(this)">${esc(RP.rv.note || '')}</textarea><div class="grid2"><button class="btn2 rd" onclick="rpReview('${r.id}',${i},false,this)">${I('rotate-ccw', 15)}إرجاع للعمل</button><button class="btn2" onclick="RP.rv=null;rpRerender()">إلغاء</button></div></div>`
       : `<div class="grid2 pdb"><button class="btn2 cu" onclick="rpReview('${r.id}',${i},true,this)">${I('check', 16, 2.5)}اعتماد الإنجاز</button><button class="btn2 rd" onclick="rpRvOpen('${r.id}',${i})">${I('rotate-ccw', 15)}إرجاع للعمل</button></div>`;
     else act = `<div class="pw">${I('clock', 13)}بانتظار اعتماد المدير العام</div>`;
-    return `<li><div class="pt">${esc(x)}</div><div class="pm">${esc(who)} · وقت تسجيل الإنجاز: <b>${esc(rpTickWhen(k.at))}</b></div>${rpTickDoc(k)}${rpPendSteps(r, x)}${duLine(r, x, isAdmin)}${rpAlertLine(r, x, isAdmin)}${act}</li>`;
+    return `<li><div class="pt">${esc(x)}</div>${rpWphHtml(r, x)}<div class="pm">${esc(who)} · وقت تسجيل الإنجاز: <b>${esc(rpTickWhen(k.at))}</b></div>${rpTickDoc(k)}${rpPendSteps(r, x)}${duLine(r, x, isAdmin)}${rpAlertLine(r, x, isAdmin)}${act}</li>`;
   }).join('')}</ul></div>`;
 }
 /* الإصدار 127: خطوات العمل في «بانتظار الاعتماد» (عندي وعند الموظف): سطر «الخطوات: n من N منجزة» والناقص بالأحمر، والضغط يفتح القائمة ومين أشّر كل خطوة */
@@ -6887,6 +6894,7 @@ function ovGuard() {
   if (e && !e.busy && rpEditSig(e) !== e.sig0) { rpLeaveAsk('لم تُحفظ التعديلات على التقرير، وستضيع عند الخروج.'); return true; }
   const td = RP.td;
   if (td && !td.busy && (td.files.length || String(td.note || '').trim())) { rpLeaveAsk('لم يُحفظ توثيق الإنجاز، وستضيع الصور والملاحظة عند الخروج.'); return true; }
+  if (RP.wp && (RP.wp.busy || rpWphDirty(RP.wp))) { if (!RP.wp.busy) rpLeaveAsk('لم تُحفظ صور العمل، وستضيع التغييرات عند الخروج.'); return true; } /* 188 */
   const gf = S.gform; /* 155: نموذج التوجيه نافذة، فما يضيع اللي انكتب بلمسة */
   if (gf && !gf.busy && (String(gf.title || '').trim() || gf.points.some(x => String(x || '').trim()))) { rpLeaveAsk('لم يُرسل التوجيه، وسيضيع ما كتبته عند الخروج.'); return true; }
   const xe = S.xe; /* 177: تعديل الحوالة ما له مسودة، فما يضيع بلمسة */
@@ -6985,7 +6993,7 @@ function rpTickList(r, cur, tags, isAdmin) {
     const j = all.indexOf(x), k = rpTk(r, x), ret = rpRetOn(r, k), qb = rqBlock(r, x, j, isAdmin);
     const ss = stOf(r, x), sl = ss.filter(s => !s.done).length, so = RP.sopen === stKey(r, x), lc = [qb ? 'hq' : '', ss.length ? 'stp' : '', so ? 'so' : ''].filter(Boolean).join(' ');
     const lead = ss.length && sl ? `<button class="spc" style="--p:${Math.round((ss.length - sl) / ss.length * 100)}" onclick="rpStToggle('${r.id}',${j})" aria-label="الخطوات" aria-expanded="${so}"><span>${ss.length - sl}/${ss.length}</span></button>` : `<button class="tkb" onclick="rpTick('${r.id}',${j},this)" aria-label="تم الإنجاز"><i></i></button>`;
-    return `<li${lc ? ` class="${lc}"` : ''}>${lead}<span><span class="wtx" onclick="rpStToggle('${r.id}',${j})">${esc(x)}</span>${tags && tags[i] ? `<span class="tg2 ${tags[i][1] || ''}">${tags[i][0]}</span>${tags[i][2] || ''}` : ''}${rqTag(r, x, isAdmin)}${duLine(r, x, isAdmin)}${ret ? `<small class="retn">${I('rotate-ccw', 12)}${k.un && !k.retNote ? 'أعاده المدير العام من الأعمال المنجزة' : 'ملاحظة المدير العام: ' + esc(k.retNote || '')} · ${esc(rpTickWhen(k.retAt))}</small>${k.un ? rpTickDoc(k) : ''}${k.retAt ? `<button class="ackb r" onclick="rpRetSeen('${r.id}',${Number(k.retAt) || 0},this)">${I('check', 16, 2.5)}فهمت</button>` : ''}` : ''}${stDoneLine(ss, k)}${rqOkLines(r, x, j, isAdmin)}${rpAddLine(r, x)}${rpAlertLine(r, x, isAdmin)}</span>${isAdmin ? `<button class="ibell imore" onclick="rpMoreOpen('${r.id}',${j})" aria-label="إجراءات العمل">${I('ellipsis', 18, 2.6)}</button>` : ''}</li>${so ? `<li class="sli"><div class="spn">${stPanelHtml(r, x, j, ss, isAdmin)}</div></li>` : ''}${qb ? `<li class="qli"><div class="qsub">${qb}</div></li>` : ''}`;
+    return `<li${lc ? ` class="${lc}"` : ''}>${lead}<span><span class="wtx" onclick="rpStToggle('${r.id}',${j})">${esc(x)}</span>${tags && tags[i] ? `<span class="tg2 ${tags[i][1] || ''}">${tags[i][0]}</span>${tags[i][2] || ''}` : ''}${rqTag(r, x, isAdmin)}${duLine(r, x, isAdmin)}${ret ? `<small class="retn">${I('rotate-ccw', 12)}${k.un && !k.retNote ? 'أعاده المدير العام من الأعمال المنجزة' : 'ملاحظة المدير العام: ' + esc(k.retNote || '')} · ${esc(rpTickWhen(k.retAt))}</small>${k.un ? rpTickDoc(k) : ''}${k.retAt ? `<button class="ackb r" onclick="rpRetSeen('${r.id}',${Number(k.retAt) || 0},this)">${I('check', 16, 2.5)}فهمت</button>` : ''}` : ''}${stDoneLine(ss, k)}${rqOkLines(r, x, j, isAdmin)}${rpAddLine(r, x)}${rpWphHtml(r, x)}${rpAlertLine(r, x, isAdmin)}</span>${isAdmin ? `<button class="ibell imore" onclick="rpMoreOpen('${r.id}',${j})" aria-label="إجراءات العمل">${I('ellipsis', 18, 2.6)}</button>` : ''}</li>${so ? `<li class="sli"><div class="spn">${stPanelHtml(r, x, j, ss, isAdmin)}</div></li>` : ''}${qb ? `<li class="qli"><div class="qsub">${qb}</div></li>` : ''}`;
   }).join('') + '</ul>';
 }
 /* الإصدار 124: نافذة ⋯ عندي: نفس الإجراءات بكلام. التنبيه والتأجيل يفتحون نوافذهم الحالية */
@@ -6999,6 +7007,7 @@ function rpMoreOpen(id, j) {
         + (on && !mt ? '' : `<button class="btn2 mact" onclick="duOpen('${id}',${j},'meet')">${I('calendar', 17)}${mt ? 'تعديل الموعد المجدول' : 'تحديد موعد مجدول'}</button>`); })()}
     <button class="btn2 mact" onclick="rpDefOpen('${id}',${j})">${I('clock', 17)}تأجيل إلى الأعمال اللاحقة</button>
     <button class="btn2 mact" onclick="ovClose();rpStToggle('${id}',${j})">${I('list-checks', 17)}الخطوات</button>
+    <button class="btn2 mact" onclick="rpWphOpen('${id}',${j})">${I('image', 17)}الصور${rpWphOf(r, item).length ? ' (' + rpWphOf(r, item).length + ')' : ''}</button>
     <button class="btn2" style="width:100%;margin-top:8px" onclick="ovClose()">إلغاء</button>`);
 }
 /* الإصدار 133: موعد إنجاز العمل. أحدده من ⋯ مع الموظف المسؤول، وسطر الموعد تحت العمل عندي وعند الموظف (ذهبي قبله بساعة، أحمر لما يفوت).
@@ -7380,17 +7389,79 @@ async function rqDel(qid) {
   catch (e) { RP.busy = false; toastErr(e); rpRerender(); }
 }
 /* الإصدار 97: إضافة عمل حالي من صفحة التقرير، للمدير وللموظف مباشرة مثل النموذج */
+/* الإصدار 188 (قراري 15 ديسمبر): صور مع العمل الحالي. وقت الإضافة لي وللموظف: زر كاميرا جنب الخانة (اختياري، صور بس حتى 3، كاميرا أو من الصور)،
+   والمصغّرات تحت الخانة بـ× قبل «إضافة». تحت العمل مصغّرات (lgPh) في الحالية وبانتظار الاعتماد، والضغط يكبّرها. ولي أنا «الصور» في ⋯ لأي عمل حالي (إضافة وإزالة).
+   القاعدة: rep_cur_add_ph و rep_wph_set و j_rep.wph، والموظف يفتحها لو المشروع في «تقاريره». الحالة: RP.ca.ph (الخانة) و RP.wp (نافذة ⋯) */
+const WPH_MAX = 3;
+function rpWphOf(r, item) { const w = rpArr(r && r.wph).find(x => x.item === item); return w ? rpArr(w.p) : []; }
+function rpWphHtml(r, item) { return lgPh(rpWphOf(r, item), 'صورة العمل'); }
+function rpCaSt(id) { return RP.ca && RP.ca.id === id ? RP.ca : {id: id, t: '', ph: []}; }
+function rpCaSet(id, v) { const s = rpCaSt(id); s.t = v; s.ph = s.ph || []; RP.ca = s; }
+function rpWphThumbs(list, del) { return `<div class="rnpw rcpw">${list.map((x, k) => `<span class="rnt">${x.u ? `<img src="${esc(x.u)}" alt="صورة العمل">` : `<span class="pph" data-lf="${esc(x.p || '')}" data-la="صورة العمل"></span>`}<button onclick="${del}(${k})" aria-label="حذف الصورة">${I('x', 14, 2.5)}</button></span>`).join('')}</div>`; }
 function rpCurAddHtml(r) {
-  const st = RP.ca && RP.ca.id === r.id ? RP.ca : {t: ''};
-  return `<div class="ladd one rca"><input id="rca_t" placeholder="عمل حالي جديد" maxlength="300" value="${esc(st.t)}" oninput="RP.ca={id:'${r.id}',t:this.value}" onkeydown="if(event.key==='Enter')rpCurAdd('${r.id}')"><button class="btn2 cu" onclick="rpCurAdd('${r.id}')">${I('plus', 16)}إضافة</button></div>`;
+  const st = rpCaSt(r.id), ph = st.ph || [], busy = RP.caBusy === r.id;
+  return `<div class="ladd one rca"><input id="rca_t" placeholder="عمل حالي جديد" maxlength="300" value="${esc(st.t)}" oninput="rpCaSet('${r.id}',this.value)" onkeydown="if(event.key==='Enter')rpCurAdd('${r.id}')"${busy ? ' disabled' : ''}>${ph.length < WPH_MAX && !busy ? `<button class="rcph" onclick="rpWphAsk('ca','${r.id}')" aria-label="إرفاق صورة" title="إرفاق صورة">${I('camera', 20)}</button>` : ''}<button class="btn2 cu" onclick="rpCurAdd('${r.id}')"${busy ? ' disabled' : ''}>${busy ? 'جاري الإضافة…' : I('plus', 16) + 'إضافة'}</button></div>${ph.length ? rpWphThumbs(ph.map(u => ({u: u})), busy ? 'void' : 'rpCaDel') : ''}`;
+}
+function rpCaDel(k) { if (RP.ca && RP.ca.ph) { RP.ca.ph.splice(k, 1); rpRerender(); } }
+/* خانة اختيار وحدة مخفية للخانة ولنافذة ⋯ (مثل #rnfile في 174). الآيفون يعرض «التقاط صورة» و«مكتبة الصور» */
+function rpWphAsk(mode, id) {
+  let f = $('#rcfile');
+  if (!f) { f = document.createElement('input'); f.type = 'file'; f.id = 'rcfile'; f.accept = ACC_IMG; f.multiple = true; f.style.display = 'none'; f.onchange = () => rpWphPick(f); document.body.appendChild(f); }
+  f.dataset.m = mode; f.dataset.id = id || ''; f.value = ''; f.click();
+}
+async function rpWphPick(input) {
+  const files = Array.from(input.files || []).filter(x => !isPdfFile(x) && /^image\//.test(String(x.type || 'image/'))), mode = input.dataset.m, id = input.dataset.id; input.value = '';
+  if (!files.length) return;
+  if (mode === 'ca') {
+    const s = rpCaSt(id), el = $('#rca_t'); if (el) s.t = el.value; s.ph = s.ph || []; RP.ca = s;
+    s.pick = (s.pick || 0) + 1;
+    for (const x of files.slice(0, Math.max(0, WPH_MAX - s.ph.length))) { try { const u = await resizeImg(x); if (RP.ca === s && s.ph.length < WPH_MAX) s.ph.push(u); } catch (e) { toastErr(e); } }
+    s.pick--;
+    if (RP.ca === s) rpRerender();
+  } else {
+    const w = RP.wp; if (!w || w.busy) return;
+    for (const x of files.slice(0, Math.max(0, WPH_MAX - w.keep.length - w.add.length))) { try { const u = await resizeImg(x); if (RP.wp === w && w.keep.length + w.add.length < WPH_MAX) w.add.push(u); } catch (e) { toastErr(e); } }
+    if (RP.wp === w) rpWphDraw();
+  }
 }
 async function rpCurAdd(id) {
   if (RP.busy) return;
+  const st = rpCaSt(id);
+  if (st.pick) return toast('جاري تجهيز الصورة…', null, 'er');
+  const ph = (st.ph || []).slice(0, WPH_MAX);
   const t = String((RP.ca && RP.ca.id === id ? RP.ca.t : (document.getElementById('rca_t') || {}).value) || '').trim();
   if (!t) return toast('اكتب العمل أولاً', null, 'er');
   RP.busy = true;
-  try { await call('apiRepCurAdd', id, t); RP.ca = null; await rpTickReload(); RP.busy = false; rpRerender(); toast('أُضيف إلى الأعمال الحالية'); }
-  catch (e) { RP.busy = false; toastErr(e); }
+  if (ph.length) { RP.caBusy = id; rpRerender(); }
+  try { await (ph.length ? callT(120000, 'apiRepCurAdd', id, t, ph) : call('apiRepCurAdd', id, t)); RP.ca = null; RP.caBusy = null; await rpTickReload(); RP.busy = false; rpRerender(); toast('أُضيف إلى الأعمال الحالية'); }
+  catch (e) { RP.busy = false; RP.caBusy = null; toastErr(e); if (ph.length) rpRerender(); }
+}
+/* «الصور» في ⋯ (لي أنا بس): الموجودة تنشال بـ×، والجديدة تنضاف، والحفظ يرسل القائمة كاملة (rep_wph_set) */
+function rpWphOpen(id, j) {
+  const r = (RP.reps || []).find(x => x.id === id); if (!r) return;
+  const item = rpArr(r.cur)[j]; if (item == null) return;
+  RP.wp = {id: id, item: item, keep: rpWphOf(r, item).slice(), add: [], n0: rpWphOf(r, item).length, busy: false};
+  rpWphDraw();
+}
+function rpWphDirty(w) { return !!w && (w.add.length > 0 || w.keep.length !== w.n0); }
+function rpWphDraw() {
+  const w = RP.wp; if (!w) return;
+  const n = w.keep.length + w.add.length, list = w.keep.map(p => ({u: API.cachedUrl(p) || '', p: p})).concat(w.add.map(u => ({u: u})));
+  ovOpen(`<label class="shh">صور العمل</label><div class="sub" style="margin:-6px 0 12px">${esc(w.item)}</div>
+    ${n ? rpWphThumbs(list, w.busy ? 'void' : 'rpWphDel') : '<div class="sub">لا توجد صور لهذا العمل بعد.</div>'}
+    ${n < WPH_MAX && !w.busy ? `<button class="btn2 wpadd" onclick="rpWphAsk('wp')">${I('camera', 16)}إضافة صورة</button>` : ''}
+    <div class="rhint" style="margin-top:10px">${I('info', 13)}<span>حتى 3 صور، وتظهر لمن لديه تقرير المشروع.</span></div>
+    <div class="grid2" style="margin-top:14px"><button class="btn2 cu" id="wp_save" onclick="rpWphSave()"${w.busy ? ' disabled' : ''}>${w.busy ? 'جاري الحفظ…' : 'حفظ'}</button><button class="btn2" onclick="rpWphClose()"${w.busy ? ' disabled' : ''}>إلغاء</button></div>`);
+  if (list.some(x => !x.u)) lgLoadSoon();
+}
+function rpWphDel(k) { const w = RP.wp; if (!w || w.busy) return; if (k < w.keep.length) w.keep.splice(k, 1); else w.add.splice(k - w.keep.length, 1); rpWphDraw(); }
+function rpWphClose() { if (RP.wp && RP.wp.busy) return; RP.wp = null; ovClose(); }
+async function rpWphSave() {
+  const w = RP.wp; if (!w || w.busy) return;
+  if (!rpWphDirty(w)) { rpWphClose(); return toast('لم يتغيّر شيء'); }
+  w.busy = true; rpWphDraw();
+  try { await callT(120000, 'apiRepWphSet', w.id, w.item, w.keep.slice(), w.add.slice()); if (RP.wp === w) { RP.wp = null; ovClose(); } await rpTickReload(); rpRerender(); toast('تم الحفظ'); }
+  catch (e) { w.busy = false; toastErr(e); if (RP.wp === w) rpWphDraw(); }
 }
 function rpLaterAddHtml(r, isAdmin) {
   const cur = rpArr(r.cur), st = RP.la && RP.la.id === r.id ? RP.la : {t: '', a: ''};

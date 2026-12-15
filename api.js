@@ -1084,7 +1084,20 @@
       return reloadAdmin(k);
     },
     async apiRepRetSeen(id, at) { const r = await rpc('rep_ret_seen', { k: CRED.k || '', t: CRED.t || '', id: String(id || ''), rat: Number(at) || 0 }); return r; }, /* v137: «فهمت» على «أُعيد للعمل» */
-    async apiRepCurAdd(id, item) { const r = await rpc('rep_cur_add', { k: CRED.k || '', t: CRED.t || '', id: String(id || ''), item: String(item || '') }); flush(); return r; }, /* v117 */
+    /* 188: مع صور (حتى 3) تنرفع أول ثم rep_cur_add_ph، وبدونها الدالة القديمة نفسها. الرفع محفوظ في UPD فالإعادة ما ترفع مرة ثانية */
+    async apiRepCurAdd(id, item, shots) {
+      const list = (Array.isArray(shots) ? shots : []).slice(0, 3), ps = [];
+      for (const d of list) ps.push(await API.apiRepUpload({ t: 'i', d: d }));
+      const base = { k: CRED.k || '', t: CRED.t || '', id: String(id || ''), item: String(item || '') };
+      const r = ps.length ? await rpc('rep_cur_add_ph', Object.assign(base, { photos: ps })) : await rpc('rep_cur_add', base);
+      flush(); return r;
+    }, /* v117 */
+    /* 188: صور عمل حالي من ⋯ (المدير العام بس): القائمة كاملة = الباقية + الجديدة بعد رفعها */
+    async apiRepWphSet(id, item, keep, shots) {
+      const ps = (Array.isArray(keep) ? keep : []).map(String);
+      for (const d of (Array.isArray(shots) ? shots : []).slice(0, Math.max(0, 3 - ps.length))) ps.push(await API.apiRepUpload({ t: 'i', d: d }));
+      return rpc('rep_wph_set', { k: CRED.k || '', id: String(id || ''), item: String(item || ''), photos: ps });
+    },
     async apiRepLaterAdd(id, item, aft) { const r = await rpc('rep_later_add', { k: CRED.k || '', t: CRED.t || '', id: String(id || ''), item: String(item || ''), aft: String(aft || '') }); flush(); return r; }, /* v117 */
     async apiRepCurOrder(id, items) { return rpc('rep_cur_order', { k: CRED.k || '', id: String(id || ''), items: (items || []).map(String) }); },
 
