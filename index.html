@@ -1902,9 +1902,9 @@ html:root .wpadd{width:100%;margin-top:12px}
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=188"></script>
+<script src="api.js?v=189"></script>
 <script>
-const APP_VER = '188';
+const APP_VER = '189';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -3949,7 +3949,7 @@ function agrProjOpen(k) {
 function agrBack() { const k = S.agBack; if (k) agrProjOpen(k); else ovClose(); }
 function agrOpen(id, keep) {
   const a = agrById(id); if (!a) return toastErr('الاتفاق غير موجود، حدّث الصفحة');
-  if (!keep || !S.ag || S.ag.id !== id) S.ag = {id: id, ed: false, arm: false, amount: String(a.base), xf: false, xd: '', xa: '', xarm: ''};
+  if (!keep || !S.ag || S.ag.id !== id) S.ag = {id: id, ed: false, arm: false, amount: String(a.base), sup: a.sup || '', xf: false, xd: '', xa: '', xarm: ''};
   const g = S.ag, left = agrLeft(a), pct = a.amount ? Math.round(a.paid / a.amount * 100) : 0, d = S.data, items = (d.inv || {}).items || [];
   const stL = {review: 'بانتظار الاعتماد', returned: 'مرتجعة'};
   const pay = p => { const e = d.employees.find(v => v.id === p.emp), has = items.some(v => v.id === p.id);
@@ -3963,22 +3963,29 @@ function agrOpen(id, keep) {
     ${agrAddsHtml(a, g, id)}
     <div class="sech">الدفعات<span>${a.pays.length}</span></div>
     ${a.pays.length ? a.pays.map(pay).join('') : '<div class="sub">لا توجد دفعات بعد. تُربط من فاتورة ببند «أجور» أو «مواد» أو «توريد وتركيب».</div>'}
-    ${g.ed ? `<div class="sub" style="margin:14px 0 4px">المبلغ الأساسي</div><input id="agam" class="qtt" inputmode="decimal" value="${esc(g.amount)}" oninput="S.ag.amount=this.value;amtPv(this.value,'apv_ag')" onkeydown="if(event.key==='Enter')agrSave()">${amtPvHtml(g.amount, 'apv_ag')}
+    ${g.ed ? `<div class="sub" style="margin:14px 0 4px">المقاول أو الفني</div><input id="agsp" class="qtt" maxlength="80" autocomplete="off" aria-label="المقاول أو الفني" value="${esc(g.sup)}" oninput="S.ag.sup=this.value" onkeydown="if(event.key==='Enter')agrSave()">
+      <div class="sub" style="margin:14px 0 4px">المبلغ الأساسي</div><input id="agam" class="qtt" inputmode="decimal" value="${esc(g.amount)}" oninput="S.ag.amount=this.value;amtPv(this.value,'apv_ag')" onkeydown="if(event.key==='Enter')agrSave()">${amtPvHtml(g.amount, 'apv_ag')}
       <div class="g21" style="margin-top:10px"><button class="btn2 cu" id="agsv" onclick="agrSave()">حفظ</button><button class="btn2" onclick="S.ag.ed=false;agrOpen('${id}',true)">إلغاء</button></div>`
-    : `<div class="grid2" style="margin-top:14px"><button class="btn2" onclick="S.ag.ed=true;S.ag.xf=false;S.ag.amount='${a.base}';agrOpen('${id}',true)">${I('pencil', 15)}تعديل المبلغ الأساسي</button><button class="btn2" onclick="agrDo('${a.st === 'open' ? 'close' : 'open'}',{id:'${id}'},'${id}')">${a.st === 'open' ? 'إقفال الاتفاق' : 'إعادة فتح الاتفاق'}</button></div>
+    : `<div class="grid2" style="margin-top:14px"><button class="btn2" onclick="agrEd('${id}')">${I('pencil', 15)}تعديل الاتفاق</button><button class="btn2" onclick="agrDo('${a.st === 'open' ? 'close' : 'open'}',{id:'${id}'},'${id}')">${a.st === 'open' ? 'إقفال الاتفاق' : 'إعادة فتح الاتفاق'}</button></div>
       ${!a.quote && !a.pays.length ? `<button class="btn2 rd" style="width:100%;margin-top:8px" onclick="agrDel('${id}')">${g.arm ? 'تأكيد حذف الاتفاق' : 'حذف الاتفاق'}</button>` : ''}`}
     <div class="err" id="agerr"></div>
     <button class="clsb" onclick="agrBack()">${S.agBack ? 'رجوع للاتفاقات' : 'إغلاق'}</button></div>`);
 }
 async function agrDo(op, a, reopen, okMsg) {
-  try { S.data = await call('apiAgrExec', BOOT.key, op, a); renderAdmin(); if (reopen && agrById(reopen)) agrOpen(reopen); else ovClose(); toast(okMsg || {close: 'أُقفل الاتفاق', open: 'أُعيد فتح الاتفاق', upd: 'تم حفظ المبلغ الأساسي', add: 'تمت إضافة الاتفاق', del: 'حُذف الاتفاق'}[op] || 'تم الحفظ'); return true; }
+  try { S.data = await call('apiAgrExec', BOOT.key, op, a); renderAdmin(); if (reopen && agrById(reopen)) agrOpen(reopen); else ovClose(); toast(okMsg || {close: 'أُقفل الاتفاق', open: 'أُعيد فتح الاتفاق', upd: 'تم حفظ الاتفاق', add: 'تمت إضافة الاتفاق', del: 'حُذف الاتفاق'}[op] || 'تم الحفظ'); return true; }
   catch (e) { const el = $('#agerr'); if (el) el.textContent = String((e && e.message) || e); else toastErr(e); return false; }
 }
+/* الإصدار 189: «تعديل الاتفاق» فيه اسم المقاول مع المبلغ الأساسي. اتفاق من سعر معتمد: الاسم لازم، والسعر تحت العمل يتبع الاتفاق (قراري ب) */
+function agrEd(id) { const a = agrById(id), g = S.ag; if (!a || !g || g.id !== id) return; g.ed = true; g.xf = false; g.amount = String(a.base); g.sup = a.sup || ''; agrOpen(id, true); }
 async function agrSave() {
   const g = S.ag, b = $('#agsv'); if (!g) return;
+  const a = agrById(g.id), sup = String(g.sup || '').trim().slice(0, 80);
+  if (a && a.quote && !sup) { $('#agerr').textContent = 'اكتب اسم المقاول أو الفني'; return; }
   if (!(API.parseAmt(g.amount) > 0)) { $('#agerr').textContent = 'اكتب المبلغ الأساسي'; return; }
   if (b && b.disabled) return; if (b) { b.disabled = true; b.textContent = 'جاري الحفظ…'; }
-  if (!await agrDo('upd', {id: g.id, amount: g.amount}, g.id) && b) { b.disabled = false; b.textContent = 'حفظ'; }
+  if (await agrDo('upd', {id: g.id, amount: g.amount, sup: sup}, g.id)) {
+    if (a && a.quote && RP.reps !== null) { try { await rpTickReload(); rpRerender(); } catch (e) { RP.need = true; } } /* السعر وخطوته تغيّروا في التقرير */
+  } else if (b) { b.disabled = false; b.textContent = 'حفظ'; }
 }
 /* الإصدار 158: إضافات تحت الاتفاق. الأساسي (base) ثابت، وكل زيادة سطر (agr_adds)، والمتفق = الأساسي + الإضافات (amount من القاعدة).
    الإضافة لي أنا بس، على اتفاق جارٍ، والحذف بضغطتين. والموظف يوصله الإجمالي بس */
@@ -7272,9 +7279,10 @@ function rqOkLines(r, item, j, isAdmin) {
   if (!okq) return '';
   const can = rpCanTick(r, isAdmin), me = BOOT.page === 'emp' && S.empData ? S.empData.id : '', rest = a.filter(q => q !== okq), key = r.id + '|' + item, open = RP.qx === key, dOpen = open || RP.qd === key;
   const who = okq.by !== 'admin' && okq.by !== me && okq.name ? esc(shortName(okq.name)) : '';
+  const oag = agrAll().find(v => v.quote === okq.id && (BOOT.page !== 'emp' || v.st === 'open')), oamt = oag ? oag.amount : okq.price, osup = oag && oag.sup ? oag.sup : okq.sup; /* 189: للسعر اتفاق؟ السطر يعرض مبلغ الاتفاق واسمه. الموظف والاتفاق مقفل: مثل قبل (159) */
   const acts = [rest.length ? `<button class="qlnk" onclick="rqTog('${r.id}',${j})">${open ? 'إخفاء العروض الأخرى' : 'عروض أخرى (' + rest.length + ')'}</button>` : '', isAdmin && can ? `<button class="qlnk" onclick="rqUndo('${okq.id}')">تراجع عن الاعتماد</button>` : ''].filter(Boolean);
   /* الإصدار 136: سطر واحد «✓ المبلغ · المورد»، والضغط عليه يفتح تحته الوحدة والمدة ومين أضافه والصورة و«عروض أخرى» و«تراجع عن الاعتماد» (قراري) */
-  return `<button class="qln ok qtap" onclick="rqDet('${r.id}',${j})" aria-expanded="${dOpen}" aria-label="تفاصيل السعر المعتمد">${I('check', 13, 2.5)}<span>${M(okq.price, '', 't')} · ${esc(okq.sup)}</span>${I(dOpen ? 'chevron-up' : 'chevron-down', 14)}</button>` + agrQLine(okq)
+  return `<button class="qln ok qtap" onclick="rqDet('${r.id}',${j})" aria-expanded="${dOpen}" aria-label="تفاصيل السعر المعتمد">${I('check', 13, 2.5)}<span>${M(oamt, '', 't')} · ${esc(osup)}</span>${I(dOpen ? 'chevron-up' : 'chevron-down', 14)}</button>` + agrQLine(okq)
     + (dOpen ? `<div class="qdet"><div><span>الوحدة</span><b>${esc(okq.unit)}</b></div><div><span>المدة</span><b>${esc(okq.dur)}</b></div>${who ? `<div><span>أضافه</span><b>${who}</b></div>` : ''}${rqImg(okq)}${acts.length ? `<div class="qacts">${acts.join('')}</div>` : ''}</div>` : '');
 }
 function rqDet(id, j) { const k = id + '|' + rqItem(id, j); const on = RP.qd === k || RP.qx === k; RP.qd = on ? null : k; if (on && RP.qx === k) RP.qx = null; rpRerender(); }
