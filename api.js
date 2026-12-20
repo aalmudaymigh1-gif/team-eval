@@ -105,11 +105,14 @@
     AST = (Array.isArray(l) ? l : []).map(a => ({ id: String(a.id), kind: ['tool', 'car'].indexOf(a.kind) >= 0 ? a.kind : 'equip', name: String(a.name || ''), project: String(a.project || ''),
       holder: String(a.holder || ''), inv: String(a.inv || ''), warranty: String(a.warranty || ''), odo: numN_(a.odo), note: String(a.note || ''), plate: String(a.plate || ''), model: String(a.model || ''), archived: !!a.archived, /* 170: لوحة السيارة وموديلها */
       plans: (Array.isArray(a.plans) ? a.plans : []).map(p => ({ id: String(p.id), kind: p.kind === 'doc' ? 'doc' : 'maint', doc: String(p.doc || ''), name: String(p.name || ''),
-        m: numN_(p.m), km: numN_(p.km), due: String(p.due || ''), dueKm: numN_(p.dueKm), photos: (Array.isArray(p.photos) ? p.photos : []).map(String) /* 150: صور الوثيقة، للمدير العام فقط */ })),
+        m: numN_(p.m), km: numN_(p.km), due: String(p.due || ''), dueKm: numN_(p.dueKm), photos: (Array.isArray(p.photos) ? p.photos : []).map(String) /* 150: صور الوثيقة، للمدير العام فقط */, ph: !!p.ph /* 192: موعد «تصوير السيارة» */ })),
       logs: (Array.isArray(a.logs) ? a.logs : []).map(g => ({ id: String(g.id), plan: String(g.plan || ''), date: String(g.date || ''), type: String(g.type || 'other'), what: String(g.what || ''),
         amount: Number(g.amount) || 0, odo: numN_(g.odo), warranty: String(g.warranty || ''), shop: String(g.shop || ''), inv: String(g.inv || ''),
         photos: (Array.isArray(g.photos) ? g.photos : []).map(String), auto: !!g.auto })),
-      notifs: (Array.isArray(a.notifs) ? a.notifs : []).map(n => ({ t: String(n.t || ''), b: String(n.b || ''), at: Number(n.at) || 0 })) /* 183: إشعارات الأصل، للمدير العام فقط */ }));
+      notifs: (Array.isArray(a.notifs) ? a.notifs : []).map(n => ({ t: String(n.t || ''), b: String(n.b || ''), at: Number(n.at) || 0 })) /* 183: إشعارات الأصل، للمدير العام فقط */,
+      /* 192: دفعات صور الأصل، الأحدث فوق. الصورة {p: المسار, a: الزاوية أو ''} */
+      shots: (Array.isArray(a.shots) ? a.shots : []).map(h => ({ id: String(h.id), date: String(h.date || ''), why: ['per', 'scr', 'dent', 'oth'].indexOf(h.why) >= 0 ? h.why : 'oth', odo: numN_(h.odo), note: String(h.note || ''),
+        photos: (Array.isArray(h.photos) ? h.photos : []).map(x => ({ p: String((x && x.p) || ''), a: String((x && x.a) || '') })).filter(x => x.p) })) }));
   }
   /* 148b: للمدير العام من له صلاحية الاطلاع (perms) والفواتير المختار لها أصل (invs). وللموظف صاحب الصلاحية: الأصول للاطلاع وفواتيره (asset_emp) */
   let ASTM = { on: false, perms: [], invs: {} };
@@ -1388,6 +1391,21 @@
       /* الحفظ تم. لو فشل تحديث القائمة بعده لا نعرض القديمة كأنها الجديدة (حتى لا تتكرر الإضافة) */
       try { astNorm_(await rpc('asset_list', { k: k })); } catch (e) { throw new Error('تم الحفظ، لكن تعذّر تحديث القائمة. حدّث الصفحة قبل أي إضافة أخرى'); }
       const out = adminPayload_(); out.lastId = String((r && r.id) || ''); if (phFail) out.__phFail = true; return out;
+    },
+    /* 192: دفعة صور (add · upd · del · remind). items بالترتيب: {p, a} صورة باقية أو {d, a} صورة جديدة ترتفع هنا. بعدها نحدّث القائمة مثل apiAssetExec */
+    async apiAssetShot(k, op, a, items) {
+      a = Object.assign({}, a || {});
+      if (a.note !== undefined) a.note = String(a.note || '').trim().replace(/\s+/g, ' ');
+      if (a.odo !== undefined) { /* 192: العداد يتفحص قبل رفع الصور */
+        const t = String(a.odo == null ? '' : a.odo).trim();
+        if (t === '') a.odo = '';
+        else { const n = parseAmt_(t); if (/[^0-9٠-٩۰-۹,٬،\s]/.test(t) || !(n >= 0) || n !== Math.floor(n) || n > 9999999) throw new Error('اكتب رقماً صحيحاً'); a.odo = String(n); }
+      }
+      if (Array.isArray(items)) { const ps = []; for (const it of items.slice(0, 10)) ps.push({ p: it.d ? await API.apiUploadImg(k, it.d) : String(it.p || ''), a: String(it.a || '') }); a.photos = ps.filter(x => x.p); }
+      if (!RAW || CRED.k !== k) await loadAdmin(k);
+      const r = await rpc('asset_shot', { k: k, op: String(op), a: a });
+      try { astNorm_(await rpc('asset_list', { k: k })); } catch (e) { throw new Error('تم الحفظ، لكن تعذّر تحديث القائمة. حدّث الصفحة قبل أي إضافة أخرى'); }
+      const out = adminPayload_(); out.lastId = String((r && r.id) || ''); return out;
     },
     assets() { return AST; },
     /* 148b: صلاحية اطلاع الموظف على الأصول، واختيار أصل لفاتورة من المدير العام */

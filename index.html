@@ -1927,6 +1927,35 @@ html:root .alempty{padding:14px 0;font-size:13px;color:var(--muted)}
 html:root .lgmore{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;border:0;background:none;font:inherit;font-size:14px;color:var(--acc-dk);border-top:1px solid var(--line);cursor:pointer}
 html:root .amg .strb .str b{font-weight:500}
 html:root .amg .strb.rd .str b{color:var(--red)}
+/* ===== الإصدار 192: سجل صور السيارة. سطر الدفعة (التاريخ والسبب وأول الصور)، وخانات الزوايا في النموذج، وشبكة التفاصيل، والمقارنة ===== */
+html:root .phb{display:block;width:100%;border:0;background:none;font:inherit;color:inherit;text-align:start;padding:12px 0;cursor:pointer}
+html:root .phb+.phb{border-top:1px solid var(--line)}
+html:root .phb .pht{display:flex;align-items:center;gap:8px}
+html:root .phb .pht b{font-size:15px;font-weight:500}
+html:root .phb .phs{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+html:root .phstrip{display:flex;gap:6px;margin-top:8px}
+html:root .phstrip .ph56,html:root .phstrip .phmore{width:56px;height:56px;border-radius:10px;object-fit:cover;flex:none;background:var(--fill)}
+html:root .phstrip .phmore{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--muted)}
+html:root .phslots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+html:root .phslot{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;aspect-ratio:1;border:1.5px dashed var(--line2);border-radius:12px;color:var(--muted);cursor:pointer;overflow:hidden;background:var(--surface)}
+html:root .phslot.on{border-style:solid;cursor:default}
+html:root .phslot.off{opacity:.45;cursor:default}
+html:root .phslot img,html:root .phslot .pph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+html:root .phslot small{font-size:12px}
+html:root .phslot.on small{position:absolute;bottom:4px;background:rgba(255,255,255,.92);color:var(--text);border-radius:999px;padding:0 8px}
+html:root .phslot .x{position:absolute;top:4px;inset-inline-start:4px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+html:root .phtip{font-size:12px;color:var(--muted);margin-top:6px}
+html:root .pph.phx{display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--muted)}
+html:root .phgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+html:root .phgrid figure{margin:0}
+html:root .phgrid img,html:root .phgrid .pph{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}
+html:root .phgrid figcaption{font-size:12px;color:var(--muted);text-align:center;margin-top:2px}
+html:root .phcmp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html:root .phcmp select{width:100%;min-width:0}
+html:root .phcmp .h{font-size:13px;font-weight:600;text-align:center;padding:6px 0;border-radius:10px;background:var(--fill)}
+html:root .phcmp .l{grid-column:1/-1;font-size:12px;color:var(--muted);margin:4px 0 -4px}
+html:root .phcmp img,html:root .phcmp .pph,html:root .phcmp .x{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block}
+html:root .phcmp .x{background:var(--fill);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -1936,9 +1965,9 @@ html:root .amg .strb.rd .str b{color:var(--red)}
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=191"></script>
+<script src="api.js?v=192"></script>
 <script>
-const APP_VER = '191';
+const APP_VER = '192';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -7099,6 +7128,8 @@ function ovGuard() {
   if (xe && !xe.busy && xfSig(xe) !== xe.sig0) { rpLeaveAsk('لم تُحفظ التعديلات على الحوالة، وستضيع عند الخروج.'); return true; }
   const gr = S.grc; /* 179: الإيصال المرفق ما يضيع بلمسة */
   if (gr && !gr.busy && gr.shots.length) { rpLeaveAsk('لم يُحفظ المبلغ، وسيضيع الإيصال المرفق عند الخروج.'); return true; }
+  const pf = phOpenForm(); /* 192: صور السيارة ما تضيع بلمسة، ووقت الحفظ ما ينقفل النموذج */
+  if (pf && phDirty(pf)) { if (!pf.busy) rpLeaveAsk('لم تُحفظ الصور، وستضيع عند الخروج.'); return true; }
   const df = S.dcf; /* 178: «مستند جديد» ما له مسودة، فما يضيع بلمسة */
   if (df && !df.busy && (pdocNorm(df.name) || df.shots.length)) { rpLeaveAsk('لم يُحفظ المستند، وسيضيع ما كتبته عند الخروج.'); return true; }
   return false;
@@ -8195,7 +8226,7 @@ function astPlanRow(x) {
     : [astEvery(p), [p.due ? dmy(p.due) : '', p.dueKm != null ? 'عند ' + astN(p.dueKm) + ' كم' : ''].filter(Boolean).join(' أو ').replace(/^(.)/, 'القادمة $1')].filter(Boolean).join(' · ');
   const inner = `<div class="alt"><b>${esc(p.name)}</b><span style="color:${col}">${o.join(' · ')}</span></div>${sub ? `<div class="als">${sub}</div>` : ''}${pct == null ? '' : `<div class="alb"><i style="width:${pct}%;background:${col}"></i></div>`}`;
   const row = ro ? `<div class="alr ro">${inner}</div>` : `<button class="alr" onclick="astPlanOpen('${p.id}')">${inner}</button>`;
-  const act = s.lv === 'late' && !ro ? `<div class="rvb"><button class="btn2 cu" onclick="astDoneOpen('${p.id}')">${doc ? 'سجّل التجديد' : 'تمت الصيانة'}</button><button class="btn2" onclick="${doc ? 'astPlanEdit' : 'astMoveOpen'}('${p.id}')">${doc ? 'تعديل التاريخ' : 'تأجيل'}</button></div>` : '';
+  const act = s.lv === 'late' && !ro ? `<div class="rvb">${p.ph ? `<button class="btn2 cu" onclick="phNew('${a.id}','${p.id}')">صوّر الآن</button>` /* 192 */ : `<button class="btn2 cu" onclick="astDoneOpen('${p.id}')">${doc ? 'سجّل التجديد' : 'تمت الصيانة'}</button>`}<button class="btn2" onclick="${doc ? 'astPlanEdit' : 'astMoveOpen'}('${p.id}')">${doc ? 'تعديل التاريخ' : 'تأجيل'}</button></div>` : '';
   return `<div class="apr">${row}${act}</div>`;
 }
 /* 183: إشعارات الأصل في صفحته (قراري): كل إشعار موعد أرسله asset_tick لهذا الأصل، من الأحدث. للمدير العام فقط، ومطوي */
@@ -8285,16 +8316,179 @@ function astPageHtml(a) {
     ${a.logs.length ? `<div class="card fxl dyc">${L.map(g => ro ? rowRo(astLogT(g), astLogMeta(g), g.amount ? M(g.amount) : '') : astRow(astLogT(g), astLogMeta(g), g.amount ? M(g.amount) : '', `astLogOpen('${g.id}')`)).join('')}${a.logs.length > 5 ? `<button class="lgmore" onclick="S.astLg=S.astLg||{};S.astLg['${id}']=${lg ? 'false' : 'true'};${ro ? `astRoOpen('${id}')` : 'renderSet()'}">${lg ? 'عرض آخر 5 فقط' : 'عرض السجل كاملاً (' + a.logs.length + ')'}${I(lg ? 'chevron-up' : 'chevron-down', 15)}</button>` : ''}</div>`
       : `<div class="card fxl dyc"><div class="alempty">${ro ? 'لا يوجد سجل بعد.' : car ? 'لا يوجد سجل بعد. سجّل هنا الزيت والكفرات والإصلاحات.' : 'لا يوجد سجل بعد. سجّل هنا كل إصلاح أو صيانة.'}</div></div>`}
     ${Object.keys(byT).length > 1 ? foldCard('astc' + id, 'receipt', `تكلفة ${yr} حسب النوع`, M(spent) + ' · ' + Object.keys(byT).length + ' أنواع', `<div class="card fxl dyc" style="margin:0">${Object.keys(byT).sort((x, y) => byT[y] - byT[x]).map(t => `<div class="str" style="padding:12px 0"><span><b style="font-weight:500">${AST_T[t] || 'أخرى'}</b></span><b class="iva">${M(byT[t])}</b></div>`).join('')}</div>`, false, 'astnf') : ''}`;
-  const delOk = !a.logs.some(g => g.type !== 'buy'), arm = S.armed === 'ast_' + id;
+  const delOk = !a.logs.some(g => g.type !== 'buy') && !(a.shots || []).length /* 192 */, arm = S.armed === 'ast_' + id;
   const mrow = (ic, t, on, cls) => `<button class="strb ${cls || ''}" onclick="${on}"><div class="str"><span style="display:flex;align-items:center;gap:10px">${I(ic, 16)}<b>${t}</b></span><b class="iva">‹</b></div></button>`;
-  const manage = ro ? '' : `<div class="sech">إدارة ${car ? 'السيارة' : 'الأصل'}</div><div class="card fxl dyc amg">${mrow('pencil', 'تعديل البيانات', `astEditOpen('${id}')`)}${mrow('archive', a.archived ? 'إرجاع من الأرشيف' : 'أرشفة', `astArch('${id}',${a.archived ? 'false' : 'true'})`)}${delOk ? mrow('trash-2', arm ? 'تأكيد الحذف النهائي' : 'حذف ' + (car ? 'السيارة' : 'الأصل'), `astDel('${id}')`, 'rd') : ''}</div>${delOk ? `<div class="err" id="astperr">${arm ? astDelWarn(a) : ''}</div>` : `<div class="sub" style="margin:6px 2px 0">الحذف متاح للأصل الذي ليس له سجل. أرشفه بدل الحذف.</div>`}`;
+  const manage = ro ? '' : `<div class="sech">إدارة ${car ? 'السيارة' : 'الأصل'}</div><div class="card fxl dyc amg">${mrow('pencil', 'تعديل البيانات', `astEditOpen('${id}')`)}${mrow('archive', a.archived ? 'إرجاع من الأرشيف' : 'أرشفة', `astArch('${id}',${a.archived ? 'false' : 'true'})`)}${delOk ? mrow('trash-2', arm ? 'تأكيد الحذف النهائي' : 'حذف ' + (car ? 'السيارة' : 'الأصل'), `astDel('${id}')`, 'rd') : ''}</div>${delOk ? `<div class="err" id="astperr">${arm ? astDelWarn(a) : ''}</div>` : `<div class="sub" style="margin:6px 2px 0">الحذف متاح للأصل الذي ليس له سجل ولا صور. أرشفه بدل الحذف.</div>`}`;
   return `${head}${sum}
     ${a.archived ? `<div class="note info" style="margin-top:10px">${I('info', 16)}<div>هذا الأصل مؤرشف، ومواعيده لا تُحسب في المستحق.</div></div>` : ''}
     ${car ? grp('الوثائق', docs, `<button class="agnb" onclick="astPlanNew('${id}','doc')">+ وثيقة</button>`, 'لا توجد وثائق.') : ''}
     ${grp('الصيانة الدورية', mts, `<button class="agnb" onclick="astPlanNew('${id}','maint')">+ صيانة</button>`, ro ? 'لا توجد صيانة دورية.' : car ? 'لا توجد صيانة دورية بعد، مثل تغيير الزيت أو الكفرات.' : 'لا توجد صيانة دورية بعد، مثل صيانة المصعد أو تعبئة الطفايات.')}
     ${logs}
+    ${astPhotoSec(a)}
     ${astNotifCard(a)}
     ${manage}`;
+}
+/* ===== الإصدار 192: سجل صور السيارة (قراري 20 ديسمبر). دفعات صور بالتاريخ والسبب والعداد والملاحظة وحتى 10 صور، الأحدث فوق.
+   التصوير الدوري بخانات الزوايا (أمام، خلف، جهة السائق، جهة الراكب، الداخل، والعداد للسيارة) ومعها إضافية، والحكّة والصدمة وأخرى صورها حرة.
+   المقارنة: دفعتين جنب بعض، زاوية بزاوية للتصوير الدوري والباقي بالترتيب. «ذكّرني كل شهر» يضيف موعد «تصوير السيارة» (plan.ph)، وأي دفعة تصوير دوري تحسب الموعد القادم (القاعدة).
+   الكتابة لي أنا (asset_shot)، وصاحب المفتاح يشوف ويقارن. حذف الدفعة نهائي بضغطتين ===== */
+const PH_WHY = {per: 'تصوير دوري', scr: 'حكّة', dent: 'صدمة', oth: 'أخرى'};
+const PH_ANG = [['front', 'أمام'], ['back', 'خلف'], ['left', 'جهة السائق'], ['right', 'جهة الراكب'], ['in', 'الداخل'], ['odo', 'العداد']]; /* left/right من جهة السيارة: السائق يسار */
+const PH_MAX = 10;
+function phAngN(a) { const x = PH_ANG.find(v => v[0] === a); return x ? x[1] : ''; }
+function phWhyB(w) { return `<span class="badge${w === 'dent' ? ' late' : w === 'scr' ? ' a' : ''}">${PH_WHY[w] || 'أخرى'}</span>`; }
+function phN(n) { return n === 1 ? 'صورة واحدة' : n === 2 ? 'صورتان' : n + (n <= 10 ? ' صور' : ' صورة'); }
+function phAlt(a) { return a && a.kind === 'car' ? 'صورة السيارة' : 'صورة الأصل'; }
+function phShots(a) { return (a.shots || []).slice().sort((x, y) => x.date < y.date ? 1 : x.date > y.date ? -1 : 0); }
+/* الصورة: المصغّرة من API.prefetch (تتحمّل بعد الرسم)، والضغط يكبّرها بالأصلية */
+/* الرابط من ذاكرة api.js (API.cachedUrl): صالح لين 50 دقيقة من توقيعه، والرابط نفسه ينتهي بعد ساعة. المصغّرة _t.jpg وإلا الأصلية */
+function phUrl(p) { return (/\.jpg$/.test(p) && API.cachedUrl(p.replace(/\.jpg$/, '_t.jpg'))) || API.cachedUrl(p); }
+function phImgTag(p, u, alt, cls) { return `<img class="${cls || ''}" src="${esc(u)}" alt="${esc(alt)}" onclick="event.stopPropagation();showFull(this.src,'${esc(p)}','${esc(alt)}')">`; }
+function phImg(p, alt, cls) { const u = phUrl(p); if (u) return phImgTag(p, u, alt, cls); phLoadSoon(); return `<span class="pph ${cls || ''}" data-phf="${esc(p)}" data-pha="${esc(alt)}" data-phc="${esc(cls || '')}"></span>`; }
+let phT = null;
+function phLoadSoon() {
+  if (phT) return;
+  phT = setTimeout(async () => {
+    phT = null; const ps = [...new Set([...document.querySelectorAll('[data-phf]')].map(e => e.dataset.phf))]; if (!ps.length) return;
+    let m = {}; try { m = await API.prefetch(ps) || {}; } catch (e) { m = {}; }
+    document.querySelectorAll('[data-phf]').forEach(el => { const u = m[el.dataset.phf]; if (u) el.outerHTML = phImgTag(el.dataset.phf, u, el.dataset.pha, el.dataset.phc); else if (ps.includes(el.dataset.phf)) { el.classList.add('phx'); el.textContent = 'تعذّر التحميل'; } });
+  }, 60);
+}
+/* قسم «صور السيارة» في صفحة الأصل: بعد السجل وقبل الإشعارات */
+function astPhotoSec(a) {
+  const ro = !!S.astRO, l = phShots(a), id = a.id, rem = a.plans.some(p => p.ph);
+  const row = s => {
+    const ps = s.photos, more = ps.length - 4, sh = ps.slice(0, more > 0 ? 3 : 4);
+    return `<button class="phb" onclick="phOpen('${id}','${s.id}',${ro ? 1 : 0})"><span class="pht"><b>${dmy(s.date)}</b>${phWhyB(s.why)}</span><span class="phs">${[phN(ps.length), s.odo != null ? 'العداد ' + astN(s.odo) + ' كم' : '', esc(s.note)].filter(Boolean).join(' · ')}</span>
+      <span class="phstrip">${sh.map(x => phImg(x.p, phAngN(x.a) || phAlt(a), 'ph56')).join('')}${more > 0 ? `<span class="phmore" dir="ltr">+${more + 1}</span>` : ''}</span></button>`;
+  };
+  return `<div class="sech agh">صور ${a.kind === 'car' ? 'السيارة' : 'الأصل'}${l.length ? `<span>${l.length}</span>` : ''}${ro ? '' : `<button class="agnb" onclick="phNew('${id}','')">+ تصوير</button>`}</div>
+    <div class="card fxl dyc">${l.length ? l.map(row).join('') : `<div class="alempty">${ro ? 'لا توجد صور بعد.' : `لا توجد صور بعد. صوّر ${a.kind === 'car' ? 'السيارة' : 'الأصل'} من كل الجهات، وارجع لها لما تحتاج تقارن.`}</div>`}
+    ${l.length > 1 ? `<button class="lgmore" onclick="phCmp('${id}','','',${ro ? 1 : 0})">${I('copy', 15)}مقارنة دفعتين</button>` : ''}
+    ${ro || rem || a.archived ? '' : `<button class="lgmore" onclick="phRemind('${id}')">${I('bell', 15)}ذكّرني أصوّر كل شهر</button>`}</div>`;
+}
+/* النموذج: S.phf (و S.asf نفسه عشان خانات astDt و astTx). الخانة {p} صورة باقية أو {d} جديدة */
+function phNew(id, pid) {
+  const a = astById(id); if (!a) return; S.armed = null;
+  S.phf = S.asf = {mode: 'phadd', asset: id, id: '', plan: pid || '', why: 'per', date: astD().today, odo: '', note: '', slots: {}, extra: []};
+  S.phf.sig0 = phSig(S.phf); phDraw();
+}
+function phEdit(sid) {
+  let a = null, s = null; astAll().forEach(v => { const q = (v.shots || []).find(x => x.id === sid); if (q) { a = v; s = q; } }); if (!s) return; S.armed = null;
+  const slots = {}, extra = [];
+  s.photos.forEach(x => { if (s.why === 'per' && x.a && !slots[x.a]) slots[x.a] = {p: x.p}; else extra.push({p: x.p}); });
+  S.phf = S.asf = {mode: 'phupd', asset: a.id, id: sid, plan: '', why: s.why, date: s.date, odo: s.odo == null ? '' : String(s.odo), note: s.note, slots: slots, extra: extra};
+  S.phf.sig0 = phSig(S.phf); phDraw();
+}
+function phSig(f) { return JSON.stringify([f.why, f.date, String(f.odo || '').trim(), String(f.note || '').trim(), PH_ANG.map(v => f.slots[v[0]] ? (f.slots[v[0]].p || 'd' + f.slots[v[0]].d.length) : ''), f.extra.map(x => x.p || 'd' + x.d.length)]); }
+/* 192: النموذج مفتوح فعلاً (مو حالة باقية من نافذة سكّرت)، وفيه تغيير أو حفظ شغّال */
+function phOpenForm() { const f = S.phf; return f && document.getElementById('phform') ? f : null; }
+function phDirty(f) { return !!f && (f.busy || phSig(f) !== f.sig0); }
+function phCount(f) { return Object.keys(f.slots).filter(k => f.slots[k]).length + f.extra.length; }
+function phTile(x, alt) { return x.d ? `<img src="${x.d}" alt="${esc(alt)}">` : phImg(x.p, alt, ''); }
+function phDraw() {
+  const f = S.phf; if (!f) return; const a = astById(f.asset); if (!a) return;
+  const per = f.why === 'per', n = phCount(f), left = PH_MAX - n, car = a.kind === 'car', busy = !!f.busy, ang = PH_ANG.filter(v => car || v[0] !== 'odo');
+  const ph = a.plans.find(p => p.ph);
+  const chip = (k, t) => `<button class="${f.why === k ? 'on' : ''}" aria-pressed="${f.why === k}" ${busy ? 'disabled' : ''} onclick="phWhy('${k}')">${t}</button>`;
+  const slot = ([k, t]) => { const x = f.slots[k];
+    return x ? `<div class="phslot on">${phTile(x, t)}<small>${t}</small>${busy ? '' : `<button class="x" aria-label="حذف صورة ${t}" onclick="phRm('${k}',-1)">${I('x', 14, 2.5)}</button>`}</div>`
+      : `<label class="phslot${left > 0 && !busy ? '' : ' off'}">${I('camera', 20)}<small>${t}</small>${left > 0 && !busy ? `<input type="file" accept="${ACC_IMG}" style="display:none" onchange="phPick(this,'${k}')">` : ''}</label>`; };
+  const tile = (x, rm, alt) => `<div class="shot">${phTile(x, alt)}${busy ? '' : `<button class="x" aria-label="حذف الصورة" onclick="${rm}">${I('x', 14, 2.5)}</button>`}</div>`;
+  /* غير الدوري: صور الزوايا (لو انضغط سبب ثاني بالغلط) تظهر صور عادية وترجع لخاناتها لو رجع الدوري */
+  const ex = (per ? [] : ang.filter(v => f.slots[v[0]]).map(v => tile(f.slots[v[0]], `phRm('${v[0]}',-1)`, phAlt(a)))).concat(f.extra.map((x, i) => tile(x, `phRm('',${i})`, phAlt(a)))).join('');
+  ovOpen(`<label class="shh" id="phform">${f.mode === 'phupd' ? 'تعديل الصور' : per ? 'تصوير دوري' : 'صور جديدة'}</label><div class="sub" style="margin:2px 0 4px">${esc(a.name)}${per && ph && f.mode === 'phadd' ? ' · موعد التصوير القادم يُحسب من تاريخ هذه الدفعة' : ''}</div>
+    <div class="sub" style="margin:8px 0 -2px">السبب</div><div class="segc wr ic">${chip('per', 'تصوير دوري')}${chip('scr', 'حكّة')}${chip('dent', 'صدمة')}${chip('oth', 'أخرى')}</div>
+    ${astDt('date', 'التاريخ', astD().today)}${car ? astTx('odo', 'العداد (اختياري)', a.odo != null ? 'آخر قراءة ' + astN(a.odo) : '', 'numeric', 9) : ''}${astTx('note', 'ملاحظة (اختياري)', per ? 'مثال: قبل تسليمها للورشة' : 'مثال: حكّة في الباب الخلفي من جهة الراكب', '', 300)}
+    ${per ? `<div class="sub" style="margin:10px 0 0">الزوايا</div><div class="phslots">${ang.map(slot).join('')}</div><div class="sub" style="margin:10px 0 0">صور إضافية (اختياري)</div>` : `<div class="sub" style="margin:10px 0 0">الصور (حتى ${PH_MAX})</div>`}
+    <div class="shots">${ex}${left > 0 && !busy ? `<label class="madd">${I('camera', 20)}تصوير أو اختيار<input type="file" accept="${ACC_IMG}" multiple style="display:none" onchange="phPick(this,'')"></label>` : ''}</div>
+    <div class="phtip">${per ? 'صوّر الزوايا نفسها كل مرة، عشان المقارنة تطلع زاوية بزاوية.' : 'صوّر المكان قريب ومن بعيد.'} ${n ? phN(n) + ' من ' + PH_MAX : ''}</div>
+    ${f.mode === 'phupd' ? '<div class="phtip">الصورة التي تحذفها تُحذف نهائياً بعد الحفظ.</div>' : ''}
+    <div class="err" id="asterr">${esc(f.err || '')}</div>
+    <div class="g21" style="margin-top:10px"><button class="btn2 cu" id="astsv" ${busy || f.picking ? 'disabled' : ''} onclick="phSave()">${busy ? 'جاري الحفظ…' : f.picking ? 'جاري تجهيز الصور…' : 'حفظ'}</button><button class="btn2" ${busy ? 'disabled' : ''} onclick="S.phf=S.asf=null;ovClose()">إلغاء</button></div>`);
+}
+/* تغيير السبب: الزوايا تبقى في خاناتها (تظهر صور عادية لغير الدوري) وتتحول وقت الحفظ بس */
+function phWhy(k) { const f = S.phf; if (!f || f.busy || f.why === k) return; f.why = k; f.err = ''; phDraw(); }
+function phRm(k, i) { const f = S.phf; if (!f || f.busy) return; if (k) delete f.slots[k]; else f.extra.splice(i, 1); phDraw(); }
+async function phPick(input, k) {
+  const files = Array.from(input.files || []); input.value = ''; const f = S.phf; if (!files.length || !f || f.busy) return;
+  f.picking = (f.picking || 0) + 1; if (S.phf === f && phOpenForm()) phDraw();
+  try { for (const x of files) {
+    if (f.busy || phCount(f) >= PH_MAX) break;
+    if (isPdfFile(x)) { toastErr(new Error('صور فقط، بدون PDF')); continue; }
+    try { const d = await shotFrom(x, 1600, 0.8); if (f.busy) break; if (k && !f.slots[k]) f.slots[k] = {d: d}; else f.extra.push({d: d}); k = ''; } catch (e) { toastErr(e); }
+  } } finally { f.picking--; }
+  if (S.phf === f && phOpenForm()) phDraw(); /* لو النموذج انقفل وقت الضغط ما يرجع ينفتح */
+}
+async function phSave() {
+  const f = S.phf; if (!f || f.busy || f.picking) return; const a0 = astById(f.asset), car = !!a0 && a0.kind === 'car';
+  const err = m => { f.err = m; const el = $('#asterr'); if (el) el.textContent = m; };
+  const ang = PH_ANG.filter(v => f.slots[v[0]] && (car || v[0] !== 'odo'));
+  const items = ang.map(v => Object.assign({a: f.why === 'per' ? v[0] : ''}, f.slots[v[0]])).concat(f.extra.map(x => Object.assign({a: ''}, x)));
+  if (!items.length) return err('أضف صورة واحدة على الأقل');
+  if (!f.date) return err('اكتب التاريخ');
+  const op = f.mode === 'phupd' ? 'upd' : 'add', a = {why: f.why, date: f.date, odo: f.odo, note: f.note};
+  if (op === 'upd') a.id = f.id; else { a.asset = f.asset; if (f.plan) a.plan = f.plan; }
+  const nNew = items.filter(x => x.d).length;
+  f.busy = true; f.err = ''; phDraw();
+  try {
+    const r = await callT(60000 + nNew * 20000, 'apiAssetShot', BOOT.key, op, a, items);
+    S.data = r; S.phf = S.asf = null; ovClose();
+    if (S.view === 'set' && S.ssub === 'ast:' + f.asset) renderSet(); else { if (S.view !== 'set') go('set'); ssub('ast:' + f.asset); }
+    toast(op === 'upd' ? 'تم حفظ التعديل' : 'حُفظت الصور');
+  } catch (e) {
+    const m = String((e && e.message) || e); f.busy = false;
+    /* الحفظ ممكن وصل: نسكّر النموذج عشان ما تنحفظ الدفعة مرتين */
+    if (/^تم الحفظ|^لم يصل الرد/.test(m)) { S.phf = S.asf = null; ovClose(); toastErr(new Error(/^تم الحفظ/.test(m) ? m : 'لم يصل الرد. حدّث الصفحة وتأكّد من الصور قبل إعادة الحفظ')); return; }
+    f.err = m; if (S.phf === f && phOpenForm()) phDraw();
+  }
+}
+async function phRemind(id) {
+  try { S.data = await call('apiAssetShot', BOOT.key, 'remind', {asset: id}); renderSet(); toast('أُضيف موعد التصوير كل شهر في «الصيانة الدورية»'); } catch (e) { toastErr(e); }
+  /* لو «تم الحفظ، لكن تعذّر تحديث القائمة»: الرسالة تقول حدّث الصفحة، والقاعدة ترفض التكرار */
+}
+/* تفاصيل الدفعة. ro: صاحب المفتاح (الإغلاق يرجّعه لصفحة الأصل عنده) */
+function phOpen(id, sid, ro, keep) {
+  if (!keep) S.armed = null; if (ro) S.astRO = true;
+  try {
+    const a = astById(id), s = a && (a.shots || []).find(v => v.id === sid); if (!s) return;
+    const arm = S.armed === 'phd_' + sid, back = ro ? `astRoOpen('${id}')` : 'ovClose()';
+    ovOpen(`<div class="ivd"><h3>${dmy(s.date)} · ${PH_WHY[s.why] || 'أخرى'}</h3><div class="sub">${[esc(a.name), phN(s.photos.length), s.odo != null ? 'العداد ' + astN(s.odo) + ' كم' : '', esc(s.note)].filter(Boolean).join(' · ')}</div>
+      <div class="phgrid">${s.photos.map(x => `<figure>${phImg(x.p, phAngN(x.a) || phAlt(a), '')}${x.a ? `<figcaption>${phAngN(x.a)}</figcaption>` : ''}</figure>`).join('')}</div>
+      ${(a.shots || []).length > 1 ? `<button class="btn2" onclick="phCmp('${id}','${sid}','',${ro ? 1 : 0})">${I('copy', 15)}قارن بدفعة ثانية</button>` : ''}
+      ${ro ? '' : `<button class="btn2" onclick="phEdit('${sid}')">${I('pencil', 15)}تعديل</button><button class="btn2 rd ${arm ? 'arm' : ''}" onclick="phDel('${id}','${sid}')">${arm ? 'تأكيد الحذف النهائي' : 'حذف الدفعة'}</button>${arm ? `<div class="err">تنحذف الدفعة و${phN(s.photos.length)} نهائياً.</div>` : ''}`}
+      <button class="clsb" onclick="S.armed=null;${back}">إغلاق</button></div>`);
+  } finally { if (ro) S.astRO = false; }
+}
+async function phDel(id, sid) {
+  if (S.armed !== 'phd_' + sid) { S.armed = 'phd_' + sid; phOpen(id, sid, 0, 1); return; }
+  S.armed = null;
+  try { S.data = await call('apiAssetShot', BOOT.key, 'del', {id: sid}); ovClose(); renderSet(); toast('حُذفت الدفعة'); }
+  catch (e) { toastErr(e); if (/^تم الحفظ/.test(String((e && e.message) || e))) ovClose(); else phOpen(id, sid, 0); } /* انحذفت والقائمة ما تحدّثت: ما نرجع نفتحها */
+}
+/* المقارنة: الأقدم يمين والأحدث يسار. لو الدفعتين تصوير دوري: زاوية بزاوية ثم الإضافية بالترتيب، وإلا بالترتيب */
+function phCmp(id, s1, s2, ro) {
+  if (ro) S.astRO = true;
+  try {
+    const a = astById(id); if (!a) return; const l = phShots(a); if (l.length < 2) return;
+    let A = l.find(v => v.id === s1) || l[0];
+    /* الافتراضي: الدفعة الدورية اللي قبلها (هل فيه شي زايد من آخر مرة)، وإلا اللي قبلها مباشرة */
+    const older = l.slice(l.indexOf(A) + 1); /* بالترتيب (الأحدث أول)، فدفعتين بنفس اليوم ما تنعكس */
+    let B = l.find(v => v.id === s2 && v.id !== A.id) || (A.why === 'per' && older.find(v => v.why === 'per')) || older[0] || l.find(v => v.id !== A.id);
+    if (l.indexOf(A) > l.indexOf(B)) { const t = A; A = B; B = t; } /* A الأحدث بالترتيب */
+    const opt = (sel, other, k) => `<select aria-label="${k === 'n' ? 'الدفعة الأحدث' : 'الدفعة الأقدم'}" onchange="phCmp('${id}',${k === 'n' ? 'this.value' : `'${A.id}'`},${k === 'o' ? 'this.value' : `'${B.id}'`},${ro ? 1 : 0})">${l.filter(v => v.id !== other.id).map(v => `<option value="${v.id}" ${v.id === sel.id ? 'selected' : ''}>${dmy(v.date)} · ${v.why === 'per' ? 'دوري' : PH_WHY[v.why] || 'أخرى'}</option>`).join('')}</select>`;
+    const cell = x => x ? phImg(x.p, phAngN(x.a) || phAlt(a), '') : '<div class="x">لا توجد صورة</div>';
+    let rows = [];
+    if (A.why === 'per' && B.why === 'per') {
+      PH_ANG.forEach(v => { const x = B.photos.find(p => p.a === v[0]), y = A.photos.find(p => p.a === v[0]); if (x || y) rows.push([v[1], x, y]); });
+      const xb = B.photos.filter(p => !p.a), ya = A.photos.filter(p => !p.a);
+      for (let i = 0; i < Math.max(xb.length, ya.length); i++) rows.push(['إضافية ' + (i + 1), xb[i], ya[i]]);
+    } else for (let i = 0; i < Math.max(A.photos.length, B.photos.length); i++) rows.push(['', B.photos[i], A.photos[i]]);
+    ovOpen(`<div class="ivd"><h3>مقارنة الصور</h3><div class="sub">${esc(a.name)} · ${A.why === 'per' && B.why === 'per' ? 'زاوية بزاوية' : 'الصورة الأولى مع الأولى، والثانية مع الثانية'}</div>
+      <div class="phcmp" style="margin-top:12px"><div>${opt(B, A, 'o')}</div><div>${opt(A, B, 'n')}</div><div class="h">الأقدم</div><div class="h">الأحدث</div>
+      ${rows.map(r => (r[0] ? `<div class="l">${esc(r[0])}</div>` : '') + cell(r[1]) + cell(r[2])).join('')}</div>
+      <button class="clsb" onclick="${ro ? `astRoOpen('${id}')` : 'ovClose()'}">إغلاق</button></div>`);
+  } finally { if (ro) S.astRO = false; }
 }
 /* النماذج: حالة واحدة S.asf والحفظ من astSave */
 function astFld(l, h) { return `<div class="sub" style="margin:6px 0 0">${l}</div>${h}`; }
@@ -8339,7 +8533,7 @@ function astEditOpen(id) {
     + astTx('note', 'ملاحظة (اختياري)', '', '', 300));
 }
 function astPlanForm(a, t) {
-  const f = S.asf, car = a.kind === 'car', del = f.id && !f.base;
+  const f = S.asf, car = a.kind === 'car' && !f.ph /* 192: موعد التصوير بالأشهر بس */, del = f.id && !f.base;
   astSheet(t, esc(a.name), (f.base ? '' : astTx('name', f.kind === 'doc' ? 'اسم الوثيقة' : 'اسم الصيانة', f.kind === 'doc' ? 'مثال: رخصة القيادة، ضمان الوكالة' : car ? 'مثال: تغيير الزيت والفلتر' : 'مثال: صيانة المصعد'))
     + (f.kind === 'doc' ? astDt('due', 'تاريخ الانتهاء') + (f.id ? '' : `<div class="sub" style="margin:8px 0 0">مرفق الوثيقة (اختياري، يظهر لك فقط)</div><div id="astshots">${astShotsHtml()}</div>`) /* 191 */
       : astTx('m', 'تتكرر كل كم شهر؟' + (car ? ' (اختياري لو كتبت الكيلو)' : ''), 'مثال: 6', 'numeric', 3) + (car ? astTx('km', 'أو كل كم كيلو؟ (اختياري)', 'مثال: 5000', 'numeric', 9) : '')
@@ -8350,7 +8544,7 @@ function astPlanForm(a, t) {
 function astPlanNew(id, kind) { const a = astById(id); if (!a) return; S.armed = null; S.asf = {mode: 'plan', asset: id, id: '', kind: kind, base: false, name: '', m: '', km: '', due: '', dueKm: '', shots: []}; astPlanForm(a, kind === 'doc' ? 'وثيقة جديدة' : 'صيانة دورية جديدة'); }
 function astPlanEdit(pid, keep) {
   const x = astPlan(pid); if (!x) return; const p = x.p;
-  if (!keep) { S.armed = null; S.asf = {mode: 'plan', asset: x.a.id, id: p.id, kind: p.kind, base: !!p.doc, name: p.name, m: p.m == null ? '' : String(p.m), km: p.km == null ? '' : String(p.km), due: p.due, dueKm: p.dueKm == null ? '' : String(p.dueKm)}; }
+  if (!keep) { S.armed = null; S.asf = {mode: 'plan', asset: x.a.id, id: p.id, kind: p.kind, base: !!p.doc, name: p.name, m: p.m == null ? '' : String(p.m), km: p.km == null ? '' : String(p.km), due: p.due, dueKm: p.dueKm == null ? '' : String(p.dueKm), ph: !!p.ph}; }
   astPlanForm(x.a, 'تعديل ' + esc(p.name));
 }
 function astPlanOpen(pid) {
@@ -8358,7 +8552,7 @@ function astPlanOpen(pid) {
   const phs = doc ? (p.photos || []) : [];
   ovOpen(`<div class="ivd"><h3>${esc(p.name)}</h3><div class="sub">${esc(x.a.name)} · ${astPlanMeta({a: x.a, p: p, st: st})}</div>
     ${phs.length ? `<div class="sub" style="margin-top:10px">مرفق الوثيقة · يظهر لك فقط</div><div class="pgrid" id="astph">${phs.map(f => `<div class="pph" data-f="${esc(f)}">جاري التحميل…</div>`).join('')}</div>` : ''}
-    ${doc && !p.due ? `<button class="btn2 cu" onclick="astPlanEdit('${pid}')">اكتب تاريخ الانتهاء</button>` : `<button class="btn2 cu" onclick="astDoneOpen('${pid}')">${doc ? 'سجّل التجديد' : 'تمت الصيانة'}</button>`}
+    ${doc && !p.due ? `<button class="btn2 cu" onclick="astPlanEdit('${pid}')">اكتب تاريخ الانتهاء</button>` : p.ph ? `<button class="btn2 cu" onclick="phNew('${x.a.id}','${pid}')">صوّر الآن</button>` /* 192 */ : `<button class="btn2 cu" onclick="astDoneOpen('${pid}')">${doc ? 'سجّل التجديد' : 'تمت الصيانة'}</button>`}
     ${doc ? '' : `<button class="btn2" onclick="astMoveOpen('${pid}')">تأجيل</button>`}
     ${doc && !p.due ? '' : `<button class="btn2" onclick="astPlanEdit('${pid}')">${I('pencil', 15)}تعديل</button>`}
     ${doc ? `<button class="btn2" onclick="astPhOpen('${pid}')">${I('paperclip', 15)}${phs.length ? 'تبديل مرفق الوثيقة' : 'إرفاق صورة أو ملف الوثيقة'}</button>` : ''}
@@ -8465,7 +8659,7 @@ async function astSave() {
     if (car) { a.odo = f.odo; a.plate = f.plate; a.model = f.model; } else { a.project = f.project; a.warranty = f.warranty; if (f.kind === 'tool') a.holder = f.holder; }
   } else if (f.mode === 'plan') {
     if (!f.base && !String(f.name || '').trim()) return err('اكتب الاسم');
-    if (f.kind !== 'doc' && !(API.parseAmt(f.m) > 0) && !(API.parseAmt(f.km) > 0)) return err('اكتب كل كم شهر تتكرر' + (astById(f.asset).kind === 'car' ? ' أو كل كم كيلو' : ''));
+    if (f.kind !== 'doc' && !(API.parseAmt(f.m) > 0) && !(API.parseAmt(f.km) > 0)) return err('اكتب كل كم شهر تتكرر' + (astById(f.asset).kind === 'car' && !f.ph ? ' أو كل كم كيلو' : ''));
     op = f.id ? 'plan_upd' : 'plan_add'; msg = f.id ? 'تم الحفظ' : f.kind === 'doc' ? 'تمت إضافة الوثيقة' : 'تمت إضافة الموعد';
     a = f.kind === 'doc' ? {name: f.name, due: f.due, kind: 'doc'} : {name: f.name, m: f.m, km: f.km, due: f.due, dueKm: f.dueKm, kind: 'maint'};
     if (f.id) a.id = f.id; else a.asset = f.asset;
