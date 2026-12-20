@@ -1382,9 +1382,12 @@
       });
       if (!RAW || CRED.k !== k) await loadAdmin(k);
       const r = await rpc('asset_exec', { k: k, op: String(op), a: a });
+      /* 191: مرفق الوثيقة الجديدة: plan_add ما ياخذ صور، فبعد الإضافة نحفظه بـplan_ph (حتى 3). لو فشل، الوثيقة مضافة والصفحة تقول أرفقه من نافذتها */
+      let phFail = false;
+      if (op === 'plan_add' && a.kind === 'doc' && Array.isArray(a.photos) && a.photos.length && r && r.id) { try { await rpc('asset_exec', { k: k, op: 'plan_ph', a: { id: String(r.id), photos: a.photos.slice(0, 3) } }); } catch (e) { phFail = true; } }
       /* الحفظ تم. لو فشل تحديث القائمة بعده لا نعرض القديمة كأنها الجديدة (حتى لا تتكرر الإضافة) */
       try { astNorm_(await rpc('asset_list', { k: k })); } catch (e) { throw new Error('تم الحفظ، لكن تعذّر تحديث القائمة. حدّث الصفحة قبل أي إضافة أخرى'); }
-      const out = adminPayload_(); out.lastId = String((r && r.id) || ''); return out;
+      const out = adminPayload_(); out.lastId = String((r && r.id) || ''); if (phFail) out.__phFail = true; return out;
     },
     assets() { return AST; },
     /* 148b: صلاحية اطلاع الموظف على الأصول، واختيار أصل لفاتورة من المدير العام */
