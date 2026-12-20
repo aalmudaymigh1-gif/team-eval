@@ -108,7 +108,7 @@
         m: numN_(p.m), km: numN_(p.km), due: String(p.due || ''), dueKm: numN_(p.dueKm), photos: (Array.isArray(p.photos) ? p.photos : []).map(String) /* 150: صور الوثيقة، للمدير العام فقط */, ph: !!p.ph /* 192: موعد «تصوير السيارة» */ })),
       logs: (Array.isArray(a.logs) ? a.logs : []).map(g => ({ id: String(g.id), plan: String(g.plan || ''), date: String(g.date || ''), type: String(g.type || 'other'), what: String(g.what || ''),
         amount: Number(g.amount) || 0, odo: numN_(g.odo), warranty: String(g.warranty || ''), shop: String(g.shop || ''), inv: String(g.inv || ''),
-        photos: (Array.isArray(g.photos) ? g.photos : []).map(String), auto: !!g.auto })),
+        photos: (Array.isArray(g.photos) ? g.photos : []).map(String), auto: !!g.auto, items: (Array.isArray(g.items) ? g.items : []).map(String) /* 193 */ })),
       notifs: (Array.isArray(a.notifs) ? a.notifs : []).map(n => ({ t: String(n.t || ''), b: String(n.b || ''), at: Number(n.at) || 0 })) /* 183: إشعارات الأصل، للمدير العام فقط */,
       /* 192: دفعات صور الأصل، الأحدث فوق. الصورة {p: المسار, a: الزاوية أو ''} */
       shots: (Array.isArray(a.shots) ? a.shots : []).map(h => ({ id: String(h.id), date: String(h.date || ''), why: ['per', 'scr', 'dent', 'oth'].indexOf(h.why) >= 0 ? h.why : 'oth', odo: numN_(h.odo), note: String(h.note || ''),
@@ -1369,7 +1369,8 @@
       else if (keep) a.photos = keep;
       ['name', 'what', 'holder', 'shop', 'note', 'plate', 'model'].forEach(f => { if (a[f] !== undefined) a[f] = String(a[f] || '').trim().replace(/\s+/g, ' '); });
       if ((op === 'add' || op === 'plan_add') && !a.name) throw new Error('اكتب الاسم');
-      if ((op === 'log_add' || op === 'log_upd') && !a.what) throw new Error('اكتب ماذا تم');
+      if (a.items !== undefined) a.items = (Array.isArray(a.items) ? a.items : []).map(x => String(x || '').trim().replace(/\s+/g, ' ').slice(0, 120)).filter(Boolean).slice(0, 30); /* 193: بنود الزيارة */
+      if ((op === 'log_add' || op === 'log_upd') && !a.what && !(a.items && a.items.length)) throw new Error('اكتب ماذا تم');
       if (a.amount !== undefined) {
         const t = String(a.amount == null ? '' : a.amount).trim();
         if (t === '') a.amount = '';
