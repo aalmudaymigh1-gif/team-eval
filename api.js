@@ -9,7 +9,7 @@
   let CRED = {};
   /* الإصدار 109: تعديل الفاتورة وإضافة فاتورة المدير والميزانية واعتماد المهمة يكتبون إشعار (للموظف أو تنبيه ميزانية)، فينرسل فورًا */
   /* الإصدار 121: المخالفة والموقف المميز وحذفها وإضافة عمل لمخالفة اليوم وحذف يوم الحضور كلها ترسل فورًا (بدون مهلة الدقيقتين) */
-  const NOTIFY = ['fin_add', 'sal_part', 'inv_approve', 'inv_return', 'inv_fix', 'inv_upd', 'inv_edit', 'inv_add', 'proj_budget', 'att_bad', 'att_bad_undo', 'log_add', 'log_del', 'log_note_add', 'att_del'];
+  const NOTIFY = ['fin_add', 'sal_part', 'inv_approve', 'inv_ret', 'inv_ret_rej', 'inv_return', 'inv_fix', 'inv_upd', 'inv_edit', 'inv_add', 'proj_budget', 'att_bad', 'att_bad_undo', 'log_add', 'log_del', 'log_note_add', 'att_del'];
   /* 164: طول سبب التقصير = الحروف والأرقام بس (بدون التشكيل والتطويل والمسافات والعلامات الخفية) */
   function reasonLen_(s) { return (String(s || '').replace(/[\u064B-\u065F\u0670\u0640\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g, '').match(/[\p{L}\p{N}]/gu) || []).length; }
   function flush() {
@@ -624,23 +624,33 @@
   }
   /* العهدة: c باقي معه، o له لديك من حسابه الخاص، t كل اللي له عندك */
   function invParts_(rows, empId) {
-    let g = 0, rt = 0, sd = 0, cash = 0, own = 0;
+    let g = 0, rt = 0, sd = 0, cash = 0, own = 0, rf = 0;
     rows.forEach(x => {
       if (!x.emp || x.emp !== empId || x.status !== 'ok') return;
       if (x.kind === 'give') { if (x.paidBy === 'own') sd += x.amount; else if (x.paidBy === 'ret') rt += x.amount; else g += x.amount; }
-      else if (x.paidBy === 'own') own += x.amount;
-      else if (x.paidBy !== 'card') cash += x.amount;
+      else if (x.paidBy === 'own') own += x.amount; /* 190: مرتجع فاتورة من حسابه الخاص بالسالب، ينقص اللي له */
+      else if (x.paidBy !== 'card') { if (x.amount < 0) rf -= x.amount; else cash += x.amount; } /* 190: مرتجع كاش يرجع للعهدة */
     });
     const r2 = n => Math.round(n * 100) / 100;
-    const rawO = own - sd, o = Math.max(0, rawO), c = g - rt - cash + Math.max(0, -rawO);
-    return { c: r2(c), o: r2(o), t: r2(o), g: r2(g), rt: r2(rt), cash: r2(cash), own: r2(own), sd: r2(sd) };
+    const rawO = own - sd, o = Math.max(0, rawO), c = g - rt - cash + rf + Math.max(0, -rawO);
+    return { c: r2(c), o: r2(o), t: r2(o), g: r2(g), rt: r2(rt), cash: r2(cash), own: r2(own), sd: r2(sd), rf: r2(rf) };
+  }
+  /* 190: فواتير الموظف اللي يقدر يسجّل عليها مرتجع (معتمدة، آخر 60 يوم، مو راتب ولا حوالة ولا اتفاق، وباقي فيها مبلغ) */
+  function retCands_(rows, empId, pmap) {
+    const lim = (Number(RAW.nowMs) || Date.parse(String(RAW.today || '') + 'T23:59:59+03:00') || Date.now()) - 60 * 864e5 + 36e5, used = {}; /* الوقت من القاعدة، وساعة احتياط عشان ما تطلع فاتورة ترفضها القاعدة (now() - 60 يوم) */
+    rows.forEach(x => { if (x.retOf && (x.status === 'ok' || x.status === 'review')) used[x.retOf] = (used[x.retOf] || 0) - x.amount; });
+    return rows.filter(x => x.emp === empId && x.kind === 'inv' && x.status === 'ok' && !x.retOf && x.amount > 0 && !x.xfer && x.cat !== 'sal' && !x.salEmp && !AGRMAP[x.id]
+        && Date.parse(String(x.ts || '').replace(' ', 'T') + (/[zZ+]/.test(String(x.ts || '').slice(10)) ? '' : '+03:00')) >= lim)
+      .map(x => ({ id: x.id, desc: x.desc, amount: x.amount, left: Math.round((x.amount - (used[x.id] || 0)) * 100) / 100, ts: x.ts, paidBy: x.paidBy || 'cash',
+        bankName: x.paidBy === 'card' ? String(x.bankName || '') : '', pname: x.project ? (pmap[x.project] || '') : '', vendor: x.vendor || '' }))
+      .filter(x => x.left > 0).sort((a, b) => a.ts < b.ts ? 1 : a.ts > b.ts ? -1 : 0).slice(0, 300);
   }
   function invOut_(x, pmap) {
     return { id: x.id, ts: x.ts, emp: x.emp, kind: x.kind, amount: x.amount, desc: x.desc, project: x.project,
       pname: x.project ? (pmap[x.project] || '') : '', nph: x.photos.length, photos: x.photos, status: x.status, reason: x.reason,
       method: x.method || '', warrantyUntil: x.warrantyUntil || '', vendor: x.vendor || '', cat: x.cat || '', salEmp: x.cat === 'sal' ? (x.salEmp || '') : '', task: x.task || '', taskDeleted: !!x.taskDeleted,
       paidBy: ['card', 'own', 'ret'].indexOf(x.paidBy) >= 0 ? x.paidBy : 'cash', oldAmount: x.oldAmount == null ? null : Number(x.oldAmount), agr: AGRMAP[x.id] || '' /* 145 */,
-      bank: x.paidBy === 'card' ? String(x.bank || '') : '', bankName: x.paidBy === 'card' ? String(x.bankName || '') : '' /* 163 */, xfer: String(x.xfer || '') /* 177: رقم الحوالة لسطرها */ };
+      bank: x.paidBy === 'card' ? String(x.bank || '') : '', bankName: x.paidBy === 'card' ? String(x.bankName || '') : '' /* 163 */, xfer: String(x.xfer || '') /* 177: رقم الحوالة لسطرها */, retOf: String(x.retOf || '') /* 190: مرتجع */ };
   }
 
   function empPayload_(emp) {
@@ -690,7 +700,7 @@
       agrs: AGR, /* 145 */
       assets: AST, astOn: ASTM.on, astInvs: ASTM.invs, /* 148b: للموظف صاحب صلاحية الأصول فقط */
       inv: Object.assign(invParts_(inv, emp.id), { balance: invParts_(inv, emp.id).c, owed: invParts_(inv, emp.id).t,
-        items: inv.slice().reverse().slice(0, 60).map(x => invOut_(x, pmap)) })
+        items: inv.slice().reverse().slice(0, 60).map(x => invOut_(x, pmap)), retCands: retCands_(inv, emp.id, pmap) /* 190 */ })
     };
   }
 
@@ -1220,6 +1230,23 @@
       return adminDo(k, 'inv_return', { id: id, reason: r });
     },
     async apiInvDelete(k, id) { return adminDo(k, 'inv_del', { id: id }); },
+    /* 190: المرتجع. الموظف يرسله «ينتظر» (الكاش بإيصال)، وأنا أسجّله معتمد أو أرفض المرسل */
+    async apiInvRet(token, x, dataUrls) {
+      x = x || {};
+      const amount = cleanAmount_(x.amount), way = x.way === 'card' ? 'card' : 'cash';
+      if (!String(x.inv || '')) throw new Error('اختر الفاتورة');
+      const paths = await empUpload(token, dataUrls || [], 3);
+      if (way === 'cash' && !paths.length) throw new Error('أرفق صورة إيصال المرتجع');
+      return empDo(token, 'inv_ret', { inv: String(x.inv), amount: amount, way: way, photos: paths });
+    },
+    async apiInvRetAdmin(k, x, shots) {
+      x = x || {};
+      const amount = cleanAmount_(x.amount), way = x.way === 'card' ? 'card' : 'cash', list = (shots || []).slice(0, 3), paths = [];
+      for (const d of list) paths.push(d && d.pdf ? await pdfUp_(k, '', d.pdf) : await API.apiUploadImg(k, d));
+      if (way === 'cash' && !paths.length) throw new Error('أرفق صورة إيصال المرتجع');
+      return adminDo(k, 'inv_ret', { inv: String(x.inv || ''), amount: amount, way: way }, { photos: paths });
+    },
+    async apiInvRetRej(k, id, reason) { return adminDo(k, 'inv_ret_rej', { id: String(id), reason: String(reason || '').trim().slice(0, 200) }); },
     async apiDelRestore(k, a) { return adminDo(k, 'del_restore', a); },
     async apiIdeaAdd(k, p, t) { return adminDo(k, 'idea_add', { project: p, text: t }); },
     async apiIdeaUpd(k, id, t) { return adminDo(k, 'idea_upd', { id: id, text: t }); },
