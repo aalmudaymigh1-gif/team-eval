@@ -946,7 +946,7 @@
       /* 149: المعاينة تعرض ما يراه هذا الموظف: بدون الصلاحية لا شيء، وبها غير المؤرشف بدون صور ولا روابط فواتير */
       const out = empPayload_(emp), on = ASTM.perms.indexOf(emp.id) >= 0;
       out.astOn = on; out.astInvs = {};
-      out.assets = on ? AST.filter(a => !a.archived).map(a => Object.assign({}, a, { inv: '', plans: a.plans.map(p => Object.assign({}, p, { photos: [] })), logs: a.logs.map(g => Object.assign({}, g, { inv: '', photos: [] })) })) : [];
+      out.assets = on ? AST.filter(a => !a.archived).map(a => Object.assign({}, a, { inv: '', plans: a.plans.map(p => Object.assign({}, p, { photos: [] })), logs: a.logs.map(g => Object.assign({}, g, { inv: '', photos: [], amount: 0 /* 194: بدون مبالغ مثل asset_emp */ })) })) : [];
       return out;
     },
 
