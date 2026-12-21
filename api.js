@@ -371,8 +371,10 @@
   function stopNow_(emp) { const s = (emp.stops || []).filter(x => !x.to)[0]; return s ? s.from : ''; }
   const fromP_ = p => Number((p.details && p.details.fromParts) || 0);
   function payDetails_(f) {
-    return { base: f.base, bonus: f.bonus, max: f.max, /* 119: points و target انشالوا (ما تنقرا) */
+    const d = { base: f.base, bonus: f.bonus, max: f.max, /* 119: points و target انشالوا (ما تنقرا) */
       advance: f.advance, inst: f.inst, deds: f.deds, loanParts: f.loanParts, net: f.net };
+    if (f.loanShort && Object.keys(f.loanShort).length) d.loanShort = f.loanShort; /* 196: المترحّل من القسط للشهر اللي بعده */
+    return d;
   }
   /* الإصدار 83: الرواتب المتراكمة والدفعات. الدفعة تتوزع على أقدم راتب ما انصرف، والشهر اللي يكتمل يتقفل بصرف «سُدد بالدفعات» */
   /* الإصدار 85: كل دفعة لها شهر (اختياري). تتوزع على شهرها أول، وبعدها على أقدم شهر ما انسدد. extra = دفعة جديدة للمعاينة قبل الحفظ */
@@ -546,20 +548,46 @@
   }
   /* الإصدار 116: القسط ينحسب شهر شهر من بداية السلفة: الشهر المنصرف ياخذ اللي انخصم فعلاً، والشهر اللي ما انصرف ياخذ قسطه من الباقي.
      كانت كل الشهور المفتوحة تاخذ القسط كامل، فسلفة 1000 على شهرين تنخصم 1500 لو فيه ثلاث شهور مفتوحة */
-  function loanDue_(emp, fin, mk) {
+  /* الإصدار 196: القسط ما يتعدّى المتاح من راتب الشهر (الراتب + الحافز − السلفة العادية − الخصومات). كان القسط ينخصم كامل حتى لو أكبر،
+     فالصافي يطلع سالب والصرف بصفر، والقسط ينحسب مسدد كامل وتضيع الزيادة. الحين ينخصم بقدر المتاح، والباقي يترحّل ويضاف لقسط الشهر اللي بعده
+     (carry). الشهور تمشي بالترتيب والسلف بترتيبها، فلو أكثر من سلفة بنفس الشهر الأقدم ياخذ أول. الشهر الموقوف بدون قسط والمترحّل يبقى.
+     capOf(m) = المتاح للشهر m قبل الأقساط (للشهور اللي ما انصرفت)، والشهر المنصرف ياخذ اللي انخصم فعلاً.
+     الصرف يحفظ المترحّل في details.loanShort، والصرف القديم بدونها = بدون ترحيل (القسط اللي ما انخصم يتأجل لآخر السلفة مثل قبل) */
+  function loanDue_(emp, fin, mk, capOf) {
     const pays = {}; fin.forEach(f => { if (f.kind === 'pay' && f.emp === emp.id) pays[f.month] = f; });
-    const parts = {}; let total = 0;
-    fin.filter(f => f.kind === 'loan' && f.emp === emp.id && f.start <= mk).forEach(l => {
-      const per = Math.ceil(l.amount / l.months); let rem = l.amount, due = 0;
-      monthsRange_(l.start, mk).forEach(m => {
-        const p = m !== mk ? pays[m] : null;
-        const take = p ? Number((p.details && p.details.loanParts && p.details.loanParts[l.id]) || 0) : stopOn_(emp, m) ? 0 : Math.max(0, Math.min(per, rem)); /* 141: الشهر الموقوف بدون قسط */
-        if (m === mk) due = take;
-        rem = rr2(rem - take);
+    const allPays = fin.filter(f => f.kind === 'pay' && f.emp === emp.id), lp = (p, id) => Number((p.details && p.details.loanParts && p.details.loanParts[id]) || 0);
+    /* المسددة كاملة ما تدخل (عشان سلفة قديمة ما تبعّد بداية الحساب)، والترتيب بالبداية ثم التاريخ */
+    const loans = fin.filter(f => f.kind === 'loan' && f.emp === emp.id && f.start <= mk && allPays.reduce((s, p) => s + lp(p, f.id), 0) < f.amount)
+      .sort((a, b) => a.start < b.start ? -1 : a.start > b.start ? 1 : String(a.ts || a.date) < String(b.ts || b.date) ? -1 : 1), parts = {}, short = {}; let total = 0;
+    if (!loans.length) return { total: 0, parts: parts, short: short };
+    const st = {}; loans.forEach(l => { st[l.id] = { rem: l.amount, carry: 0, per: Math.ceil(l.amount / l.months) }; });
+    const first = loans.reduce((a, l) => l.start < a ? l.start : a, mk);
+    monthsRange_(first, mk).forEach(m => {
+      const p = m !== mk ? pays[m] : null, stop = !p && stopOn_(emp, m); /* 141: الشهر الموقوف بدون قسط */
+      let cap = p || stop ? Infinity : Math.max(0, capOf ? Number(capOf(m)) : Infinity);
+      loans.forEach(l => {
+        if (l.start > m) return;
+        const s = st[l.id]; if (s.rem <= 0) return;
+        const sched = rr2(Math.min(s.per + s.carry, s.rem));
+        /* شهر بعده انصرف قبله وخصم من نفس السلفة: القسط ما يتعدّى الباقي بعد اللي انخصم هناك (ما ينخصم أكثر من مبلغ السلفة) */
+        const later = p || stop ? 0 : allPays.reduce((x, q) => q.month > m ? x + lp(q, l.id) : x, 0);
+        const take = p ? lp(p, l.id) : stop ? 0 : rr2(Math.max(0, Math.min(sched, cap, s.rem - later)));
+        if (!p && !stop) cap = rr2(cap - take);
+        if (p) s.carry = Number((p.details && p.details.loanShort && p.details.loanShort[l.id]) || 0);
+        else if (!stop) s.carry = rr2(Math.max(0, sched - take));
+        s.rem = rr2(s.rem - take);
+        if (m === mk && take > 0) { parts[l.id] = take; total = rr2(total + take); }
+        if (m === mk && !stop && s.carry > 0) short[l.id] = s.carry;
       });
-      if (due > 0) { parts[l.id] = due; total = rr2(total + due); }
     });
-    return { total: total, parts: parts };
+    return { total: total, parts: parts, short: short };
+  }
+  /* 196: المتاح من راتب الشهر قبل أقساط السلف (للشهور اللي ما انصرفت) */
+  function availNoLoan_(emp, fin, logs, mk) {
+    const sn = snap_(emp.id, mk), sal = sn ? Number(sn.salary) || 0 : emp.salary, c = calcMonth_(emp, logs, mk);
+    const adv = fin.filter(f => f.kind === 'adv' && f.emp === emp.id && f.month === mk).reduce((s, f) => s + f.amount, 0);
+    const ded = fin.filter(f => f.kind === 'ded' && f.emp === emp.id && f.month === mk).reduce((s, f) => s + f.amount, 0);
+    return rr2(sal + c.bonus - adv - ded);
   }
   function finMonth_(emp, fin, logs, mk) {
     const pay = fin.filter(f => f.kind === 'pay' && f.emp === emp.id && f.month === mk)[0];
@@ -572,12 +600,13 @@
     const c = calcMonth_(emp, logs, mk);
     const sn = snap_(emp.id, mk), sal = sn ? Number(sn.salary) || 0 : emp.salary;
     const advance = fin.filter(f => f.kind === 'adv' && f.emp === emp.id && f.month === mk).reduce((s, f) => s + f.amount, 0);
-    const due = loanDue_(emp, fin, mk);
+    const dedA = fin.filter(f => f.kind === 'ded' && f.emp === emp.id && f.month === mk).reduce((s, f) => s + f.amount, 0);
+    const cache = {}, due = loanDue_(emp, fin, mk, m => m === mk ? sal + c.bonus - advance - dedA : (m in cache ? cache[m] : (cache[m] = availNoLoan_(emp, fin, logs, m)))); /* 196 */
     const deds = fin.filter(f => f.kind === 'ded' && f.emp === emp.id && f.month === mk).map(f => ({ note: f.note, amount: f.amount }));
     const dedT = deds.reduce((s, f) => s + f.amount, 0);
     return { month: mk, label: monthLabel_(mk), paid: false, due: dueDate_(emp, mk),
       base: sal, bonus: c.bonus, max: c.max,
-      advance: advance, inst: due.total, deds: deds, loanParts: due.parts,
+      advance: advance, inst: due.total, deds: deds, loanParts: due.parts, loanShort: due.short,
       net: sal + c.bonus - advance - due.total - dedT,
       warn10: due.total + dedT > sal * 0.1, track: sn ? !!sn.track : !!emp.track };
   }
