@@ -1973,9 +1973,9 @@ html:root .phcmp .x{background:var(--fill);display:flex;align-items:center;justi
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=193"></script>
+<script src="api.js?v=194"></script>
 <script>
-const APP_VER = '193';
+const APP_VER = '194';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -5315,7 +5315,7 @@ function renderSet() {
       <div class="lbl esl">الصلاحيات</div><div class="card esc">
       <div class="trow"><div class="n"><b>متابعة فقط</b><small>يتابع تقييمه بدون حافز</small></div><button class="tg ${e.track?'on':''}" onclick="toggleTrack('${e.id}')" aria-label="متابعة فقط"></button></div>
       <div class="trow"><div class="n"><b>حضور وانصراف</b><small>يصوّر عند خروجه من البيت ووصوله إلى المشروع وخروجه منه</small></div><button class="tg ${e.attend?'on':''}" onclick="toggleAtt('${e.id}')" aria-label="حضور وانصراف"></button></div>
-      <div class="trow"><div class="n"><b>الأصول والصيانة</b><small>يطّلع على أصولك وسياراتك بدون تعديل، ويختارها في فواتيره</small></div><button class="tg ${astPerm(e.id)?'on':''}" onclick="toggleAst('${e.id}')" aria-label="الأصول والصيانة"></button></div>
+      <div class="trow"><div class="n"><b>الأصول والصيانة</b><small>يطّلع على أصولك وسياراتك بدون تعديل وبدون المبالغ، ويختارها في فواتيره</small></div><button class="tg ${astPerm(e.id)?'on':''}" onclick="toggleAst('${e.id}')" aria-label="الأصول والصيانة"></button></div>
       ${d.howto ? `<div class="trow"><div class="n"><b>التعليمات</b><small>يشاهد فيديوهات الاستلام في تبويب «تعليمات» بصفحته</small></div><button class="tg ${(d.howEmps || {})[e.id] ? 'on' : ''}" onclick="toggleHow('${e.id}')" aria-label="التعليمات"></button></div>` : ''}
       ${d.banks ? `<div class="trow"><div class="n"><b>البطاقة التي معه</b><small>تظهر في «دفعت من؟» لديه بدلاً من «المدير العام»</small></div><select class="lsel" onchange="setEmpBank('${e.id}', this.value, this)" aria-label="البطاقة التي معه"><option value="">بدون</option>${d.banks.map(b => `<option value="${b.id}" ${(d.empBank || {})[e.id] === b.id ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}</select></div>` : ''}
       ${repPermRows(e)}
@@ -8317,7 +8317,7 @@ function astLgQ(id, q) {
 }
 function astPageHtml(a) {
   const d = astD(), ro = !!S.astRO, car = a.kind === 'car', yr = d.today.slice(0, 4), id = a.id, ps = astSorted(a);
-  const ylogs = a.logs.filter(g => g.date.slice(0, 4) === yr && g.type !== 'buy'), spent = ylogs.reduce((s, g) => s + g.amount, 0);
+  const ylogs = a.logs.filter(g => g.date.slice(0, 4) === yr && g.type !== 'buy'), spent = ylogs.reduce((s, g) => s + (g.amount || 0), 0); /* 194: صاحب المفتاح ما يوصله amount */
   const byT = {}; ylogs.forEach(g => { if (g.amount) byT[astLT(g)] = (byT[astLT(g)] || 0) + g.amount; });
   const docs = ps.filter(x => x.p.kind === 'doc'), mts = ps.filter(x => x.p.kind === 'maint'), late = a.archived ? [] : ps.filter(x => x.st.lv === 'late');
   const nod = astNoDate(a), soon = a.archived ? [] : ps.filter(x => x.st.lv === 'soon');
@@ -8333,16 +8333,16 @@ function astPageHtml(a) {
   const dl = docs.filter(x => x.p.due && x.st.n < 0).length, c2 = car
     ? `<b>الوثائق</b><span class="av"${dl ? ' style="color:var(--red)"' : nod.length ? ' style="color:#85642B"' : ''}>${dl ? (dl === 1 ? 'وثيقة منتهية' : dl + ' منتهية') : nod.length ? nod.length + ' بلا تاريخ' : docs.length ? 'سارية' : 'لا يوجد'}</span><small>${docs.length ? astDocN(docs.length) : ''}</small>`
     : `<b>الصيانة</b><span class="av">${mts.length ? mts.length + ' مواعيد' : 'لا يوجد'}</span>`;
-  const sum = `<div class="fxs ln">${'<div class="ast3" style="min-width:0">' + c1 + '</div><div class="ast3" style="min-width:0">' + c2 + '</div>'}<div class="ast3"><b>صُرف في ${yr}</b><span class="av">${M(spent)}</span><small>${ylogs.length ? (ylogs.length === 1 ? 'عملية واحدة' : ylogs.length + ' عمليات') : 'بدون مصروف'}</small></div></div>`;
+  const sum = `<div class="fxs ln">${'<div class="ast3" style="min-width:0">' + c1 + '</div><div class="ast3" style="min-width:0">' + c2 + '</div>'}<div class="ast3">${ro /* 194: صاحب المفتاح بدون مبالغ */ ? `<b>السجل في ${yr}</b><span class="av">${ylogs.length ? (ylogs.length === 1 ? 'عملية واحدة' : ylogs.length + ' عمليات') : 'لا شيء'}</span>` : `<b>صُرف في ${yr}</b><span class="av">${M(spent)}</span><small>${ylogs.length ? (ylogs.length === 1 ? 'عملية واحدة' : ylogs.length + ' عمليات') : 'بدون مصروف'}</small>`}</div></div>`;
   const grp = (t, l, add, empty) => `<div class="sech agh">${t}${l.length ? `<span>${l.length}</span>` : ''}${ro ? '' : add}</div>${l.length ? `<div class="card fxl dyc">${l.map(astPlanRow).join('')}</div>` : `<div class="card fxl dyc"><div class="alempty">${empty}</div></div>`}`;
   const lg = S.astLg && S.astLg[id], L = lg && a.logs.length > 5 ? astLgFind(a, (S.astQ || {})[id]) : a.logs.slice(0, 5);
   const rowRo = (t, m, r) => `<div class="str" style="padding:12px 0"><span><b style="font-weight:600">${t}</b><div class="tm">${m}</div></span><b class="iva">${r || ''}</b></div>`;
-  const lrow = g => ro ? rowRo(astLogT(g), astLogMeta(g) + (astVis(g) ? '<br>' + g.items.map(esc).join('، ') : ''), g.amount ? M(g.amount) : '') : astRow(astLogT(g), astLogMeta(g), g.amount ? M(g.amount) : '', `astLogOpen('${g.id}')`);
+  const lrow = g => ro ? rowRo(astLogT(g), astLogMeta(g) + (astVis(g) ? '<br>' + g.items.map(esc).join('، ') : ''), '' /* 194: بدون مبالغ */) : astRow(astLogT(g), astLogMeta(g), g.amount ? M(g.amount) : '', `astLogOpen('${g.id}')`);
   ASTLR[id] = lrow; /* 193: البحث يعيد رسم السطور بس، فالخانة ما تفقد الكتابة */
   const logs = `<div class="sech agh">${car ? 'سجل السيارة' : 'السجل'}${a.logs.length ? `<span>${a.logs.length}</span>` : ''}${ro ? '' : `<button class="agnb" onclick="astLogNew('${id}')">+ إضافة</button>`}</div>
     ${a.logs.length ? `<div class="card fxl dyc">${lg && a.logs.length > 5 ? `<div class="lgq"><input type="search" enterkeyhint="search" aria-label="بحث في السجل" placeholder="بحث في السجل: قطعة أو ورشة" value="${esc((S.astQ || {})[id] || '')}" oninput="astLgQ('${id}',this.value)"></div>` : ''}<div id="astlg_${id}">${astLgRows(L, lrow)}</div>${a.logs.length > 5 ? `<button class="lgmore" onclick="S.astLg=S.astLg||{};S.astLg['${id}']=${lg ? 'false' : 'true'};${ro ? `astRoOpen('${id}')` : 'renderSet()'}">${lg ? 'عرض آخر 5 فقط' : 'عرض السجل كاملاً (' + a.logs.length + ')'}${I(lg ? 'chevron-up' : 'chevron-down', 15)}</button>` : ''}</div>`
       : `<div class="card fxl dyc"><div class="alempty">${ro ? 'لا يوجد سجل بعد.' : car ? 'لا يوجد سجل بعد. سجّل هنا الزيت والكفرات والإصلاحات.' : 'لا يوجد سجل بعد. سجّل هنا كل إصلاح أو صيانة.'}</div></div>`}
-    ${Object.keys(byT).length > 1 ? foldCard('astc' + id, 'receipt', `تكلفة ${yr} حسب النوع`, M(spent) + ' · ' + Object.keys(byT).length + ' أنواع', `<div class="card fxl dyc" style="margin:0">${Object.keys(byT).sort((x, y) => byT[y] - byT[x]).map(t => `<div class="str" style="padding:12px 0"><span><b style="font-weight:500">${AST_T[t] || 'أخرى'}</b></span><b class="iva">${M(byT[t])}</b></div>`).join('')}</div>`, false, 'astnf') : ''}`;
+    ${!ro /* 194 */ && Object.keys(byT).length > 1 ? foldCard('astc' + id, 'receipt', `تكلفة ${yr} حسب النوع`, M(spent) + ' · ' + Object.keys(byT).length + ' أنواع', `<div class="card fxl dyc" style="margin:0">${Object.keys(byT).sort((x, y) => byT[y] - byT[x]).map(t => `<div class="str" style="padding:12px 0"><span><b style="font-weight:500">${AST_T[t] || 'أخرى'}</b></span><b class="iva">${M(byT[t])}</b></div>`).join('')}</div>`, false, 'astnf') : ''}`;
   const delOk = !a.logs.some(g => g.type !== 'buy') && !(a.shots || []).length /* 192 */, arm = S.armed === 'ast_' + id;
   const mrow = (ic, t, on, cls) => `<button class="strb ${cls || ''}" onclick="${on}"><div class="str"><span style="display:flex;align-items:center;gap:10px">${I(ic, 16)}<b>${t}</b></span><b class="iva">‹</b></div></button>`;
   const manage = ro ? '' : `<div class="sech">إدارة ${car ? 'السيارة' : 'الأصل'}</div><div class="card fxl dyc amg">${mrow('pencil', 'تعديل البيانات', `astEditOpen('${id}')`)}${mrow('archive', a.archived ? 'إرجاع من الأرشيف' : 'أرشفة', `astArch('${id}',${a.archived ? 'false' : 'true'})`)}${delOk ? mrow('trash-2', arm ? 'تأكيد الحذف النهائي' : 'حذف ' + (car ? 'السيارة' : 'الأصل'), `astDel('${id}')`, 'rd') : ''}</div>${delOk ? `<div class="err" id="astperr">${arm ? astDelWarn(a) : ''}</div>` : `<div class="sub" style="margin:6px 2px 0">الحذف متاح للأصل الذي ليس له سجل ولا صور. أرشفه بدل الحذف.</div>`}`;
