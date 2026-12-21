@@ -1973,9 +1973,9 @@ html:root .phcmp .x{background:var(--fill);display:flex;align-items:center;justi
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=194"></script>
+<script src="api.js?v=195"></script>
 <script>
-const APP_VER = '194';
+const APP_VER = '195';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -5351,7 +5351,8 @@ function renderSet() {
       ${row('store', 'archive', 'مساحة التخزين', `<span id="strv">${storeRowV()}</span>`, "ssub('store');loadStore()")}
       ${row('files', 'folder-x', 'الملفات غير المستخدمة', S.clean ? (S.clean.count + ' ملف') : '', "ssub('files');loadClean()")}
       ${row('del', 'trash-2', 'المحذوفات', (d.deleted || []).length ? String((d.deleted || []).length) : '')}
-    </div></div></div>`;
+    </div></div></div>
+    <div class="sub" style="text-align:center;margin:14px 0 4px">الإصدار ${APP_VER}</div>`; /* 195: رقم الإصدار آخر الإعدادات (للمدير العام بس) */
   const page = (title, body, bk) => { $('#view').innerHTML = desk ? `<div class="pg pg-set"><div class="pmain smas">${list()}</div><div class="pside sdet"><h2 class="sdh">${title}</h2><div class="ssp">${bk ? `<button class="btn2" style="margin-bottom:10px" onclick="ssub('ast')">${I('arrow-right', 16)}كل الأصول</button>` : ''}${body}</div></div></div>` : `${bk || back}<h2>${title}</h2><div class="ssp">${body}</div>`; };
   /* 148: الأصول والصيانة. القائمة ثم صفحة الأصل، والرجوع من الأصل إلى القائمة */
   if (k === 'ast' && !inT) return page('الأصول والصيانة', astListHtml());
