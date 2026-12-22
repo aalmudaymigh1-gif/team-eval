@@ -147,9 +147,10 @@
     if (CRED.k) { try { const r = await rpc('howto_list', { k: CRED.k }); HOWTO = { items: howItems_(r && r.items), emps: r && r.emps && typeof r.emps === 'object' ? r.emps : {} }; } catch (e) {} }
     else if (CRED.t) { try { const r = await rpc('howto_me', { t: CRED.t }); HOWTO = r && Array.isArray(r.items) ? { items: howItems_(r.items) } : null; } catch (e) {} }
   }
-  /* 200: «العطايا»، للمدير العام فقط ({id, emp, type, what, amount أو null, date, photos} من الأحدث). null = لم تُحمَّل أو تعذّر تحميلها. ما تدخل أي حسبة */
+  /* 200: «العطايا»، للمدير العام فقط ({id, emp, type, what, amount أو null, date, photos} من الأحدث). null = لم تُحمَّل أو تعذّر تحميلها.
+     202: inv رقم حركتها في العهدة (فاضي = دفعتها أنا مباشرة)، و src = كانت فاتورة واعتمدتها عطية */
   let GIFTS = null;
-  function gifts_(l) { GIFTS = (Array.isArray(l) ? l : []).map(g => ({ id: String(g.id), emp: String(g.emp), type: String(g.type || 'other'), what: String(g.what || ''), amount: g.amount == null ? null : Number(g.amount) || 0, date: String(g.date || ''), photos: (Array.isArray(g.photos) ? g.photos : []).map(String) })); }
+  function gifts_(l) { GIFTS = (Array.isArray(l) ? l : []).map(g => ({ id: String(g.id), emp: String(g.emp), type: String(g.type || 'other'), what: String(g.what || ''), amount: g.amount == null ? null : Number(g.amount) || 0, date: String(g.date || ''), photos: (Array.isArray(g.photos) ? g.photos : []).map(String), inv: String(g.inv || ''), src: !!g.src })); }
   async function giftsLoad_(k) { try { gifts_(await rpc('emp_gift', { k: k, op: 'list', a: {} })); } catch (e) {} }
   let ENOTES = null;
   function enotes_(l) { ENOTES = (Array.isArray(l) ? l : []).map(n => ({ id: String(n.id), emp: String(n.emp), body: String(n.body || ''), ts: String(n.ts || '') })); }
@@ -667,16 +668,16 @@
   }
   /* العهدة: c باقي معه، o له لديك من حسابه الخاص، t كل اللي له عندك */
   function invParts_(rows, empId) {
-    let g = 0, rt = 0, sd = 0, cash = 0, own = 0, rf = 0;
+    let g = 0, rt = 0, sd = 0, cash = 0, own = 0, rf = 0, gf = 0;
     rows.forEach(x => {
       if (!x.emp || x.emp !== empId || x.status !== 'ok') return;
-      if (x.kind === 'give') { if (x.paidBy === 'own') sd += x.amount; else if (x.paidBy === 'ret') rt += x.amount; else g += x.amount; }
+      if (x.kind === 'give') { if (x.paidBy === 'own') sd += x.amount; else if (x.paidBy === 'ret') rt += x.amount; else if (x.paidBy === 'out') gf += x.amount; /* 202: عطية من العهدة */ else g += x.amount; }
       else if (x.paidBy === 'own') own += x.amount; /* 190: مرتجع فاتورة من حسابه الخاص بالسالب، ينقص اللي له */
       else if (x.paidBy !== 'card') { if (x.amount < 0) rf -= x.amount; else cash += x.amount; } /* 190: مرتجع كاش يرجع للعهدة */
     });
     const r2 = n => Math.round(n * 100) / 100;
-    const rawO = own - sd, o = Math.max(0, rawO), c = g - rt - cash + rf + Math.max(0, -rawO);
-    return { c: r2(c), o: r2(o), t: r2(o), g: r2(g), rt: r2(rt), cash: r2(cash), own: r2(own), sd: r2(sd), rf: r2(rf) };
+    const rawO = own - sd, o = Math.max(0, rawO), c = g - rt - cash - gf + rf + Math.max(0, -rawO);
+    return { c: r2(c), o: r2(o), t: r2(o), g: r2(g), rt: r2(rt), cash: r2(cash), own: r2(own), sd: r2(sd), rf: r2(rf), gf: r2(gf) };
   }
   /* 190: فواتير الموظف اللي يقدر يسجّل عليها مرتجع (معتمدة، آخر 60 يوم، مو راتب ولا حوالة ولا اتفاق، وباقي فيها مبلغ) */
   function retCands_(rows, empId, pmap) {
@@ -692,7 +693,7 @@
     return { id: x.id, ts: x.ts, emp: x.emp, kind: x.kind, amount: x.amount, desc: x.desc, project: x.project,
       pname: x.project ? (pmap[x.project] || '') : '', nph: x.photos.length, photos: x.photos, status: x.status, reason: x.reason,
       method: x.method || '', warrantyUntil: x.warrantyUntil || '', vendor: x.vendor || '', cat: x.cat || '', salEmp: x.cat === 'sal' ? (x.salEmp || '') : '', task: x.task || '', taskDeleted: !!x.taskDeleted,
-      paidBy: ['card', 'own', 'ret'].indexOf(x.paidBy) >= 0 ? x.paidBy : 'cash', oldAmount: x.oldAmount == null ? null : Number(x.oldAmount), agr: AGRMAP[x.id] || '' /* 145 */,
+      paidBy: ['card', 'own', 'ret', 'out'].indexOf(x.paidBy) >= 0 ? x.paidBy : 'cash', oldAmount: x.oldAmount == null ? null : Number(x.oldAmount), agr: AGRMAP[x.id] || '' /* 145 */,
       bank: x.paidBy === 'card' ? String(x.bank || '') : '', bankName: x.paidBy === 'card' ? String(x.bankName || '') : '' /* 163 */, xfer: String(x.xfer || '') /* 177: رقم الحوالة لسطرها */, retOf: String(x.retOf || '') /* 190: مرتجع */ };
   }
 
@@ -1461,17 +1462,23 @@
       await rpc('emp_note', { k: k, op: 'del', a: { id: String(id) } });
       let lf = false; try { enotes_(await rpc('emp_note', { k: k, op: 'list', a: {} })); } catch (e) { ENOTES = null; lf = true; }
       const out = adminPayload_(); if (lf) out.__listFail = true; return out; },
-    /* 200: «العطايا»: add · upd · del. items بالترتيب: {p} صورة باقية أو {d} جديدة ترتفع هنا (مرة وحدة حتى لو انعادت المحاولة). الإضافة برقم طلب فما تتكرر */
+    /* 200: «العطايا»: add · upd · del. 202: pay = 'out' من عهدته أو 'me' مني مباشرة، و from_inv تحوّل فاتورة الموظف لعطية (x.inv). لو تأثرت العهدة ينعاد تحميل كل البيانات. items بالترتيب: {p} صورة باقية أو {d} جديدة ترتفع هنا (مرة وحدة حتى لو انعادت المحاولة). الإضافة برقم طلب فما تتكرر */
     async apiEmpGift(k, op, x, items) {
       const a = { id: String(x.id || '') };
-      if (op !== 'del') {
+      if (op === 'from_inv') { delete a.id; Object.assign(a, { inv: String(x.inv || ''), type: String(x.type || '') }); }
+      else if (op !== 'del') {
         const t = String(x.amount == null ? '' : x.amount).trim(), n = t === '' ? null : parseAmt_(t);
         if (n !== null && (!(n > 0) || n > 1000000)) throw new Error('اكتب المبلغ بالأرقام أو اتركه فارغاً');
-        Object.assign(a, { emp: String(x.emp || ''), type: String(x.type || ''), what: String(x.what || '').trim().replace(/\s+/g, ' '), amount: n === null ? '' : String(n), date: String(x.date || ''), photos: [] });
+        if (x.pay === 'out' && n === null) throw new Error('اكتب المبلغ، لأنها دُفعت من العهدة');
+        Object.assign(a, { emp: String(x.emp || ''), type: String(x.type || ''), what: String(x.what || '').trim().replace(/\s+/g, ' '), amount: n === null ? '' : String(n), date: String(x.date || ''), photos: [], pay: x.pay === 'out' ? 'out' : 'me' });
         for (const it of (Array.isArray(items) ? items : []).slice(0, 3)) a.photos.push(it.d ? await API.apiUploadImg(k, it.d) : String(it.p || ''));
       }
-      const r = op === 'add' ? await withRid(v => rpc('emp_gift', { k: k, op: 'add', a: v }), 'gift_add', a) : await rpc('emp_gift', { k: k, op: String(op), a: a });
-      let lf = false; try { gifts_(await rpc('emp_gift', { k: k, op: 'list', a: {} })); } catch (e) { GIFTS = null; lf = true; }
+      const g0 = (GIFTS || []).filter(g => g.id === a.id)[0], cu = op === 'from_inv' || a.pay === 'out' || !!(g0 && g0.inv) || GIFTS === null;
+      const r = op === 'add' || op === 'from_inv' ? await withRid(v => rpc('emp_gift', { k: k, op: op, a: v }), 'gift_' + op, a) : await rpc('emp_gift', { k: k, op: String(op), a: a });
+      if (op === 'from_inv') flush(); /* إشعار «اعتُمدت فاتورتك» المعتاد لو كانت تنتظر */
+      let lf = false;
+      if (cu) { GIFTS = null; try { await loadAdmin(k); } catch (e) { lf = true; } if (GIFTS === null) lf = true; }
+      else try { gifts_(await rpc('emp_gift', { k: k, op: 'list', a: {} })); } catch (e) { GIFTS = null; lf = true; }
       const out = adminPayload_(); if (lf) out.__listFail = true; if (r && r.dup) out.__dup = true; return out; },
     async apiEmpPermSet(k, id, proj, what, on) { await rpc('emp_perm_set', { k: k, id: String(id), proj: String(proj), what: what === 'inv' ? 'inv' : 'rep', allow: !!on }); /* 180 */
       try { permsMeta_(await rpc('emp_perm_meta', { k: k })); } catch (e) { REPP = null; INVP = null; throw new Error('تم الحفظ، لكن تعذّر تحديث القائمة. حدّث الصفحة قبل أي تغيير آخر'); }
