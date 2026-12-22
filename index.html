@@ -1982,9 +1982,9 @@ html:root .note.ivrn .mbtn.ivfix{margin:0;flex:none;font-size:13px;white-space:n
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=197"></script>
+<script src="api.js?v=198"></script>
 <script>
-const APP_VER = '197';
+const APP_VER = '198';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -2991,7 +2991,7 @@ function tsub(id, k) {
   renderTeam(); toTop();
 }
 function openFile(id) { if (S.view !== 'team') Object.assign(S.fx, {fp: '', fe: '', fs: '', all: false}); S.view = 'team'; lsSet('adm_view', 'team'); S.tfile = id; S.tsub = null; S.ssub = null; S.attLog = null; S.tord = false; S.armed = null; S.form = null; renderAdmin(); toTop(); }
-function openEmpSet(id) { S.tfile = id; S.armed = null; S.form = null; S.ed = null; S.ssub = 'emp:' + id; renderTeam(); toTop(); }
+function openEmpSet(id) { S.tfile = id; S.armed = null; S.form = null; S.ed = null; S.salSw = null; S.ssub = 'emp:' + id; renderTeam(); toTop(); }
 function rateEmp(id) { go('rec'); setEmp(id); }
 function tbRow(icon, k, v, on) {
   return `<button class="tbr" onclick="${on}"><span class="ic">${I(icon, 16)}</span><span class="k">${k}</span><span class="v">${v}</span><span class="ch">${I('chevron-left', 16)}</span></button>`;
@@ -5003,7 +5003,7 @@ function salAdminHtml(e, f) {
   };
   const op = ms.filter(m => !isCl(m)), cl = ms.filter(isCl), fold = cl.length > 1 && !S.fx.cm;
   h += `<div class="card slms2">${ctitle('calendar', 'الشهور')}
-    ${op.map(row).join('')}${!unp.length && !e.stop ? `<div class="row" style="margin-top:8px"><b>الراتب</b><span class="badge">${I('check', 12, 3)} كل الرواتب مصروفة</span></div>` : ''}
+    ${op.map(row).join('')}${!unp.length && !e.stop ? `<div class="row" style="margin-top:8px"><b>الراتب</b>${e.salary || cl.length ? `<span class="badge">${I('check', 12, 3)} كل الرواتب مصروفة</span>` : '<span class="sub">لم يُحدَّد له راتب</span>'}</div>` : ''}
     ${cl.length > 1 ? `<button class="dtog" style="padding:10px 0 6px" onclick="S.fx.cm=!S.fx.cm;renderFin()" aria-expanded="${!fold}">شهور مسددة (${cl.length})${fold ? '' : ' · إخفاء'}</button>` : ''}${fold ? '' : cl.map(row).join('')}
     ${e.loans.length ? `<div class="hair"></div><div class="lbl" style="margin-top:0">${I('hand-coins', 14)}السلف</div>
       ${e.loans.map(l => `<div class="row"><span>سلفة ${sar(l.amount)} <span class="sub">· ${dmy(l.date)}</span></span><span class="sub">المتبقي ${sar(l.remaining)}</span></div>`).join('')}` : ''}</div>`;
@@ -5016,7 +5016,7 @@ function payStopHtml(e) {
   let h = `<div class="card pstc"><div class="pstp"><span class="k">إيقاف الراتب<small>${on ? 'موقوف من ' + esc(ymName(e.stop)) : 'للإجازة بدون راتب. الشهور الموقوفة لا تُحتسب'}</small></span><button class="tg st ${on ? 'on' : ''}" role="switch" aria-checked="${on}" aria-label="إيقاف الراتب" onclick="payStopOpen('${e.id}')"></button></div>`;
   if (f) {
     const paid = {}; ((e.sal || {}).months || []).forEach(m => { if (m.closed) paid[m.month] = 1; });
-    const m0 = ((e.sal || {}).months || [])[0], lo = mkAdd(cur, -2), from = on ? e.stop : m0 && m0.month > lo ? m0.month : lo, ms = [];
+    const m0 = ((e.sal || {}).months || [])[0], lo = mkAdd(cur, -2), from = on ? e.stop : !m0 ? cur : m0.month > lo ? m0.month : lo, ms = [];
     for (let mk = from; mk <= mkAdd(cur, 2); mk = mkAdd(mk, 1)) if (on || !paid[mk]) ms.push(mk);
     if (ms.indexOf(f.month) < 0) f.month = ms.indexOf(cur) >= 0 ? cur : ms[0];
     h += `<div class="pstf"><label class="dp"><span>${on ? 'يعود الراتب من شهر' : 'يتوقف من شهر'}</span><select id="ps_mon" onchange="S.ps.month=this.value">${ms.map(mk => `<option value="${mk}" ${f.month === mk ? 'selected' : ''}>${esc(ymName(mk))}</option>`).join('')}</select></label>
@@ -5313,13 +5313,14 @@ function renderSet() {
   /* الإصدار 132: مجموعتين «البيانات والراتب» و«الصلاحيات»، و«حفظ» تحتهم بعرض الصفحة، و«رابط جديد له» بقسم لحاله تحت بلون التحذير */
   const form = (e) => `<div class="lbl esl">البيانات والراتب</div><div class="card esc">
       <div class="field"><span>الاسم</span><input id="n_${e.id}" value="${esc(edV(e, 'n'))}" oninput="edIn('${e.id}','n',this.value)"></div>
+      ${salSwHtml(e)}
       <div class="grid2">
-        <div class="field"><span>الراتب الأساسي (ريال)</span><input id="s_${e.id}" type="number" inputmode="numeric" value="${esc(edV(e, 's'))}" oninput="edIn('${e.id}','s',this.value)"></div>
+        ${salOn(e) ? `<div class="field"><span>الراتب الأساسي (ريال)</span><input id="s_${e.id}" type="number" inputmode="numeric" value="${esc(edV(e, 's'))}" oninput="edIn('${e.id}','s',this.value)"></div>` : ''}
         <div class="field"><span>الحافز الأساسي (ريال)</span><input id="m_${e.id}" type="number" inputmode="numeric" value="${esc(edV(e, 'm'))}" oninput="edIn('${e.id}','m',this.value)"></div>
       </div>
       <div class="note info" id="eh_${e.id}"${lateHint(e) ? '' : ' style="display:none"'}>${I('info', 16)}<div>${lateHint(e)}</div></div>
-      <div class="trow"><div class="n"><b>موعد صرف راتبه</b><small>راتب ${esc((S.data.month || ''))} يستحق ${esc(dueL(payDue(e, (S.data.today || '').slice(0, 7)), true))}</small></div></div>
-      <div class="psel"><select id="pdd_${e.id}" onchange="setPayday('${e.id}')" aria-label="يوم الصرف">${Array.from({length: 28}, (_, i) => `<option value="${i + 1}" ${(e.payDay || 28) === i + 1 ? 'selected' : ''}>يوم ${i + 1}</option>`).join('')}</select><select id="pdn_${e.id}" onchange="setPayday('${e.id}')" aria-label="من أي شهر"><option value="0" ${e.payNext ? '' : 'selected'}>من نفس الشهر</option><option value="1" ${e.payNext ? 'selected' : ''}>من الشهر التالي</option></select></div>
+      ${salOn(e) ? `<div class="trow"><div class="n"><b>موعد صرف راتبه</b><small>راتب ${esc((S.data.month || ''))} يستحق ${esc(dueL(payDue(e, (S.data.today || '').slice(0, 7)), true))}</small></div></div>
+      <div class="psel"><select id="pdd_${e.id}" onchange="setPayday('${e.id}')" aria-label="يوم الصرف">${Array.from({length: 28}, (_, i) => `<option value="${i + 1}" ${(e.payDay || 28) === i + 1 ? 'selected' : ''}>يوم ${i + 1}</option>`).join('')}</select><select id="pdn_${e.id}" onchange="setPayday('${e.id}')" aria-label="من أي شهر"><option value="0" ${e.payNext ? '' : 'selected'}>من نفس الشهر</option><option value="1" ${e.payNext ? 'selected' : ''}>من الشهر التالي</option></select></div>` : ''}
       </div>
       <div class="lbl esl">الصلاحيات</div><div class="card esc">
       <div class="trow"><div class="n"><b>متابعة فقط</b><small>يتابع تقييمه بدون حافز</small></div><button class="tg ${e.track?'on':''}" onclick="toggleTrack('${e.id}')" aria-label="متابعة فقط"></button></div>
@@ -5410,7 +5411,7 @@ function renderSet() {
   S.ssub = null;
   $('#view').innerHTML = list();
 }
-function ssub(k) { S.ssub = k; S.armed = null; S.ed = null; if (k !== 'bak') S.bak = null; renderSet(); toTop(); }
+function ssub(k) { S.ssub = k; S.armed = null; S.ed = null; S.salSw = null; if (k !== 'bak') S.bak = null; renderSet(); toTop(); }
 /* الإصدار 144: النسخة الاحتياطية. يومية تلقائية داخل القاعدة (backup_run كل ليلة، آخر 14 يوم)، وتنزيل ملف على خطوتين:
    «تجهيز» يجيب البيانات، و«حفظ الملف» يفتح ورقة المشاركة من الضغطة نفسها (الآيفون يرفضها بعد انتظار الشبكة). بدون زر استرجاع عمداً */
 function bakAgo(s, today) { if (!s) return null; const n = Math.round((Date.parse(today + 'T00:00:00Z') - Date.parse(String(s).slice(0, 10) + 'T00:00:00Z')) / 864e5); return isFinite(n) ? Math.max(0, n) : null; }
@@ -5487,6 +5488,35 @@ function edV(e, k) { const dr = (S.ed || {})[e.id]; return dr && dr[k] != null ?
 function edDirty(e) { const dr = (S.ed || {})[e.id], sv = edSaved(e); return !!dr && ['n', 's', 'm'].some(k => dr[k] != null && String(dr[k]).trim() !== sv[k]); }
 function edIn(id, k, v) { S.ed = S.ed || {}; (S.ed[id] = S.ed[id] || {})[k] = v; const e = empById(id), b = $('#sv_' + id); if (e && b) b.classList.toggle('cu', edDirty(e));
   const h = $('#eh_' + id); if (e && h) { const t = lateHint(e); h.style.display = t ? '' : 'none'; h.lastElementChild.textContent = t; } }
+/* الإصدار 198 (قراري): مفتاح «راتب» في إعدادات الموظف. مقفول = راتبه 0 (بدون عمود جديد في القاعدة)، وتختفي خانة الراتب وموعد الصرف.
+   الفتح يظهر الخانة والحفظ من زر «حفظ»، والقفل لموظف له راتب بتأكيد ويوقفه من أول شهر لم يُصرف، والشهور المتأخرة تبقى على مبالغها (snap_open) */
+function salOn(e) { const s = S.salSw; return !!e.salary || !!(s && s.emp === e.id && s.open); }
+function salSwHtml(e) {
+  const on = salOn(e), ask = on && S.salSw && S.salSw.emp === e.id && S.salSw.off, late = lateMonths(e).filter(u => u.base > 0);
+  return `<div class="trow"><div class="n"><b>راتب</b><small>${on ? 'له راتب شهري يُحتسب ويظهر في المستحق' : 'بدون راتب، ولا يظهر له راتب مستحق'}</small></div><button class="tg ${on ? 'on' : ''}" role="switch" aria-checked="${on}" onclick="salSwTap('${e.id}')" aria-label="راتب"></button></div>
+      ${ask && salMvNow(e) ? `<div class="note info" style="margin:0 0 10px">${I('info', 16)}<div>سُجّلت له حركة (${salMvNow(e)}) على راتب ${esc(monthLbl(fineMonth(e)))} لم تُحتسب بعد. اصرف راتب الشهر أولاً، أو احذف الحركة، ثم أغلق المفتاح.</div></div>` : ask ? `<div class="note info" style="margin:0 0 10px">${I('info', 16)}<div>يتوقف راتبه من ${esc(monthLbl(fineMonth(e)))}.${late.length ? ' الشهور المتأخرة قبله تبقى مستحقة له.' : ''}${(e.loans || []).length ? ' عليه سلفة متبقٍ منها ' + fmN(e.loans.reduce((a, l) => a + l.remaining, 0)) + ' ريال، ولن يُخصم قسطها بعد الإيقاف.' : ''} للإجازة المؤقتة استخدم «إيقاف الراتب» في صفحة الراتب.</div></div>
+      <div class="grid2" style="margin-bottom:12px"><button class="btn2 cu" onclick="salSwOff('${e.id}',this)">تأكيد الإيقاف</button><button class="btn2" onclick="S.salSw=null;renderSet()">إلغاء</button></div>` : ''}`;
+}
+/* حركة على الشهر الحالي أو بعده وما انصرف (دفعة أو سلفة أو خصم): لو صار راتبه 0 ما تنخصم من شي، فتُقفل أولاً */
+function salMvNow(e) {
+  const cur = (S.data.today || '').slice(0, 7), shut = ((e.sal || {}).months || []).filter(m => m.closed).map(m => m.month);
+  if ((e.unpaid || []).some(u => u.month >= cur && u.credit > 0)) return 'دفعة';
+  const t = (e.tx || []).find(x => (x.kind === 'adv' || x.kind === 'ded') && x.month >= cur && !shut.includes(x.month));
+  return t ? (t.kind === 'ded' ? 'خصم' : 'سلفة') : '';
+}
+function salSwTap(id) {
+  const e = empById(id), s = S.salSw && S.salSw.emp === id ? S.salSw : null; if (!e) return;
+  if (e.salary) S.salSw = s && s.off ? null : {emp: id, off: true};
+  else { S.salSw = s ? null : {emp: id, open: true}; if (s && S.ed && S.ed[id]) delete S.ed[id].s; }
+  renderSet();
+  if (S.salSw && S.salSw.open) { const i = document.getElementById('s_' + id); if (i) i.focus(); }
+}
+async function salSwOff(id, btn) {
+  const e = empById(id); if (!e) return;
+  if (btn) btn.disabled = true;
+  try { S.data = await call('apiSaveEmp', BOOT.key, {id, name: e.name, salary: 0, max: e.max}); S.salSw = null; if (S.ed && S.ed[id]) delete S.ed[id].s; renderAdmin(); toast('أصبح بدون راتب', null, 'ok'); }
+  catch (x) { if (btn) btn.disabled = false; $('#e_' + id).textContent = x; }
+}
 /* الإصدار 109: الشهر اللي خلص وما انصرف يبقى على راتبه وحافزه وقتها، والجديد يبدأ من الشهر الحالي */
 function lateMonths(e) { const cur = (S.data.today || '').slice(0, 7); return (e.unpaid || []).filter(u => u.month < cur); }
 function lateHint(e, track) {
@@ -5500,9 +5530,12 @@ function lateHint(e, track) {
 }
 async function saveEmp(id) {
   const k = id || 'new';
-  const x = {id, name: $('#n_'+k).value, salary: $('#s_'+k).value, max: $('#m_'+k).value};
+  const sI = $('#s_'+k), x = {id, name: $('#n_'+k).value, salary: sI ? sI.value : '0', max: $('#m_'+k).value};
+  if (id && S.salSw && S.salSw.emp === id && S.salSw.open && !(Number(x.salary) > 0)) { $('#e_'+k).textContent = 'اكتب مبلغ الراتب، أو أغلق مفتاح «راتب»'; return; } /* 198 */
+  const e0 = id && empById(id);
+  if (e0 && e0.salary && !(Number(x.salary) > 0)) { if (S.ed && S.ed[id]) delete S.ed[id].s; S.salSw = {emp: id, off: true}; renderSet(); return; } /* مسح المبلغ = إغلاق المفتاح، بنفس التأكيد */
   const hint = id && empById(id) ? lateHint(empById(id)) : '';
-  try { S.data = await call('apiSaveEmp', BOOT.key, x); if (id && S.ed) delete S.ed[id]; if (!id) S.ssub = null; renderAdmin(); toast(id ? 'تم الحفظ' : 'تمت إضافة الموظف', null, 'ok', hint); }
+  try { S.data = await call('apiSaveEmp', BOOT.key, x); if (id && S.ed) delete S.ed[id]; if (id) S.salSw = null; if (!id) S.ssub = null; renderAdmin(); toast(id ? 'تم الحفظ' : 'تمت إضافة الموظف', null, 'ok', hint); }
   catch (e) { $('#e_'+k).textContent = e; }
 }
 
@@ -5720,8 +5753,8 @@ function empPayHtml(d) {
   const stopN = d.stop ? `<div class="note info pstn">${I('clock', 16)}<div><b>الراتب موقوف من ${esc(ymName(d.stop))}</b><br>الشهور الموقوفة لا تُحتسب حتى يعيد المدير العام الصرف.</div></div>` : '';
   return stopN + `
     ${m.track ? `<div class="card" style="margin-top:16px">${kpis}${next}</div>` : ''}
-    ${salCard}
-    ${salCardHtml({id: d.id, sal: d.sal}, false)}
+    ${d.noSal ? '' : salCard /* 198: بدون راتب */}
+    ${salCardHtml({id: d.id, sal: d.noSal && d.sal.left > 0 ? Object.assign({}, d.sal, {show: true}) : d.sal}, false)}
     ${msg}
     ${m.track ? '' : foldCard('pbon', 'sparkles', 'حافزك الحالي ' + M(m.bonus, '', 't'), `تقصير · مميز: ${m.misses} ✕ ${m.stars} ★`, kpis + bonusTable(m) + (m.misses ? next : ''))}
     ${foldCard('pent', 'history', 'مواقف هذا الشهر', d.entries.length ? `${d.entries.length} · تقصير ${nMiss} · مميز ${nStar}` : '0', d.entries.length ? d.entries.map(x => entryHtml(x, false, m.track)).join('') : emptyHtml('inbox', 'لا توجد مواقف مسجلة هذا الشهر'))}
