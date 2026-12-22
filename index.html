@@ -1964,6 +1964,15 @@ html:root .phcmp .h{font-size:13px;font-weight:600;text-align:center;padding:6px
 html:root .phcmp .l{grid-column:1/-1;font-size:12px;color:var(--muted);margin:4px 0 -4px}
 html:root .phcmp img,html:root .phcmp .pph,html:root .phcmp .x{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block}
 html:root .phcmp .x{background:var(--fill);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--muted)}
+/* ===== الإصدار 197: الصفر سطر هادي («الأعمال» و«المالية»)، ملخص المالية صفوف، «صحّح وأعد الإرسال» زر صغير فاتح ===== */
+html:root .zln{display:flex;align-items:center;gap:8px;margin:12px 0 0;min-height:44px;padding:10px 14px;background:var(--fill);border-radius:20px;font-size:14px;color:var(--muted)}
+html:root .zln>svg{color:var(--green);flex:none}
+html:root .zln b{color:var(--text);font-weight:500}
+html:root .tbl2.fxrw{margin-top:10px}
+html:root .tbr .k .tbs{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+html:root .note.ivrn{align-items:center}
+html:root .note.ivrn>div{flex:1}
+html:root .note.ivrn .mbtn.ivfix{margin:0;flex:none;font-size:13px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1973,9 +1982,9 @@ html:root .phcmp .x{background:var(--fill);display:flex;align-items:center;justi
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=196"></script>
+<script src="api.js?v=197"></script>
 <script>
-const APP_VER = '196';
+const APP_VER = '197';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -3523,10 +3532,10 @@ function renderFin() {
   const cdAll = cardInv(c), cdUn = cdAll.filter(x => !x.matched).length;
   /* الإصدار 140: «تنتظر اعتمادك» أول مربع وبجانبه مصاريف الشهر (نفس مربعي الفريق)، و«مشتريات بطاقتي» سطر تحتهما. على الكمبيوتر المشاريع بجانب الفواتير دائماً */
   const rvW = invWaitTxt(rv), rvSum = rvW.a, desk = isDesk(); /* 190 */
-  let h = `<div class="pg pg-fin"><div class="pside"><div class="fxs two fft">
-      ${rv.length ? `<button class="due tap" onclick="openFinRv()"><b>تنتظر اعتمادك</b>${M(rvSum)}<small>${invCntTxt(rv, n => cnt(n, 'فاتورة واحدة', 'فاتورتين', 'فواتير', 'فاتورة'))}</small><span class="chv">${I('chevron-left', 14)}</span></button>` : `<div><b>تنتظر اعتمادك</b>${M(0)}<small>لا توجد فواتير تنتظر</small></div>`}
-      <button class="tap" onclick="openFinExp()"><b>مصاريف ${esc(d.month)}</b>${M(exp)}<small>${okM.length ? invCntTxt(okM, n => cnt(n, 'فاتورة واحدة', 'فاتورتين', 'فواتير', 'فاتورة')) : 'لا توجد فواتير'}</small><span class="chv">${I('chevron-left', 14)}</span></button>
-    </div>${cdAll.length ? `<div class="fxa fcd"><button class="r cdb" onclick="openFinCard()"><span class="ci">${I('credit-card', 16)}</span>مشتريات البطاقات<em>${cdUn ? cdUn + ' بانتظار المطابقة' : 'كلها مطابقة'}${I('chevron-left', 15)}</em></button></div>` : ''}`;
+  /* الإصدار 197: «تنتظر اعتمادك» مربع لما فيها فواتير وسطر هادي لما تكون صفر، ومصاريف الشهر ومشتريات البطاقات صفين تحت بعض مثل صفوف ملف الموظف */
+  const fxRow = (c, ic, k, sub, v, on) => `<button class="tbr ${c}" onclick="${on}"><span class="ic">${I(ic, 16)}</span><span class="k">${k}<small class="tbs">${sub}</small></span><span class="v">${v}</span><span class="ch">${I('chevron-left', 16)}</span></button>`;
+  let h = `<div class="pg pg-fin"><div class="pside">${rv.length ? `<div class="fxs one fft"><button class="due tap" onclick="openFinRv()"><b>تنتظر اعتمادك</b>${M(rvSum)}<small>${invCntTxt(rv, n => cnt(n, 'فاتورة واحدة', 'فاتورتين', 'فواتير', 'فاتورة'))}</small><span class="chv">${I('chevron-left', 14)}</span></button></div>` : `<div class="zln fft">${I('check', 16, 2.4)}<span><b>لا فواتير تنتظر اعتمادك</b></span></div>`}
+    <div class="tbl2 fxrw">${fxRow('fxexp', 'receipt', `مصاريف ${esc(d.month)}`, okM.length ? invCntTxt(okM, n => cnt(n, 'فاتورة واحدة', 'فاتورتين', 'فواتير', 'فاتورة')) : 'لا توجد فواتير', M(exp), 'openFinExp()')}${cdAll.length ? fxRow('cdb', 'credit-card', 'مشتريات البطاقات', cdUn ? cdUn + ' بانتظار المطابقة' : 'كلها مطابقة', '', 'openFinCard()') : ''}</div>`;
   /* الإصدار 106: مشتريات بطاقتي، للمطابقة مع كشف البنك (من 132 داخل بطاقة المصاريف فوق) */
   const nAct = (d.projects || []).filter(p => !p.archived).length;
   /* الإصدار 97: «الفواتير | المشاريع». الفواتير أول، من الأحدث، بفلتر المشروع والموظف والحالة */
@@ -5750,8 +5759,9 @@ function empInvHtml(d, isPreview) {
     const pb = x.nph ? `<button class="ivph ${op ? 'on' : ''}" onclick="openInvPh('${x.id}', ${adm})" aria-label="${give ? 'إيصال التحويل' : 'صورة الفاتورة'}${x.nph > 1 ? ' (' + x.nph + ')' : ''}" aria-expanded="${op}">${I('image', 16)}${x.nph > 1 ? `<small>${x.nph}</small>` : ''}</button>` : '';
     return `<div class="ivr iv2"><div class="th"><span class="tt">${esc(x.desc)}</span><b class="iva ${give ? (x.paidBy === 'ret' ? 'r' : 'g') : isRet(x) ? 'g' : ''}">${isRet(x) ? retAmt(x) : M(x.amount, give ? (x.paidBy === 'ret' ? '−' : '+') : '')}</b>${pb}</div>
       <div class="tm">${give ? (x.method ? esc(x.method) + ' · ' : '') : esc(x.pname || 'عام') + ' · ' + (invCatL(x) ? esc(invCatL(x)) + ' · ' : '')}${t12(x.ts)} · <span class="badge ${st[0]}">${st[1]}</span>${x.warrantyUntil ? ' · ضمان حتى ' + dmy(x.warrantyUntil) : ''}${pw(x)}</div>${invFixTag(x)}
-      ${x.status === 'returned' && x.reason ? `<div class="note bad" style="margin-top:6px"><div><b>المدير العام يقول:</b> ${esc(x.reason)}</div></div>` : ''}
-      ${!isPreview && x.kind === 'inv' && x.status === 'returned' && !x.task && !(S.invForm && S.inv.edit === x.id) ? `<button class="bigdo" style="border:0;font-family:inherit;cursor:pointer" onclick="invEdit('${x.id}')">${I('pencil', 15, 2.2)}صحّح وأعد الإرسال</button>` : ''}
+      ${(() => { /* الإصدار 197: «صحّح وأعد الإرسال» زر صغير فاتح على نفس سطر ملاحظة المدير العام (مثل قاعدة 104) */
+        const fx = !isPreview && x.kind === 'inv' && x.status === 'returned' && !x.task && !(S.invForm && S.inv.edit === x.id) ? `<button class="mbtn ivfix" onclick="invEdit('${x.id}')">${I('pencil', 15, 2.2)}صحّح وأعد الإرسال</button>` : '';
+        return x.status === 'returned' && x.reason ? `<div class="note bad ivrn" style="margin-top:6px"><div><b>المدير العام يقول:</b> ${esc(x.reason)}</div>${fx}</div>` : fx; })()}
       ${op ? invPhotosHtml(x, adm) : ''}</div>`;
   };
   const L = items.slice().sort((a, b) => a.ts < b.ts ? 1 : a.ts > b.ts ? -1 : 0), yd = addDays(d.today, -1);
@@ -6308,7 +6318,9 @@ function rpSummaryHtml() {
   const pp = ps.map(p => rpLast(p.id)).filter(rpWait), du = duToday(), op = !!(S.fo && S.fo.dtd);
   const t1 = pp.length ? `<div class="due"><b>بانتظار اعتمادك</b><span class="tvn">${pp.length}</span><small>${esc(pp.map(r => rpPName(r.proj)).join('، '))}</small></div>` : '<div><b>بانتظار اعتمادك</b><span class="tvn">0</span><small>لا يوجد ما ينتظر</small></div>';
   const t2 = du.n ? `<button class="tap${du.late ? ' due' : ''}${op ? ' on' : ''}" onclick="foTog('dtd',0)" aria-expanded="${op}"><b>مواعيد اليوم</b><span class="tvn">${du.n}</span><small>${esc(du.sub)}</small><span class="chv">${I(op ? 'x' : 'chevron-left', 14)}</span></button>` : '<div><b>مواعيد اليوم</b><span class="tvn">0</span><small>لا مواعيد إنجاز اليوم</small></div>';
-  let h = `<div class="pg pg-task"><div class="pside"><div class="fxs two wft">${t1}${t2}</div>${du.n && op ? `<div class="rpcard fo dtd"><div class="fob">${du.body}</div></div>` : ''}</div>
+  /* الإصدار 197: لو ما فيه شي ينتظر ولا موعد اليوم، سطر هادي واحد بدل مربعي الصفر */
+  const top = pp.length || du.n ? `<div class="fxs two wft">${t1}${t2}</div>` : `<div class="zln wft">${I('check', 16, 2.4)}<span><b>لا شيء ينتظر اعتمادك</b> · ولا مواعيد إنجاز اليوم</span></div>`;
+  let h = `<div class="pg pg-task"><div class="pside">${top}${du.n && op ? `<div class="rpcard fo dtd"><div class="fob">${du.body}</div></div>` : ''}</div>
     <div class="pmain"><div class="lhd"><div class="lab">${I('file-text', 14)}تقارير المشاريع<span class="lct">${withR.length}</span></div></div>`
     + (withR.length ? '<div class="rpl">' + withR.map(p => rpCardHtml(rpLast(p.id))).join('') + '</div>' : emptyHtml('file-text', 'لا توجد تقارير بعد. التقارير التي يرسلها الموظفون تظهر هنا')) + '</div><div class="pfoot">';
   if (none.length && withR.length) {
@@ -6651,7 +6663,8 @@ function rpEmpHtml(d, isPreview) {
   if (RP.sent) h += `<div class="note good rsent" style="margin-top:16px">${I('circle-check', 16)}<div><b>تم تحديث تقرير ${esc(rpPName(RP.sent.proj))}</b><br>${esc(dayLabel(RP.sent.date))}</div></div>`;
   /* الإصدار 141: مربع «مواعيد اليوم» بنفس شكل مربع المدير العام، بمواعيد الموظف نفسه، ويفتح قائمته تحته */
   { const du = duToday(d.id), op = !!(S.fo && S.fo.dtd);
-    h += `<div class="fxs one wft etd">${du.n ? `<button class="tap${du.late ? ' due' : ''}${op ? ' on' : ''}" onclick="foTog('dtd',0)" aria-expanded="${op}"><b>مواعيد اليوم</b><span class="tvn">${du.n}</span><small>${esc(du.sub)}</small><span class="chv">${I(op ? 'x' : 'chevron-left', 14)}</span></button>` : '<div><b>مواعيد اليوم</b><span class="tvn">0</span><small>لا مواعيد إنجاز اليوم</small></div>'}</div>${du.n && op ? `<div class="rpcard fo dtd"><div class="fob">${du.body}</div></div>` : ''}`; }
+    /* الإصدار 197: المربع ما يطلع إلا لو عنده موعد */
+    if (du.n) h += `<div class="fxs one wft etd">${du.n ? `<button class="tap${du.late ? ' due' : ''}${op ? ' on' : ''}" onclick="foTog('dtd',0)" aria-expanded="${op}"><b>مواعيد اليوم</b><span class="tvn">${du.n}</span><small>${esc(du.sub)}</small><span class="chv">${I(op ? 'x' : 'chevron-left', 14)}</span></button>` : '<div><b>مواعيد اليوم</b><span class="tvn">0</span><small>لا مواعيد إنجاز اليوم</small></div>'}</div>${du.n && op ? `<div class="rpcard fo dtd"><div class="fob">${du.body}</div></div>` : ''}`; }
   /* الإصدار 155: زر «تحديث تقرير» انشال. القرار والمرفقات من «قرار أو مرفق» داخل التقرير، والأعمال من التقرير نفسه */
   const withR = ps.filter(p => rpLast(p.id)), none = ps.filter(p => !rpLast(p.id));
   rpSeedSeen();
