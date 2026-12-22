@@ -1077,7 +1077,7 @@ html:root .tbr .ord button{width:44px;height:44px;border-radius:50%}
 html:root .segc{background:var(--fill)!important;padding:4px!important;gap:2px!important;border-radius:999px!important;justify-content:stretch}
 html:root .segc button{flex:1 1 0!important;border:0!important;background:none!important;border-radius:999px!important;padding:0 8px!important;min-height:44px;color:var(--muted)!important;font-weight:500!important;font-size:14px}
 html:root .segc button.on{background:var(--surface)!important;color:var(--acc-dk)!important;font-weight:600!important;box-shadow:0 1px 2px rgba(37,42,49,.06),0 3px 10px rgba(37,42,49,.10)!important}
-html:root .fseg .segc{flex:1;max-width:260px}
+html:root .fseg .segc{flex:1;max-width:340px}
 
 /* ===== شرائح الاختيار: دائرية، والمختار خلفية فاتحة ونص أزرق ===== */
 html:root .segc.wr{background:none!important;padding:0!important;gap:8px!important}
@@ -1987,9 +1987,9 @@ html:root .note.ivrn .mbtn.ivfix{margin:0;flex:none;font-size:13px;white-space:n
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=201"></script>
+<script src="api.js?v=202"></script>
 <script>
-const APP_VER = '201';
+const APP_VER = '202';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -2669,7 +2669,7 @@ function mountTabs() {
   if (old) old.remove();
   if (t) { t.id = 'tabsDock'; document.body.appendChild(t); }
 }
-function go(v) { S.ed = null; NF.open = false; RP.open = null; RP.hist = null; RP.book = null; S.tsub = null; S.tfile = null; S.tdue = false; S.tord = false; S.ssub = null; if (v === 'inv') v = 'fin'; if (v !== 'fin' || S.view === 'fin') Object.assign(S.fx, {emp: '', proj: null, rv: false, exp: false, card: false, cdf: '', cdm: '', ord: false, all: false, lf: 'all', fp: '', fe: '', fs: ''}); S.view = v; lsSet('adm_view', v); S.attLog = null; S.armed = null; S.form = null; S.ret = null; if (S.sheet) ovClose(); renderAdmin(); toTop(); }
+function go(v) { S.ed = null; NF.open = false; RP.open = null; RP.hist = null; RP.book = null; S.tsub = null; S.tfile = null; S.tdue = false; S.tord = false; S.ssub = null; if (v === 'inv') v = 'fin'; if (v !== 'fin' || S.view === 'fin') Object.assign(S.fx, {emp: '', proj: null, rv: false, exp: false, gift: false, card: false, cdf: '', cdm: '', ord: false, all: false, lf: 'all', fp: '', fe: '', fs: ''}); S.view = v; lsSet('adm_view', v); S.attLog = null; S.armed = null; S.form = null; S.ret = null; if (S.sheet) ovClose(); renderAdmin(); toTop(); }
 function rerender() { renderAdmin(); }
 
 /* ---------- تسجيل ---------- */
@@ -3137,49 +3137,102 @@ async function noteDel(nid) {
 }
 
 /* الإصدار 200: «العطايا»: أشياء أعطيتها للموظف (علاج، ملابس، جوال، أخرى) بدون خصم من راتبه (قراري). لي أنا بس: ما يشوفها الموظف ولا يوصله إشعار،
-   وما تدخل في الراتب ولا العهدة ولا المصاريف (جدول emp_gifts ودالة emp_gift للمدير العام). المبلغ اختياري: null = بدون مبلغ، وما ينحسب في المجموع.
+   وما تدخل في الراتب ولا المصاريف (جدول emp_gifts ودالة emp_gift للمدير العام). المبلغ اختياري: null = بدون مبلغ، وما ينحسب في المجموع.
+   الإصدار 202: «من أين دُفعت؟»: مني مباشرة (ما تلمس العهدة)، أو من عهدته: تنقصها مرة وحدة (g.inv رقم حركتها، والمبلغ إلزامي)، ويشوف الموظف سطر بالوصف والمبلغ في عهدته بس.
+   وفاتورته من العهدة تنعتمد عطية (g.src) بدون خصم ثاني، وحذفها يرجّعها فاتورة. وصفحة «العطايا» لكل الموظفين في «المالية» (renderFinGift).
    النموذج في S.gft: الصور {p} باقية أو {d} جديدة، حتى 3 */
 const GIFT_T = [['med', 'علاج'], ['cloth', 'ملابس'], ['phone', 'جوال'], ['other', 'أخرى']], GIFT_MAX = 3;
 function giftTn(t) { return (GIFT_T.find(x => x[0] === t) || GIFT_T[3])[1]; }
 function giftsOf(id) { return rpArr((S.data || {}).empGifts).filter(g => g.emp === id); }
 function giftSum(l) { return Math.round(l.reduce((s, g) => s + (g.amount || 0), 0) * 100) / 100; }
 function giftN(n) { return n === 1 ? 'عطية واحدة' : n === 2 ? 'عطيتان' : n + (n <= 10 ? ' عطايا' : ' عطية'); }
+function giftCash(g) { return g.inv ? '<span class="pwd g">من عهدته</span>' : ''; }
+function giftLog(l, who) {
+  return `<div class="card fxl dyc">${l.map(g => `<button class="phb" onclick="giftEdit('${g.id}')"><span class="pht"><b data-notr style="flex:1;min-width:0;overflow-wrap:anywhere">${esc(g.what || giftTn(g.type))}</b>${g.amount != null ? M(g.amount, '', 't') : '<span class="lv" style="font-size:13px;color:var(--muted)">بدون مبلغ</span>'}</span>
+    <span class="phs">${[who ? esc(giftWho(g.emp)) : '', g.what ? giftTn(g.type) : '', dmy(g.date), giftCash(g)].filter(Boolean).join(' · ')}</span>${g.photos.length ? `<span class="phstrip">${g.photos.map(p => phImg(p, 'صورة العطية', 'ph56')).join('')}</span>` : ''}</button>`).join('')}</div>`;
+}
+function giftWho(id) { const e = empById(id); return e ? shortName(e.name) : 'موظف سابق'; }
 function giftRow(e) {
   const l = giftsOf(e.id), t = giftSum(l);
   return tbRow('gift', 'العطايا', !Array.isArray((S.data || {}).empGifts) ? '<span class="lv">تعذّر التحميل</span>' : !l.length ? '<span class="lv">لا توجد</span>' : (t ? M(t, '', 't') + ' <span class="lv">· ' + giftN(l.length) + '</span>' : giftN(l.length)), `tsub('${e.id}','gifts')`);
 }
 function giftHtml(e, nm) {
   const l = giftsOf(e.id), ok = Array.isArray((S.data || {}).empGifts), y = S.data.today.slice(0, 4), ly = l.filter(g => g.date.slice(0, 4) === y), no = l.filter(g => g.amount == null).length;
-  const row = g => `<button class="phb" onclick="giftEdit('${g.id}')"><span class="pht"><b data-notr style="flex:1;min-width:0;overflow-wrap:anywhere">${esc(g.what || giftTn(g.type))}</b>${g.amount != null ? M(g.amount, '', 't') : '<span class="lv" style="font-size:13px;color:var(--muted)">بدون مبلغ</span>'}</span>
-    <span class="phs">${[g.what ? giftTn(g.type) : '', dmy(g.date)].filter(Boolean).join(' · ')}</span>${g.photos.length ? `<span class="phstrip">${g.photos.map(p => phImg(p, 'صورة العطية', 'ph56')).join('')}</span>` : ''}</button>`;
   return `<h2>عطايا ${nm}</h2><div class="tsb">
-    <div class="rhint" style="margin:0 0 12px">${I('lock', 13)}تظهر لك فقط، ولا تؤثر على راتبه ولا عهدته ولا المصاريف</div>
+    <div class="rhint" style="margin:0 0 12px">${I('lock', 13)}تظهر لك فقط، ولا تؤثر على راتبه ولا المصاريف</div>
     ${!ok ? emptyHtml('gift', 'تعذّر تحميل العطايا، حدّث الصفحة') : `<button class="btn2 cu qbig" style="width:100%" onclick="giftNew('${e.id}')">${I('plus', 17)}إضافة عطية</button>
     ${l.length ? `<div class="tbl2 fxml" style="margin-top:12px"><div class="tbr"><span class="k">في ${y}</span><span class="v">${M(giftSum(ly), '', 't')}</span></div><div class="tbr"><span class="k">المجموع الكلي${no ? `<small class="fxcm">${no === l.length ? 'كلها بدون مبلغ' : giftN(no) + ' بدون مبلغ، لا تدخل في المجموع'}</small>` : ''}</span><span class="v">${M(giftSum(l), '', 't')}</span></div></div>
-    <div class="tbh2">السجل (${l.length})</div><div class="card fxl dyc">${l.map(row).join('')}</div>` : emptyHtml('gift', 'لا توجد عطايا بعد')}`}</div>`;
+    <div class="tbh2">السجل (${l.length})</div>${giftLog(l)}` : emptyHtml('gift', 'لا توجد عطايا بعد')}`}</div>`;
 }
-function giftSig(f) { return JSON.stringify([f.type, f.date, f.what.trim(), String(f.amount).trim(), f.photos.map(x => x.p || 'd' + x.d.length)]); }
+function giftSig(f) { return JSON.stringify([f.emp, f.pay, f.type, f.date, f.what.trim(), String(f.amount).trim(), f.photos.map(x => x.p || 'd' + x.d.length)]); }
 function giftForm() { const f = S.gft; return f && document.getElementById('gftform') ? f : null; } /* مفتوح فعلاً، مو حالة باقية من نافذة سكّرت */
 function giftDirty(f) { return !!f && (f.busy || !!f.picking || giftSig(f) !== f.sig0); }
-function giftNew(emp) { S.armed = null; S.gft = {id: '', emp: emp, type: 'med', what: '', amount: '', date: S.data.today, photos: []}; S.gft.sig0 = giftSig(S.gft); giftDraw(); }
+function giftNew(emp) { S.armed = null; S.gft = {id: '', emp: emp, pick: !emp, pay: 'me', type: 'med', what: '', amount: '', date: S.data.today, photos: []}; S.gft.sig0 = giftSig(S.gft); giftDraw(); }
 function giftEdit(id) {
   const g = rpArr(S.data.empGifts).find(x => x.id === id); if (!g) return; S.armed = null;
-  S.gft = {id: id, emp: g.emp, type: g.type, what: g.what, amount: g.amount == null ? '' : String(g.amount), date: g.date, photos: g.photos.map(p => ({p: p}))}; S.gft.sig0 = giftSig(S.gft); giftDraw();
+  S.gft = {id: id, emp: g.emp, pay: g.inv ? 'out' : 'me', src: g.src, was: g.inv ? g.amount : 0, type: g.type, what: g.what, amount: g.amount == null ? '' : String(g.amount), date: g.date, photos: g.photos.map(p => ({p: p}))}; S.gft.sig0 = giftSig(S.gft); giftDraw();
 }
+/* 202: عهدته قبل الحفظ وبعده، وتنبيه لو عنده فاتورة من العهدة بنفس المبلغ (عشان ما ينخصم مرتين) */
+function giftNum(f) { const n = API.parseAmt(String(f.amount).trim()); return n > 0 && n <= 1000000 ? Math.round(n * 100) / 100 : null; }
+function giftCuHtml(f) {
+  const p = (((S.data || {}).inv || {}).parts || {})[f.emp], out = f.pay === 'out', n = out ? giftNum(f) : 0, was = f.was || 0; if (!p || (!out && !was)) return '';
+  const s = v => M(Math.abs(v), v < 0 ? '−' : '', 't'), to = n === null ? p.c : Math.round((p.c + was - n) * 100) / 100, x = out && !was && n ? giftSameInv(f.emp, n) : null;
+  return `<div class="sub" style="margin:6px 0 0">عهدته الآن ${s(p.c)}${to !== p.c ? `، وتصبح ${s(to)}` : ''}</div>`
+    + (x ? `<div class="note info" style="margin-top:8px">${I('info', 16)}<div>لديه فاتورة من العهدة بالمبلغ نفسه: «<span data-notr>${esc(x.desc)}</span>». إن كانت للعطية نفسها فاعتمدها كعطية من الفاتورة، حتى لا يُخصم المبلغ مرتين.<br><button class="lnk" onclick="giftToInv('${x.id}')">فتح الفاتورة</button></div></div>` : '');
+}
+function giftCuRef() { const el = $('#gftcu'); if (el && S.gft) el.innerHTML = giftCuHtml(S.gft); }
+const GIFT_DAYS = 60;
+function giftNear(d) { return String(d || '').slice(0, 10) >= addDays(S.data.today, -GIFT_DAYS); }
+function giftSameInv(emp, n) { return invList().find(x => x.emp === emp && x.amount === n && giftNear(x.ts) && giftInvOk(x)) || null; }
+/* عطية من العهدة بنفس مبلغ الفاتورة: اعتماد الفاتورة يخصمه مرة ثانية */
+function giftSameOf(x) { return x && x.kind === 'inv' && x.emp && x.paidBy === 'cash' && !isRet(x) ? rpArr((S.data || {}).empGifts).find(g => g.emp === x.emp && g.inv && !g.src && g.amount === x.amount && giftNear(g.date)) || null : null; }
+function giftInvOk(x) {
+  return BOOT.page === 'admin' && !S.preview && !!x && x.kind === 'inv' && !!x.emp && x.paidBy === 'cash' && (x.status === 'review' || x.status === 'ok') && !isRet(x) && !x.xfer && !x.agr && !x.task && x.cat !== 'sal' && !x.salEmp
+    && !(S.data.astInvs || {})[x.id] && !astAll().some(a => a.inv === x.id || a.logs.some(g => g.inv === x.id)) && !invList().some(v => v.retOf === x.id);
+}
+function giftToInv(id) { S.gft = null; ovClose(); openInvD(id); }
+function giftEditInv(inv) { const g = rpArr(S.data.empGifts).find(x => x.inv === inv); if (g) giftEdit(g.id); else toastErr('تعذّر تحميل العطايا، حدّث الصفحة'); }
+/* 202: «اعتمدها كعطية له» من تفاصيل فاتورة الموظف */
+function askGiftInv(id, type) {
+  const x = invList().find(v => v.id === id); if (!giftInvOk(x)) return toastErr('لا يمكن تسجيل هذه الفاتورة عطية');
+  if (!S.gfi || S.gfi.id !== id) S.gfi = {id: id, busy: false, err: '', type: /علاج|مستشف|[أا]سنان|دوا|[أا]دوي|عياد|صيدل/.test(x.desc + ' ' + x.vendor) ? 'med' : /ملابس|ثوب|ثياب|حذاء/.test(x.desc) ? 'cloth' : /جوال|هاتف/.test(x.desc) ? 'phone' : 'other'};
+  const f = S.gfi; if (type && !f.busy) f.type = type;
+  const c = (((S.data.inv || {}).parts || {})[x.emp] || {c: 0}).c, to = Math.round((c - x.amount) * 100) / 100, s = v => M(Math.abs(v), v < 0 ? '−' : '', 't'), rv = x.status === 'review', same = giftSameOf(x);
+  ovOpen(`<label class="shh" id="gfiform">عطية من فاتورته</label><div class="sub" style="margin:2px 0 4px"><span data-notr>${esc(giftWho(x.emp))}</span> · <span data-notr>${esc(x.desc)}</span> · ${M(x.amount, '', 't')}</div>
+    <div class="sub" style="margin:8px 0 -2px">النوع</div><div class="segc wr icat" role="group" aria-label="النوع">${GIFT_T.map(t => `<button class="${f.type === t[0] ? 'on' : ''}" aria-pressed="${f.type === t[0]}" ${f.busy ? 'disabled' : ''} onclick="askGiftInv('${id}','${t[0]}')">${t[1]}</button>`).join('')}</div>
+    <div class="sub" style="margin:10px 0 0">${rv ? `عهدته الآن ${s(c)}، وتصبح ${s(to)}` : `خُصمت من عهدته عند اعتمادها، ولا تُخصم مرة ثانية. عهدته ${s(c)}`}</div>
+    <div class="sub" style="margin:4px 0 0">تنتقل إلى «العطايا» بصورها، ${rv ? 'ولا تُحتسب' : 'وتخرج'} ${rv ? 'في' : 'من'} مصاريف ${x.pname ? `«${esc(x.pname)}»` : 'الشهر'}.${rv ? ' ويصله إشعار «اعتُمدت فاتورتك» المعتاد.' : ''}</div>
+    ${same ? `<div class="note bad" style="margin-top:8px">${I('triangle-alert', 16)}<div>سجّلت له عطية من عهدته بالمبلغ نفسه: «<span data-notr>${esc(same.what || giftTn(same.type))}</span>» بتاريخ ${dmy(same.date)}. إن كانت هي نفسها فاحذف إحداهما، حتى لا يُخصم المبلغ مرتين.</div></div>` : ''}
+    <div class="err" id="gfierr">${esc(f.err)}</div>
+    <div class="g21" style="margin-top:10px"><button class="btn2 cu" id="gfisv" ${f.busy ? 'disabled' : ''} onclick="giftInvSave()">${f.busy ? 'جاري الحفظ…' : I('check', 16, 2.5) + 'اعتمدها عطية'}</button><button class="btn2" ${f.busy ? 'disabled' : ''} onclick="S.gfi=null;openInvD('${id}')">إلغاء</button></div>`);
+}
+async function giftInvSave() {
+  const f = S.gfi; if (!f || f.busy) return; f.busy = true; f.err = ''; askGiftInv(f.id);
+  const open = () => S.gfi === f && !!document.getElementById('gfiform');
+  try {
+    const d = await callT(40000, 'apiEmpGift', BOOT.key, 'from_inv', {inv: f.id, type: f.type}, []);
+    S.data = d; S.armed = null; if (open()) ovClose(); S.gfi = null; renderAdmin();
+    if (d.__listFail) toast('تم الحفظ، لكن تعذّر تحديث القائمة', null, 'in'); else toast('اعتُمدت عطية، وانتقلت إلى «العطايا»');
+  } catch (e) { f.busy = false; f.err = String((e && e.message) || e); if (open()) askGiftInv(f.id); else toastErr(e); }
+}
+function giftDupHtml(x) { const g = x.status === 'review' ? giftSameOf(x) : null; return g ? `<div class="note bad" style="margin-top:8px">${I('triangle-alert', 16)}<div>سجّلت له عطية من عهدته بالمبلغ نفسه: «<span data-notr>${esc(g.what || giftTn(g.type))}</span>» بتاريخ ${dmy(g.date)}. إن كانت هذه فاتورتها فاعتمادها يخصم المبلغ مرتين.</div></div>` : ''; }
 function giftDraw() {
   const f = S.gft; if (!f) return; const e = empById(f.emp), busy = !!f.busy, dis = busy ? 'disabled' : '', arm = S.armed === 'gf_' + f.id;
-  ovOpen(`<label class="shh" id="gftform">${f.id ? 'تعديل العطية' : 'عطية جديدة'}</label><div class="sub" style="margin:2px 0 4px">${esc(e ? e.name : '')}</div>
+  ovOpen(`<label class="shh" id="gftform">${f.id ? 'تعديل العطية' : 'عطية جديدة'}</label>${f.pick ? astFld('الموظف', `<select id="gft_e" style="width:100%;min-width:0" aria-label="الموظف" ${dis} onchange="S.gft.emp=this.value;giftCuRef()"><option value="">اختر الموظف</option>${S.data.employees.map(v => `<option value="${v.id}" ${v.id === f.emp ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select>`) : `<div class="sub" style="margin:2px 0 4px" data-notr>${esc(e ? e.name : giftWho(f.emp))}</div>`}
     <div class="sub" style="margin:8px 0 -2px">النوع</div><div class="segc wr icat" role="group" aria-label="النوع">${GIFT_T.map(t => `<button class="${f.type === t[0] ? 'on' : ''}" aria-pressed="${f.type === t[0]}" ${dis} onclick="giftType('${t[0]}')">${t[1]}</button>`).join('')}</div>
     ${astFld(f.type === 'other' ? 'الوصف' : 'الوصف (اختياري)', `<input id="gft_w" style="width:100%;min-width:0" aria-label="الوصف" maxlength="160" ${dis} value="${esc(f.what)}" oninput="S.gft.what=this.value">`)}
-    ${astFld('المبلغ (اختياري)', `<input id="gft_a" style="width:100%;min-width:0" aria-label="المبلغ" inputmode="decimal" maxlength="14" ${dis} value="${esc(f.amount)}" oninput="S.gft.amount=this.value;amtPv(this.value,'apv_gft')">${amtPvHtml(f.amount, 'apv_gft')}`)}
+    ${astFld(f.pay === 'out' ? 'المبلغ' : 'المبلغ (اختياري)', `<input id="gft_a" style="width:100%;min-width:0" aria-label="المبلغ" inputmode="decimal" maxlength="14" ${dis} value="${esc(f.amount)}" oninput="S.gft.amount=this.value;amtPv(this.value,'apv_gft');giftCuRef()">${amtPvHtml(f.amount, 'apv_gft')}`)}
+    <div class="sub" style="margin:8px 0 -2px">من أين دُفعت؟</div>${f.src ? '<div class="sub" style="margin:8px 0 0">من عهدته، بالفاتورة التي أرسلها.</div>' : `<div class="segc wr icat" role="group" aria-label="من أين دُفعت؟">${[['me', 'مني مباشرة'], ['out', 'من عهدته']].map(o => `<button class="${f.pay === o[0] ? 'on' : ''}" aria-pressed="${f.pay === o[0]}" ${dis} onclick="giftPay('${o[0]}')">${o[1]}</button>`).join('')}</div>`}
+    <div id="gftcu">${giftCuHtml(f)}</div>
     ${astFld('التاريخ', `<input id="gft_d" type="date" style="width:100%;min-width:0" aria-label="التاريخ" max="${S.data.today}" ${dis} value="${esc(f.date)}" onchange="S.gft.date=this.value">`)}
     <div class="sub" style="margin:10px 0 0">الصور (اختياري، حتى ${GIFT_MAX})</div><div class="shots">${f.photos.map((x, i) => `<div class="shot">${phTile(x, 'صورة العطية')}${busy ? '' : `<button class="x" aria-label="حذف الصورة" onclick="giftRm(${i})">${I('x', 14, 2.5)}</button>`}</div>`).join('')}${f.photos.length < GIFT_MAX && !busy ? `<label class="madd">${I('camera', 20)}تصوير أو اختيار<input id="gft_f" type="file" accept="${ACC_IMG}" multiple style="display:none" onchange="giftPick(this)"></label>` : ''}</div>
     ${f.id && f.photos.length ? '<div class="phtip">الصورة التي تحذفها تُحذف نهائياً بعد الحفظ.</div>' : ''}
     <div class="err" id="gfterr">${esc(f.err || '')}</div>
     <div class="g21" style="margin-top:10px"><button class="btn2 cu" id="gftsv" ${busy || f.picking ? 'disabled' : ''} onclick="giftSave()">${busy ? 'جاري الحفظ…' : f.picking ? 'جاري تجهيز الصور…' : 'حفظ'}</button><button class="btn2" ${dis} onclick="S.gft=null;ovClose()">إلغاء</button></div>
-    ${f.id ? `<button class="btn2 rd ${arm ? 'arm' : ''}" style="width:100%;margin-top:8px" ${dis} onclick="giftDel()">${arm ? 'تأكيد الحذف النهائي' : 'حذف العطية'}</button>` : ''}`);
+    ${f.id ? `<button class="btn2 rd ${arm ? 'arm' : ''}" style="width:100%;margin-top:8px" ${dis} onclick="giftDel()">${arm ? 'تأكيد الحذف النهائي' : 'حذف العطية'}</button>${arm && f.was ? `<div class="sub" style="margin:6px 0 0;text-align:center">${f.src === 'review' ? 'تعود فاتورة تنتظر اعتمادك بمبلغها الأصلي، مع أن الموظف وصله أنها اعتُمدت' : f.src ? 'تعود فاتورة معتمدة بمبلغها الأصلي' : 'يعود المبلغ إلى عهدته'}</div>` : ''}` : ''}`);
 }
 function giftType(t) { const f = S.gft; if (!f || f.busy) return; f.type = t; f.err = ''; giftDraw(); }
+function giftPay(v) { const f = S.gft; if (!f || f.busy || f.src) return; f.pay = v; f.err = ''; giftDraw(); }
 function giftRm(i) { const f = S.gft; if (!f || f.busy) return; f.photos.splice(i, 1); giftDraw(); }
 async function giftPick(input) {
   const files = Array.from(input.files || []); input.value = ''; const f = S.gft; if (!files.length || !f || f.busy) return;
@@ -3202,17 +3255,19 @@ async function giftSend(f, op, a, msg, n) {
 function giftSave() {
   const f = S.gft; if (!f || f.busy || f.picking) return;
   const err = m => { f.err = m; const el = $('#gfterr'); if (el) el.textContent = m; }, t = String(f.amount).trim();
+  if (!f.emp) return err('اختر الموظف');
   if (f.type === 'other' && !f.what.trim()) return err('اكتب الوصف');
-  if (t) { const n = API.parseAmt(t); if (!(n > 0) || n > 1000000) return err('اكتب المبلغ بالأرقام أو اتركه فارغاً'); }
+  if (!t && f.pay === 'out') return err('اكتب المبلغ، لأنها دُفعت من العهدة');
+  if (t) { const n = API.parseAmt(t); if (!(n > 0) || n > 1000000) return err(f.pay === 'out' ? 'اكتب المبلغ بالأرقام' : 'اكتب المبلغ بالأرقام أو اتركه فارغاً'); }
   if (!f.date) return err('اختر التاريخ');
   if (f.date > S.data.today) return err('التاريخ في المستقبل');
   if (f.id && giftSig(f) === f.sig0) { S.gft = null; ovClose(); return toast('لم يتغيّر شيء'); }
-  giftSend(f, f.id ? 'upd' : 'add', {id: f.id, emp: f.emp, type: f.type, what: f.what, amount: t, date: f.date}, f.id ? 'تم حفظ التعديل' : 'تمت إضافة العطية', f.photos.filter(x => x.d).length);
+  giftSend(f, f.id ? 'upd' : 'add', {id: f.id, emp: f.emp, pay: f.pay, type: f.type, what: f.what, amount: t, date: f.date}, f.id ? 'تم حفظ التعديل' : 'تمت إضافة العطية', f.photos.filter(x => x.d).length);
 }
 function giftDel() {
   const f = S.gft; if (!f || f.busy || !f.id) return;
   if (S.armed !== 'gf_' + f.id) { S.armed = 'gf_' + f.id; giftDraw(); return; }
-  giftSend(f, 'del', {id: f.id}, 'حُذفت العطية', 0);
+  giftSend(f, 'del', {id: f.id}, f.src ? 'حُذفت العطية، وعادت فاتورة' : f.was ? 'حُذفت العطية، وعاد المبلغ إلى عهدته' : 'حُذفت العطية', 0);
 }
 
 function bonusTable(m) {
@@ -3458,14 +3513,14 @@ function wBadge(x) {
 }
 
 function invSt(x, emp) {
-  if (x.kind === 'give') return ['', x.paidBy === 'own' ? (emp ? 'أُعيدت إليك' : 'سداد') : x.paidBy === 'ret' ? (emp ? 'أعدته للمدير' : 'إعادة المتبقي') : (emp ? 'استلمت عهدة' : 'عهدة')];
+  if (x.kind === 'give') return ['', x.paidBy === 'own' ? (emp ? 'أُعيدت إليك' : 'سداد') : x.paidBy === 'ret' ? (emp ? 'أعدته للمدير' : 'إعادة المتبقي') : x.paidBy === 'out' ? (emp ? 'من العهدة' : 'عطية') /* 202 */ : (emp ? 'استلمت عهدة' : 'عهدة')];
   if (x.status === 'review') return ['a', emp ? 'تنتظر' : 'تنتظر اعتمادك'];
   if (x.status === 'returned') return ['late', 'مرتجعة'];
   return ['', 'معتمدة'];
 }
 function invPhotosHtml(x, admin) {
   if (!x.nph) return '';
-  const lb = x.kind === 'give' ? 'إيصال التحويل' : 'صورة الفاتورة'; /* 179 */
+  const lb = x.kind === 'give' && x.paidBy !== 'out' ? 'إيصال التحويل' : 'صورة الفاتورة'; /* 179 */
   if (!S.iopen[x.id]) return `<button class="mbtn" onclick="openInvPh('${x.id}', ${admin})">${I('image', 15)}${lb}${x.nph > 1 ? ' (' + x.nph + ')' : ''}</button>`;
   return `<div class="pgrid">${x.photos.map(f => S.ic[f] && S.ic[f] !== 'loading' ? (isPdfPath(f) ? pdfLink(S.ic[f], f) : `<img src="${S.ic[f]}" alt="${lb}" onclick="viewInvImg('${f}')">`) : '<div class="pph">جاري التحميل…</div>').join('')}</div>`;
 }
@@ -3590,11 +3645,12 @@ function finCtx() {
 function pickProj(cur, list) { const ok = id => id && list.some(p => p.id === id); return ok(cur) ? cur : ok(lsGet('tf_proj')) ? lsGet('tf_proj') : ((list[0] || {}).id || ''); }
 function shortName(n) { const w = String(n || '').trim().split(/\s+/); return /^(ابو|أبو|ام|أم|بن)$/.test(w[0]) && w[1] ? w[0] + ' ' + w[1] : w[0]; }
 function projName(k) { if (!k) return 'بدون مشروع'; const p = (S.data.projects || []).find(x => x.id === k); return p ? p.name : 'مشروع محذوف'; }
-function openFinProj(k) { Object.assign(S.fx, {proj: k, emp: '', rv: false, card: false, exp: false, all: false}); S.armed = null; renderFin(); toTop(); }
-function openFinCard() { Object.assign(S.fx, {card: true, rv: false, exp: false, emp: '', proj: null, all: false}); S.armed = null; renderFin(); toTop(); }
-function openFinRv() { Object.assign(S.fx, {rv: true, card: false, exp: false, emp: '', proj: null}); S.armed = null; renderFin(); toTop(); }
-function openFinExp() { Object.assign(S.fx, {exp: true, rv: false, card: false, emp: '', proj: null}); S.armed = null; renderFin(); toTop(); } /* 157 */
-function finBack() { Object.assign(S.fx, {emp: '', proj: null, rv: false, card: false, exp: false, all: false, pm: '', cm: false, rt: false}); S.form = null; S.armed = null; renderFin(); toTop(); }
+function openFinProj(k) { Object.assign(S.fx, {proj: k, emp: '', rv: false, card: false, exp: false, gift: false, all: false}); S.armed = null; renderFin(); toTop(); }
+function openFinCard() { Object.assign(S.fx, {card: true, rv: false, exp: false, gift: false, emp: '', proj: null, all: false}); S.armed = null; renderFin(); toTop(); }
+function openFinRv() { Object.assign(S.fx, {rv: true, card: false, exp: false, gift: false, emp: '', proj: null}); S.armed = null; renderFin(); toTop(); }
+function openFinExp() { Object.assign(S.fx, {exp: true, gift: false, rv: false, card: false, emp: '', proj: null}); S.armed = null; renderFin(); toTop(); } /* 157 */
+function openFinGift(id) { Object.assign(S.fx, {gift: true, gfe: id || '', exp: false, rv: false, card: false, emp: '', proj: null}); S.armed = null; renderFin(); toTop(); } /* 202: gfe = عطايا موظف واحد */
+function finBack() { Object.assign(S.fx, {emp: '', proj: null, rv: false, card: false, exp: false, gift: false, all: false, pm: '', cm: false, rt: false}); S.form = null; S.armed = null; renderFin(); toTop(); }
 function finBackBtn() { return `<button class="back" onclick="finBack()">${I('arrow-right', 17)}المالية</button>`; }
 
 function renderFin() {
@@ -3602,8 +3658,9 @@ function renderFin() {
   if (S.view === 'team') return renderTeam();
   const c = finCtx(), d = c.d;
   const fb = $('#fab'); fb.innerHTML = I('plus', 26, 2.5); fb.classList.remove('hide'); fb.setAttribute('aria-label', 'إضافة فاتورة');
-  fb.classList.toggle('hide', !!(S.fx.rv || S.fx.card || S.fx.exp || (S.fx.proj !== null && S.fx.proj !== undefined)));
+  fb.classList.toggle('hide', !!(S.fx.rv || S.fx.card || S.fx.exp || S.fx.gift || (S.fx.proj !== null && S.fx.proj !== undefined)));
   if (S.fx.exp) return renderFinExp(c); /* 157 */
+  if (S.fx.gift) return renderFinGift(c); /* 202 */
   if (S.fx.rv) return renderFinRv(c);
   if (S.fx.card) return renderFinCard(c);
   if (S.fx.proj !== null && S.fx.proj !== undefined) return renderFinProj(c, S.fx.proj);
@@ -3619,12 +3676,15 @@ function renderFin() {
   const rvW = invWaitTxt(rv), rvSum = rvW.a, desk = isDesk(); /* 190 */
   /* الإصدار 197: «تنتظر اعتمادك» مربع لما فيها فواتير وسطر هادي لما تكون صفر، ومصاريف الشهر ومشتريات البطاقات صفين تحت بعض مثل صفوف ملف الموظف */
   const fxRow = (c, ic, k, sub, v, on) => `<button class="tbr ${c}" onclick="${on}"><span class="ic">${I(ic, 16)}</span><span class="k">${k}<small class="tbs">${sub}</small></span><span class="v">${v}</span><span class="ch">${I('chevron-left', 16)}</span></button>`;
-  let h = `<div class="pg pg-fin"><div class="pside">${rv.length ? `<div class="fxs one fft"><button class="due tap" onclick="openFinRv()"><b>تنتظر اعتمادك</b>${M(rvSum)}<small>${invCntTxt(rv, n => cnt(n, 'فاتورة واحدة', 'فاتورتين', 'فواتير', 'فاتورة'))}</small><span class="chv">${I('chevron-left', 14)}</span></button></div>` : `<div class="zln fft">${I('check', 16, 2.4)}<span><b>لا فواتير تنتظر اعتمادك</b></span></div>`}
-    <div class="tbl2 fxrw">${fxRow('fxexp', 'receipt', `مصاريف ${esc(d.month)}`, okM.length ? invCntTxt(okM, n => cnt(n, 'فاتورة واحدة', 'فاتورتين', 'فواتير', 'فاتورة')) : 'لا توجد فواتير', M(exp), 'openFinExp()')}${cdAll.length ? fxRow('cdb', 'credit-card', 'مشتريات البطاقات', cdUn ? cdUn + ' بانتظار المطابقة' : 'كلها مطابقة', '', 'openFinCard()') : ''}</div>`;
+  let h = `<div class="pg pg-fin"><div class="pside">${rv.length ? `<div class="fxs one fft"><button class="due tap" onclick="openFinRv()"><b>تنتظر اعتمادك</b>${M(rvSum)}<small>${invCntTxt(rv, n => cnt(n, 'فاتورة واحدة', 'فاتورتين', 'فواتير', 'فاتورة'))}</small><span class="chv">${I('chevron-left', 14)}</span></button></div>` : `<div class="zln fft">${I('check', 16, 2.4)}<span><b>لا فواتير تنتظر اعتمادك</b></span></div>`}`;
+  /* الإصدار 202: صفوف مصاريف الشهر والبطاقات والعطايا في تبويب «الملخص» (قراري: ما أبيها فوق كل مرة)، وعلى الكمبيوتر تبقى جنب الفواتير */
+  const gOk = Array.isArray(d.empGifts), gM = rpArr(d.empGifts).filter(g => g.date.slice(0, 7) === c.mk), gS = giftSum(gM);
+  const sumH = () => `<div class="tbl2 fxrw">${fxRow('fxexp', 'receipt', `مصاريف ${esc(d.month)}`, okM.length ? invCntTxt(okM, n => cnt(n, 'فاتورة واحدة', 'فاتورتين', 'فواتير', 'فاتورة')) : 'لا توجد فواتير', M(exp), 'openFinExp()')}${cdAll.length ? fxRow('cdb', 'credit-card', 'مشتريات البطاقات', cdUn ? cdUn + ' بانتظار المطابقة' : 'كلها مطابقة', '', 'openFinCard()') : ''}${fxRow('gfb', 'gift', 'العطايا', !gOk ? 'تعذّر التحميل' : gM.length ? giftN(gM.length) + ' هذا الشهر' : 'لا توجد هذا الشهر', gS ? M(gS) : '', 'openFinGift()')}</div>`;
+  if (desk) h += sumH();
   /* الإصدار 106: مشتريات بطاقتي، للمطابقة مع كشف البنك (من 132 داخل بطاقة المصاريف فوق) */
   const nAct = (d.projects || []).filter(p => !p.archived).length;
   /* الإصدار 97: «الفواتير | المشاريع». الفواتير أول، من الأحدث، بفلتر المشروع والموظف والحالة */
-  const seg = !desk && S.fx.seg === 'p' ? 'p' : 'i';
+  const seg = !desk && ['p', 's'].includes(S.fx.seg) ? S.fx.seg : 'i';
   const projH = () => {
     const act = (d.projects || []).filter(p => !p.archived);
     if (S.fx.ord && act.length > 1) {
@@ -3642,7 +3702,7 @@ function renderFin() {
   };
   if (desk) h += `<div class="fpj"><div class="lhd"><div class="lab">${I('folder', 14)}المشاريع<span class="lct">${nAct}</span></div><div class="ltools">${nAct > 1 && !S.fx.ord ? `<button class="ordb" onclick="S.fx.ord=true;renderFin()">${I('list-checks', 16)}رتّب</button>` : ''}</div></div>${projH()}</div>`;
   h += '</div><div class="pmain">';
-  h += `<div class="fseg"><div class="segc"><button class="${seg === 'i' ? 'on' : ''}" onclick="S.fx.seg='i';S.fx.ord=false;S.fx.all=false;S.armed=null;renderFin()">الفواتير</button><button class="${seg === 'p' ? 'on' : ''}" onclick="S.fx.seg='p';S.armed=null;renderFin()">المشاريع</button></div>${seg === 'p' && nAct > 1 && !S.fx.ord ? `<button class="ordb" onclick="S.fx.ord=true;renderFin()">${I('list-checks', 16)}رتّب</button>` : ''}</div>`;
+  h += `<div class="fseg"><div class="segc"><button class="${seg === 'i' ? 'on' : ''}" onclick="S.fx.seg='i';S.fx.ord=false;S.fx.all=false;S.armed=null;renderFin()">الفواتير</button><button class="${seg === 'p' ? 'on' : ''}" onclick="S.fx.seg='p';S.armed=null;renderFin()">المشاريع</button><button class="${seg === 's' ? 'on' : ''}" onclick="S.fx.seg='s';S.fx.ord=false;S.armed=null;renderFin()">الملخص</button></div>${seg === 'p' && nAct > 1 && !S.fx.ord ? `<button class="ordb" onclick="S.fx.ord=true;renderFin()">${I('list-checks', 16)}رتّب</button>` : ''}</div>`;
   if (seg === 'i') {
     const fp = S.fx.fp || '', fe = S.fx.fe || '', fs = S.fx.fs || '';
     const all = c.items.filter(x => x.kind === 'inv');
@@ -3655,7 +3715,7 @@ function renderFin() {
     h += `<div class="sub fvn">${L.length ? invCntTxt(L, n => cnt(n, 'فاتورة واحدة', 'فاتورتين', 'فواتير', 'فاتورة')) + ' · ' + M(Math.round(L.reduce((a, x) => a + x.amount, 0) * 100) / 100, '', 't') : ''}</div>`;
     /* مع فلتر مشروع أو موظف: الاسم ظاهر في الفلتر، فلا يتكرر في كل سطر */
     h += L.length ? `<div class="fvl">${invDaysHtml(L, !fe, !!fp, 12, 'كلها')}</div>` : emptyHtml('receipt', fp || fe || fs ? 'لا توجد فواتير بهذا الفلتر' : 'لا توجد فواتير بعد');
-  } else h += projH();
+  } else h += seg === 's' ? sumH() : projH();
   $('#view').innerHTML = h + '</div></div>';
 }
 
@@ -3777,6 +3837,19 @@ function renderFinExp(c) {
     <div class="tbh2">المصاريف الشهرية</div><div class="tbl2 fxml">${ks.map(k => `<div class="tbr"><span class="ic">${I('calendar', 16)}</span><span class="k">${ml(k)}${k === c.mk ? '<small class="fxcm">الشهر الحالي</small>' : ''}</span><span class="v">${M(m[k].s)} <span class="lv">· ${cn(m[k].n)}</span></span></div>`).join('')}</div>
     <div class="sub" style="margin:10px 4px 0">تُحتسب الفواتير المعتمدة فقط، ويُحدَّد الشهر بتاريخ رفع الفاتورة.</div>`);
 }
+/* الإصدار 202: «العطايا» لكل الموظفين: مجموع الشهر والسنة، وحسب الموظف (يفتح عطاياه)، والسجل. مجموعها لحالها، برا مصاريف الشهر والمشاريع */
+function renderFinGift(c) {
+  const l = rpArr(c.d.empGifts), ok = Array.isArray(c.d.empGifts), y = c.mk.slice(0, 4), id = S.fx.gfe;
+  if (id) return $('#view').innerHTML = `<button class="back" onclick="openFinGift()">${I('arrow-right', 17)}العطايا</button>` + giftHtml({id: id}, `<span data-notr>${esc(giftWho(id))}</span>`);
+  const lm = l.filter(g => g.date.slice(0, 7) === c.mk), ly = l.filter(g => g.date.slice(0, 4) === y), no = l.filter(g => g.amount == null).length, by = {};
+  l.forEach(g => (by[g.emp] = by[g.emp] || []).push(g));
+  const es = Object.keys(by).sort((a, b) => giftSum(by[b]) - giftSum(by[a]) || by[b].length - by[a].length), tr = (k, x) => `<div class="tbr"><span class="k">${k}<small class="fxcm">${x.length ? giftN(x.length) : 'لا توجد'}</small></span><span class="v">${M(giftSum(x), '', 't')}</span></div>`;
+  $('#view').innerHTML = finBackBtn() + '<h2>العطايا</h2>' + (!ok ? emptyHtml('gift', 'تعذّر تحميل العطايا، حدّث الصفحة') : `<div class="rhint" style="margin:0 0 12px">${I('lock', 13)}تظهر لك فقط، ولا تدخل في الرواتب ولا المصاريف</div>
+    <button class="btn2 cu qbig" style="width:100%" onclick="giftNew('')">${I('plus', 17)}إضافة عطية</button>${!l.length ? emptyHtml('gift', 'لا توجد عطايا بعد') : `
+    <div class="tbl2 fxml" style="margin-top:12px">${tr(ymName(c.mk), lm)}${tr('في ' + y, ly)}</div>
+    <div class="tbh2">حسب الموظف</div><div class="tbl2 fxml">${es.map(k => `<button class="tbr" onclick="openFinGift('${k}')"><span class="k" data-notr>${esc(giftWho(k))}</span><span class="v">${M(giftSum(by[k]), '', 't')} <span class="lv">· ${giftN(by[k].length)}</span></span><span class="ch">${I('chevron-left', 16)}</span></button>`).join('')}</div>
+    <div class="tbh2">السجل (${l.length})</div>${giftLog(l, true)}${no ? `<div class="sub" style="margin:10px 4px 0">${giftN(no)} بدون مبلغ، لا تدخل في المجموع.</div>` : ''}`}`);
+}
 function renderFinRv(c) {
   const rv = c.items.filter(x => x.kind === 'inv' && x.status === 'review');
   $('#view').innerHTML = finBackBtn() + `<div class="fxh"><h2>تنتظر اعتمادك</h2><span>${rv.length || ''}</span></div>`
@@ -3786,7 +3859,8 @@ function renderFinRv(c) {
 /* الإصدار 99: الحركات مجمّعة حسب اليوم، فالسطر فيه الوقت بس والتاريخ في عنوان المجموعة */
 function finLedger(c, e) {
   const L = [], mine = c.items.filter(x => x.emp === e.id);
-  mine.filter(x => x.kind === 'give').forEach(x => L.push({ts: x.ts, k: 'c', dc: x.paidBy === 'own' ? 0 : x.paidBy === 'ret' ? -x.amount : x.amount, h: `<div class="str"><span><b style="font-weight:600">${x.paidBy === 'own' ? 'سدّدت له' : x.paidBy === 'ret' ? 'إعادة من العهدة' : 'سلّمته عهدة'}</b>${x.desc && !['عهدة', 'سداد', 'رجّع الباقي', 'إعادة المتبقي'].includes(x.desc) ? ' · ' + esc(x.desc) : ''}<div class="tm">${t12(x.ts)}${x.method ? ' · ' + esc(x.method) : ''}%%B%%</div></span>
+  mine.filter(x => x.kind === 'give' && x.paidBy === 'out').forEach(x => L.push({ts: x.ts, k: 'c', dc: -x.amount, h: `<button class="strb" onclick="giftEditInv('${x.id}')"><div class="str"><span><b style="font-weight:600">عطية · <span data-notr>${esc(x.desc)}</span></b><div class="tm">من عهدته%%B%%</div></span><b class="iva">${M(x.amount, '−', 'neg')} ‹</b></div></button>`})); /* 202 */
+  mine.filter(x => x.kind === 'give' && x.paidBy !== 'out').forEach(x => L.push({ts: x.ts, k: 'c', dc: x.paidBy === 'own' ? 0 : x.paidBy === 'ret' ? -x.amount : x.amount, h: `<div class="str"><span><b style="font-weight:600">${x.paidBy === 'own' ? 'سدّدت له' : x.paidBy === 'ret' ? 'إعادة من العهدة' : 'سلّمته عهدة'}</b>${x.desc && !['عهدة', 'سداد', 'رجّع الباقي', 'إعادة المتبقي'].includes(x.desc) ? ' · ' + esc(x.desc) : ''}<div class="tm">${t12(x.ts)}${x.method ? ' · ' + esc(x.method) : ''}%%B%%</div></span>
       <span style="display:flex;align-items:center;gap:4px">${x.nph ? `<button class="ivph ${S.iopen[x.id] ? 'on' : ''}" onclick="openInvPh('${x.id}', true)" aria-label="إيصال التحويل${x.nph > 1 ? ' (' + x.nph + ')' : ''}" aria-expanded="${!!S.iopen[x.id]}">${I('image', 16)}${x.nph > 1 ? `<small>${x.nph}</small>` : ''}</button>` : ''}<b class="iva ${x.paidBy === 'ret' ? 'r' : 'g'}">${M(x.amount, x.paidBy === 'ret' ? '−' : '+', x.paidBy === 'ret' ? 'neg' : 'pos')}</b><button class="ed" onclick="askGiveEdit('${x.id}')" aria-label="تعديل">${I('pencil', 16)}</button></span></div>${S.iopen[x.id] && x.nph ? invPhotosHtml(x, true) : ''}`})); /* 179 */
   mine.filter(x => x.kind === 'inv' && x.status === 'ok').forEach(x => {
     const fromC = (x.paidBy || 'cash') === 'cash', rt = isRet(x); /* 190: المرتجع الكاش يرجع للعهدة */
@@ -3812,7 +3886,7 @@ function renderFinEmp(c, id, mode) {
   if (!sal && rt.length) h += `<button class="dtog" style="padding:6px 2px 10px;color:var(--red)" onclick="S.fx.rt=!S.fx.rt;S.armed=null;renderFin()" aria-expanded="${!!S.fx.rt}">فواتير مرتجعة لديه (${rt.length}) · ${rt.reduce((a, x) => a + x.amount, 0).toLocaleString('en-US')}${S.fx.rt ? ' · إخفاء' : ''}</button>` + (S.fx.rt ? `<div class="sub" style="margin:0 2px 8px">أعدتها له ولم يصحّحها. لا تُحتسب في العهدة ولا المصاريف. الحذف نهائي.</div>` + rt.map(x => invRowHtml(x, false)).join('') + '<div style="height:12px"></div>' : '');
   if (sal) h += salAdminHtml(e, f);
   if (!sal) h += `<div class="card"><div class="fxb">
-      <div><b>${p.c < 0 ? 'صرف أكثر من عهدته' : 'معه عهدة'}</b>${M(Math.abs(p.c), p.c < 0 ? '−' : '', p.c < 0 ? 'neg' : '')}<small>سلّمته ${M(p.g || 0, '', 't')}${p.rt ? ' · أعاد ' + M(p.rt, '', 't') : ''} · صرف ${M(p.cash || 0, '', 't')}${p.rf ? ' · مرتجعات ' + M(p.rf, '', 't') : ''}</small></div>
+      <div><b>${p.c < 0 ? 'صرف أكثر من عهدته' : 'معه عهدة'}</b>${M(Math.abs(p.c), p.c < 0 ? '−' : '', p.c < 0 ? 'neg' : '')}<small>سلّمته ${M(p.g || 0, '', 't')}${p.rt ? ' · أعاد ' + M(p.rt, '', 't') : ''} · صرف ${M(p.cash || 0, '', 't')}${p.gf ? ' · عطايا ' + M(p.gf, '', 't') : ''}${p.rf ? ' · مرتجعات ' + M(p.rf, '', 't') : ''}</small></div>
       <div><b>له لديك من حسابه الخاص</b>${M(p.o || 0, '', p.o > 0 ? 'neg' : '')}${p.o > 0 ? `<button class="lnk" onclick="askSdad('${id}', ${p.o})">${I('check', 14, 2.5)} سدّدته</button>` : ''}</div></div></div>`;
   /* الإصدار 80: فلتر الحركات (الكل · العهدة · الراتب)، و«العهدة» فيها الرصيد بعد كل حركة */
   const lf = ['c', 's'].includes(S.fx.lf) ? S.fx.lf : 'all', LA = finLedger(c, e);
@@ -3820,7 +3894,7 @@ function renderFinEmp(c, id, mode) {
   LA.slice().reverse().forEach(x => { if (x.k === 'c' && x.dc) { bal = Math.round((bal + x.dc) * 100) / 100; x.bal = bal; } });
   if (Math.abs(bal - (p.c || 0)) > 0.01) bOk = false;
   /* الإصدار 82: «العهدة» فيها بس اللي يغيّر العهدة (عطيته، رجّع، فواتير العهدة). فواتير «أنا» و«من جيبه» والسداد تطلع في «الكل» */
-  const L = LA.filter(x => lf === 'all' || (x.k === lf && (lf !== 'c' || x.dc))).map(x => ({ts: x.ts, h: x.h.replace('%%B%%', lf === 'c' && bOk && x.bal !== undefined ? `<span class="rb">معه بعدها ${M(x.bal, x.bal < 0 ? '−' : '', 't')}</span>` : '')}));
+  const L = LA.filter(x => lf === 'all' || (x.k === lf && (lf !== 'c' || x.dc))).map(x => ({ts: x.ts, h: x.h.replace('%%B%%', lf === 'c' && bOk && x.bal !== undefined ? `<span class="rb">معه بعدها ${M(Math.abs(x.bal), x.bal < 0 ? '−' : '', 't')}</span>` : '')}));
   const lgT = lf === 'c' ? 'حركات العهدة' : lf === 's' ? 'حركات الراتب' : 'كل حركاته', h0 = h;
   if (!sal) h += `<div class="sech">${lgT}<span>${L.length}</span></div>`;
   else h = '';
@@ -4254,7 +4328,11 @@ function salInvNote(x) {
   const e = empById(x.salEmp), nm = salName(x.salEmp) || 'موظف محذوف', left = e && e.sal ? e.sal.left : null;
   return `<div class="note info" style="margin-top:10px">${I('wallet', 16)}<div><b>راتب ${esc(nm)}</b><br>${x.status === 'ok' ? 'احتُسبت دفعة من راتبه، وتظهر في صفحة راتبه.' : 'عند اعتمادها تُحتسب دفعة من راتبه' + (left != null ? '، والمتبقي له الآن ' + M(left, '', 't') : '') + '.'}</div></div>`;
 }
-async function invApprove(id) {
+async function invApprove(id, sure) {
+  const dg = sure ? null : giftSameOf((((S.data || {}).inv || {}).items || []).find(v => v.id === id)); /* 202: عطية من عهدته بنفس المبلغ */
+  if (dg) return ovOpen(`<label class="shh">المبلغ نفسه مسجّل عطية</label>
+    <div class="sub" style="margin:2px 0 12px">سجّلت له عطية من عهدته: «<span data-notr>${esc(dg.what || giftTn(dg.type))}</span>» · ${M(dg.amount, '', 't')} · ${dmy(dg.date)}. إن كانت هذه فاتورتها فلا تعتمدها، لأن المبلغ سيُخصم من عهدته مرتين.</div>
+    <button class="btn2 cu" style="width:100%" onclick="ovClose();invApprove('${id}',true)">اعتمدها، فهي فاتورة أخرى</button><button class="btn2" style="width:100%;margin-top:8px" onclick="ovClose();askInvReturn('${id}')">أعدها له</button><button class="btn2" style="width:100%;margin-top:8px" onclick="ovClose()">إلغاء</button>`);
   const x = (((S.data || {}).inv || {}).items || []).find(v => v.id === id), sal = x && x.cat === 'sal' && x.salEmp ? salName(x.salEmp) : '';
   try { S.data = await call('apiInvApprove', BOOT.key, id); renderAdmin(); toast(sal ? 'تم الاعتماد واحتُسبت دفعة من راتب ' + sal : 'تم الاعتماد'); }
   catch (e) { toastErr(e); }
@@ -4496,7 +4574,7 @@ function openInvD(id) {
     <div class="sub">${esc(e ? e.name : 'أنت')} · ${esc(x.pname || 'عام')}${x.vendor ? ' · ' + esc(x.vendor) : ''} · ${dmyt(x.ts)}</div>${xferBox(x)}${agrInvBox(x)}${retBoxD(x)}
     ${x.warrantyUntil ? `<div class="sub" style="margin-top:4px">ضمان حتى ${dmy(x.warrantyUntil)} · ${wLeft(x.warrantyUntil, d.today)[1]}</div>` : ''}
     ${x.taskDeleted ? `<div class="note info" style="margin-top:8px">${I('info', 16)}<div>كانت فاتورة عمل «${esc(x.desc)}»، والعمل حُذف. الفاتورة وسجلّها باقيان.</div></div>` : ''}
-    ${x.status === 'review' && x.kind === 'inv' ? `<div class="grid2" style="margin-top:10px">${invRvBtns(x, true)}</div>` : ''}
+    ${x.status === 'review' && x.kind === 'inv' ? `<div class="grid2" style="margin-top:10px">${invRvBtns(x, true)}</div>${giftInvOk(x) ? `<button class="btn2" style="width:100%;margin-top:8px" onclick="askGiftInv('${id}')">${I('gift', 17)}اعتمدها كعطية له</button>` : ''}${giftDupHtml(x)}` : ''}
     <div class="pgrid" id="ivdph">${x.photos.map(f => `<div class="pph" data-f="${esc(f)}">جاري التحميل…</div>`).join('')}</div>
     ${isRet(x) ? `<div class="sub" style="margin:6px 0">${esc(retWay(x, true))} · ${esc(invCatL(x) || 'بدون بند')}</div><div class="sub" style="margin:-2px 0 8px">المرتجع لا يُعدَّل. إذا كان غير صحيح احذفه وسجّله من جديد.</div>` : `
     ${x.kind !== 'inv' ? '' : x.xfer ? `<div class="sub" style="margin:6px 0">دفعتها من ${esc(cardLbl(x, true))}</div>` : retHas(x) ? `<div class="sub" style="margin:6px 0">${esc(payTxt(x))} · لا تتغير وعليها مرتجع</div>` : payChips(x, x.paidBy || 'cash', x.bank || '', (by, bk) => `setPaidBy('${id}','${by}',true,'${bk}')`, true)}
@@ -4504,6 +4582,7 @@ function openInvD(id) {
     ${x.status === 'ok' && x.kind === 'inv' && !x.xfer ? '<div class="g2b">' : ''}${x.status === 'ok' && x.kind === 'inv' && !x.xfer ? `<button class="btn2" onclick="askInvFix('${id}')">${I('pencil', 15)}تصحيح المبلغ</button>` : ''}
     <button class="btn2" onclick="askWarranty('${id}')">${x.warrantyUntil ? 'تعديل الضمان' : 'إضافة ضمان'}</button>${x.status === 'ok' && x.kind === 'inv' && !x.xfer ? '</div>' : ''}
     ${retCanAdmin(x) ? `<button class="btn2" onclick="askRetAdd('${id}')">${I('rotate-ccw', 15)}تسجيل مرتجع</button>` : ''}
+    ${x.status === 'ok' && giftInvOk(x) ? `<button class="btn2" onclick="askGiftInv('${id}')">${I('gift', 17)}انقلها إلى العطايا</button>` : ''}
     ${astInvBtn(x)}`}
     ${x.xfer ? '<div class="sub xfn">لتعديل المبلغ أو الحذف: «عرض الحوالة كاملة».</div>' : `<button class="btn2 rd" id="ivddel" onclick="delInvD('${id}')">${isRet(x) ? 'حذف المرتجع' : 'حذف الفاتورة'}</button>`}
     <button class="clsb" onclick="ovClose()">إغلاق</button></div>`);
@@ -5888,10 +5967,10 @@ function empInvHtml(d, isPreview) {
   const adm = BOOT.page === 'admin';
   const pw = x => x.kind !== 'inv' ? '' : isRet(x) ? ' · <span class="pwd g">' + esc(retWay(x, false)) + '</span>' : x.paidBy === 'card' ? ' · <span class="pwd c">الدفع: ' + esc(cardLbl(x, false)) + '</span>' : x.paidBy === 'own' ? ' · <span class="pwd o">الدفع: من حسابي الخاص</span>' : '';
   const row = x => {
-    const st = invSt(x, true), give = x.kind === 'give', op = !!S.iopen[x.id];
-    const pb = x.nph ? `<button class="ivph ${op ? 'on' : ''}" onclick="openInvPh('${x.id}', ${adm})" aria-label="${give ? 'إيصال التحويل' : 'صورة الفاتورة'}${x.nph > 1 ? ' (' + x.nph + ')' : ''}" aria-expanded="${op}">${I('image', 16)}${x.nph > 1 ? `<small>${x.nph}</small>` : ''}</button>` : '';
-    return `<div class="ivr iv2"><div class="th"><span class="tt">${esc(x.desc)}</span><b class="iva ${give ? (x.paidBy === 'ret' ? 'r' : 'g') : isRet(x) ? 'g' : ''}">${isRet(x) ? retAmt(x) : M(x.amount, give ? (x.paidBy === 'ret' ? '−' : '+') : '')}</b>${pb}</div>
-      <div class="tm">${give ? (x.method ? esc(x.method) + ' · ' : '') : esc(x.pname || 'عام') + ' · ' + (invCatL(x) ? esc(invCatL(x)) + ' · ' : '')}${t12(x.ts)} · <span class="badge ${st[0]}">${st[1]}</span>${x.warrantyUntil ? ' · ضمان حتى ' + dmy(x.warrantyUntil) : ''}${pw(x)}</div>${invFixTag(x)}
+    const st = invSt(x, true), give = x.kind === 'give', out = give && x.paidBy === 'out' /* 202: طلع من العهدة */, op = !!S.iopen[x.id];
+    const pb = x.nph ? `<button class="ivph ${op ? 'on' : ''}" onclick="openInvPh('${x.id}', ${adm})" aria-label="${give && !out ? 'إيصال التحويل' : 'صورة الفاتورة'}${x.nph > 1 ? ' (' + x.nph + ')' : ''}" aria-expanded="${op}">${I('image', 16)}${x.nph > 1 ? `<small>${x.nph}</small>` : ''}</button>` : '';
+    return `<div class="ivr iv2"><div class="th"><span class="tt">${esc(x.desc)}</span><b class="iva ${give ? (x.paidBy === 'ret' || out ? 'r' : 'g') : isRet(x) ? 'g' : ''}">${isRet(x) ? retAmt(x) : M(x.amount, give ? (x.paidBy === 'ret' || out ? '−' : '+') : '')}</b>${pb}</div>
+      <div class="tm">${give ? (x.method ? esc(x.method) + ' · ' : '') : esc(x.pname || 'عام') + ' · ' + (invCatL(x) ? esc(invCatL(x)) + ' · ' : '')}${out && String(x.ts).slice(11, 16) === '23:59' ? '' : t12(x.ts) + ' · '}<span class="badge ${st[0]}">${st[1]}</span>${x.warrantyUntil ? ' · ضمان حتى ' + dmy(x.warrantyUntil) : ''}${pw(x)}</div>${invFixTag(x)}
       ${(() => { /* الإصدار 197: «صحّح وأعد الإرسال» زر صغير فاتح على نفس سطر ملاحظة المدير العام (مثل قاعدة 104) */
         const fx = !isPreview && x.kind === 'inv' && x.status === 'returned' && !x.task && !(S.invForm && S.inv.edit === x.id) ? `<button class="mbtn ivfix" onclick="invEdit('${x.id}')">${I('pencil', 15, 2.2)}صحّح وأعد الإرسال</button>` : '';
         return x.status === 'returned' && x.reason ? `<div class="note bad ivrn" style="margin-top:6px"><div><b>المدير العام يقول:</b> ${esc(x.reason)}</div>${fx}</div>` : fx; })()}
