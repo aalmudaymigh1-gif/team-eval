@@ -5494,11 +5494,16 @@ function salOn(e) { const s = S.salSw; return !!e.salary || !!(s && s.emp === e.
 function salSwHtml(e) {
   const on = salOn(e), ask = on && S.salSw && S.salSw.emp === e.id && S.salSw.off, late = lateMonths(e).filter(u => u.base > 0);
   return `<div class="trow"><div class="n"><b>راتب</b><small>${on ? 'له راتب شهري يُحتسب ويظهر في المستحق' : 'بدون راتب، ولا يظهر له راتب مستحق'}</small></div><button class="tg ${on ? 'on' : ''}" role="switch" aria-checked="${on}" onclick="salSwTap('${e.id}')" aria-label="راتب"></button></div>
-      ${ask && salPartNow(e) ? `<div class="note info" style="margin:0 0 10px">${I('info', 16)}<div>سُجّلت له دفعة من راتب ${esc(monthLbl(fineMonth(e)))}. اصرف المتبقي وأقفل الشهر أولاً، ثم أغلق المفتاح.</div></div>` : ask ? `<div class="note info" style="margin:0 0 10px">${I('info', 16)}<div>يتوقف راتبه من ${esc(monthLbl(fineMonth(e)))}.${late.length ? ' الشهور المتأخرة قبله تبقى مستحقة له.' : ''} للإجازة المؤقتة استخدم «إيقاف الراتب» في صفحة الراتب.</div></div>
+      ${ask && salMvNow(e) ? `<div class="note info" style="margin:0 0 10px">${I('info', 16)}<div>سُجّلت له حركة (${salMvNow(e)}) على راتب ${esc(monthLbl(fineMonth(e)))} لم تُحتسب بعد. اصرف راتب الشهر أولاً، أو احذف الحركة، ثم أغلق المفتاح.</div></div>` : ask ? `<div class="note info" style="margin:0 0 10px">${I('info', 16)}<div>يتوقف راتبه من ${esc(monthLbl(fineMonth(e)))}.${late.length ? ' الشهور المتأخرة قبله تبقى مستحقة له.' : ''}${(e.loans || []).length ? ' عليه سلفة متبقٍ منها ' + fmN(e.loans.reduce((a, l) => a + l.remaining, 0)) + ' ريال، ولن يُخصم قسطها بعد الإيقاف.' : ''} للإجازة المؤقتة استخدم «إيقاف الراتب» في صفحة الراتب.</div></div>
       <div class="grid2" style="margin-bottom:12px"><button class="btn2 cu" onclick="salSwOff('${e.id}',this)">تأكيد الإيقاف</button><button class="btn2" onclick="S.salSw=null;renderSet()">إلغاء</button></div>` : ''}`;
 }
-/* دفعة محسوبة على الشهر الحالي: لو صار راتبه 0 تضيع من حسبته */
-function salPartNow(e) { const cur = (S.data.today || '').slice(0, 7); return (e.unpaid || []).some(u => u.month === cur && u.credit > 0); }
+/* حركة على الشهر الحالي أو بعده وما انصرف (دفعة أو سلفة أو خصم): لو صار راتبه 0 ما تنخصم من شي، فتُقفل أولاً */
+function salMvNow(e) {
+  const cur = (S.data.today || '').slice(0, 7), shut = ((e.sal || {}).months || []).filter(m => m.closed).map(m => m.month);
+  if ((e.unpaid || []).some(u => u.month >= cur && u.credit > 0)) return 'دفعة';
+  const t = (e.tx || []).find(x => (x.kind === 'adv' || x.kind === 'ded') && x.month >= cur && !shut.includes(x.month));
+  return t ? (t.kind === 'ded' ? 'خصم' : 'سلفة') : '';
+}
 function salSwTap(id) {
   const e = empById(id), s = S.salSw && S.salSw.emp === id ? S.salSw : null; if (!e) return;
   if (e.salary) S.salSw = s && s.off ? null : {emp: id, off: true};
@@ -5527,7 +5532,8 @@ async function saveEmp(id) {
   const k = id || 'new';
   const sI = $('#s_'+k), x = {id, name: $('#n_'+k).value, salary: sI ? sI.value : '0', max: $('#m_'+k).value};
   if (id && S.salSw && S.salSw.emp === id && S.salSw.open && !(Number(x.salary) > 0)) { $('#e_'+k).textContent = 'اكتب مبلغ الراتب، أو أغلق مفتاح «راتب»'; return; } /* 198 */
-  { const e0 = id && empById(id); if (e0 && e0.salary && !(Number(x.salary) > 0) && salPartNow(e0)) { $('#e_'+k).textContent = 'سُجّلت له دفعة من راتب هذا الشهر. اصرف المتبقي وأقفل الشهر أولاً'; return; } }
+  const e0 = id && empById(id);
+  if (e0 && e0.salary && !(Number(x.salary) > 0)) { if (S.ed && S.ed[id]) delete S.ed[id].s; S.salSw = {emp: id, off: true}; renderSet(); return; } /* مسح المبلغ = إغلاق المفتاح، بنفس التأكيد */
   const hint = id && empById(id) ? lateHint(empById(id)) : '';
   try { S.data = await call('apiSaveEmp', BOOT.key, x); if (id && S.ed) delete S.ed[id]; if (id) S.salSw = null; if (!id) S.ssub = null; renderAdmin(); toast(id ? 'تم الحفظ' : 'تمت إضافة الموظف', null, 'ok', hint); }
   catch (e) { $('#e_'+k).textContent = e; }
@@ -5748,7 +5754,7 @@ function empPayHtml(d) {
   return stopN + `
     ${m.track ? `<div class="card" style="margin-top:16px">${kpis}${next}</div>` : ''}
     ${d.noSal ? '' : salCard /* 198: بدون راتب */}
-    ${salCardHtml({id: d.id, sal: d.sal}, false)}
+    ${salCardHtml({id: d.id, sal: d.noSal && d.sal.left > 0 ? Object.assign({}, d.sal, {show: true}) : d.sal}, false)}
     ${msg}
     ${m.track ? '' : foldCard('pbon', 'sparkles', 'حافزك الحالي ' + M(m.bonus, '', 't'), `تقصير · مميز: ${m.misses} ✕ ${m.stars} ★`, kpis + bonusTable(m) + (m.misses ? next : ''))}
     ${foldCard('pent', 'history', 'مواقف هذا الشهر', d.entries.length ? `${d.entries.length} · تقصير ${nMiss} · مميز ${nStar}` : '0', d.entries.length ? d.entries.map(x => entryHtml(x, false, m.track)).join('') : emptyHtml('inbox', 'لا توجد مواقف مسجلة هذا الشهر'))}
