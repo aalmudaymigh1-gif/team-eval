@@ -148,9 +148,9 @@
     else if (CRED.t) { try { const r = await rpc('howto_me', { t: CRED.t }); HOWTO = r && Array.isArray(r.items) ? { items: howItems_(r.items) } : null; } catch (e) {} }
   }
   /* 200: «العطايا»، للمدير العام فقط ({id, emp, type, what, amount أو null, date, photos} من الأحدث). null = لم تُحمَّل أو تعذّر تحميلها.
-     202: inv رقم حركتها في العهدة (فاضي = دفعتها أنا مباشرة)، و src = كانت فاتورة واعتمدتها عطية */
+     202: inv رقم حركتها في العهدة (فاضي = دفعتها أنا مباشرة)، و src = كانت فاتورة واعتمدتها عطية (حالتها قبل: review أو ok) */
   let GIFTS = null;
-  function gifts_(l) { GIFTS = (Array.isArray(l) ? l : []).map(g => ({ id: String(g.id), emp: String(g.emp), type: String(g.type || 'other'), what: String(g.what || ''), amount: g.amount == null ? null : Number(g.amount) || 0, date: String(g.date || ''), photos: (Array.isArray(g.photos) ? g.photos : []).map(String), inv: String(g.inv || ''), src: !!g.src })); }
+  function gifts_(l) { GIFTS = (Array.isArray(l) ? l : []).map(g => ({ id: String(g.id), emp: String(g.emp), type: String(g.type || 'other'), what: String(g.what || ''), amount: g.amount == null ? null : Number(g.amount) || 0, date: String(g.date || ''), photos: (Array.isArray(g.photos) ? g.photos : []).map(String), inv: String(g.inv || ''), src: String(g.src || '') })); }
   async function giftsLoad_(k) { try { gifts_(await rpc('emp_gift', { k: k, op: 'list', a: {} })); } catch (e) {} }
   let ENOTES = null;
   function enotes_(l) { ENOTES = (Array.isArray(l) ? l : []).map(n => ({ id: String(n.id), emp: String(n.emp), body: String(n.body || ''), ts: String(n.ts || '') })); }

@@ -3229,7 +3229,7 @@ function giftDraw() {
     ${f.id && f.photos.length ? '<div class="phtip">الصورة التي تحذفها تُحذف نهائياً بعد الحفظ.</div>' : ''}
     <div class="err" id="gfterr">${esc(f.err || '')}</div>
     <div class="g21" style="margin-top:10px"><button class="btn2 cu" id="gftsv" ${busy || f.picking ? 'disabled' : ''} onclick="giftSave()">${busy ? 'جاري الحفظ…' : f.picking ? 'جاري تجهيز الصور…' : 'حفظ'}</button><button class="btn2" ${dis} onclick="S.gft=null;ovClose()">إلغاء</button></div>
-    ${f.id ? `<button class="btn2 rd ${arm ? 'arm' : ''}" style="width:100%;margin-top:8px" ${dis} onclick="giftDel()">${arm ? 'تأكيد الحذف النهائي' : 'حذف العطية'}</button>${arm && f.was ? `<div class="sub" style="margin:6px 0 0;text-align:center">${f.src ? 'تعود فاتورة كما كانت قبل أن تعتمدها عطية' : 'يعود المبلغ إلى عهدته'}</div>` : ''}` : ''}`);
+    ${f.id ? `<button class="btn2 rd ${arm ? 'arm' : ''}" style="width:100%;margin-top:8px" ${dis} onclick="giftDel()">${arm ? 'تأكيد الحذف النهائي' : 'حذف العطية'}</button>${arm && f.was ? `<div class="sub" style="margin:6px 0 0;text-align:center">${f.src === 'review' ? 'تعود فاتورة تنتظر اعتمادك بمبلغها الأصلي، مع أن الموظف وصله أنها اعتُمدت' : f.src ? 'تعود فاتورة معتمدة بمبلغها الأصلي' : 'يعود المبلغ إلى عهدته'}</div>` : ''}` : ''}`);
 }
 function giftType(t) { const f = S.gft; if (!f || f.busy) return; f.type = t; f.err = ''; giftDraw(); }
 function giftPay(v) { const f = S.gft; if (!f || f.busy || f.src) return; f.pay = v; f.err = ''; giftDraw(); }
