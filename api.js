@@ -378,6 +378,11 @@
   }
   /* الإصدار 83: الرواتب المتراكمة والدفعات. الدفعة تتوزع على أقدم راتب ما انصرف، والشهر اللي يكتمل يتقفل بصرف «سُدد بالدفعات» */
   /* الإصدار 85: كل دفعة لها شهر (اختياري). تتوزع على شهرها أول، وبعدها على أقدم شهر ما انسدد. extra = دفعة جديدة للمعاينة قبل الحفظ */
+  /* الإصدار 198: شهر بدون راتب ولا حافز ولا سلفة ولا خصم (موظف ما له راتب) ما فيه شي ينصرف، فما يطلع مستحق ولا متأخر.
+     الشرط على مكوّنات الشهر مو على الصافي: شهر أكلته السلفة صافيه صفر ولازم ينقفل عشان ينحسب القسط */
+  function noDue_(f) {
+    return !f.paid && !(f.base > 0) && !(f.bonus > 0) && !f.advance && !f.inst && !(f.deds || []).length && !Object.keys(f.loanShort || {}).length;
+  }
   function salSt_(emp, fin, logs, now, extra) {
     const mine = fin.filter(f => f.emp === emp.id);
     const parts = mine.filter(f => f.kind === 'part').sort((a, b) => a.ts < b.ts ? -1 : a.ts > b.ts ? 1 : 0);
@@ -389,7 +394,7 @@
       if (stopOn_(emp, mk)) return { month: mk, label: monthLabel_(mk), closed: false, due: 0, cap: 0, stop: true }; /* 141 */
       const f = finMonth_(emp, fin, logs, mk);
       return { month: mk, label: f.label, closed: false, due: Math.max(0, f.net), cap: Math.max(0, f.net), dueDate: f.due, f: f };
-    });
+    }).filter(r => !r.f || !noDue_(r.f)); /* 198 */
     const caps = rows.map(r => r.cap), got = rows.map(() => 0), totalCap = rr2(caps.reduce((x, y) => x + y, 0));
     let cum = 0;
     const hist = parts.map(p => {
@@ -695,7 +700,7 @@
       name: emp.name,
       today: todayS,
       month: calcMonth_(emp, logs, now),
-      fin: finMonth_(emp, fin, logs, now),
+      fin: finMonth_(emp, fin, logs, now), noSal: noDue_(finMonth_(emp, fin, logs, now)) && !stopOn_(emp, now), /* 198 */
       sal: salSt_(emp, fin, logs, now),
       stop: stopNow_(emp), stopNow: stopOn_(emp, now), /* 141 */
       payMsg: payCard_(emp, fin, todayS), /* 143 */
@@ -703,7 +708,7 @@
       /* الإصدار 121: مخالفات اليوم اللي وصله إشعارها وما ضغط «فهمت» (تختفي 12 الليل بتوقيت الرياض) */
       viol: mine.filter(l => l.type === '-' && l.at && !l.seen && l.at.slice(0, 10) === todayS)
         .sort((a, b) => a.at < b.at ? -1 : a.at > b.at ? 1 : 0).map(l => ({ id: l.id, crit: l.crit, note: l.note || '', at: l.at, photos: Array.isArray(l.photos) ? l.photos : [] })),
-      history: monthsRange_(startMonth_(emp, logs, fin), now).reverse().map(mk => {
+      history: monthsRange_(startMonth_(emp, logs, fin), now).reverse().filter(mk => !noDue_(finMonth_(emp, fin, logs, mk))).map(mk => { /* 198 */
         const f = finMonth_(emp, fin, logs, mk);
         return { month: mk, label: monthLabel_(mk), bonus: f.bonus, net: f.net,
           paid: f.paid, paidAmount: f.paidAmount, paidDate: f.paidDate, stop: !f.paid && stopOn_(emp, mk) };
