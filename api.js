@@ -147,6 +147,10 @@
     if (CRED.k) { try { const r = await rpc('howto_list', { k: CRED.k }); HOWTO = { items: howItems_(r && r.items), emps: r && r.emps && typeof r.emps === 'object' ? r.emps : {} }; } catch (e) {} }
     else if (CRED.t) { try { const r = await rpc('howto_me', { t: CRED.t }); HOWTO = r && Array.isArray(r.items) ? { items: howItems_(r.items) } : null; } catch (e) {} }
   }
+  /* 200: «العطايا»، للمدير العام فقط ({id, emp, type, what, amount أو null, date, photos} من الأحدث). null = لم تُحمَّل أو تعذّر تحميلها. ما تدخل أي حسبة */
+  let GIFTS = null;
+  function gifts_(l) { GIFTS = (Array.isArray(l) ? l : []).map(g => ({ id: String(g.id), emp: String(g.emp), type: String(g.type || 'other'), what: String(g.what || ''), amount: g.amount == null ? null : Number(g.amount) || 0, date: String(g.date || ''), photos: (Array.isArray(g.photos) ? g.photos : []).map(String) })); }
+  async function giftsLoad_(k) { try { gifts_(await rpc('emp_gift', { k: k, op: 'list', a: {} })); } catch (e) {} }
   let ENOTES = null;
   function enotes_(l) { ENOTES = (Array.isArray(l) ? l : []).map(n => ({ id: String(n.id), emp: String(n.emp), body: String(n.body || ''), ts: String(n.ts || '') })); }
   /* 156: تنحمّل مع التحميل الكامل بالتوازي (مو داخل astLoad_ اللي تتكرر بعد عمليات الفواتير). لو فشلت تبقى القائمة اللي قبل */
@@ -184,7 +188,7 @@
   /* الإصدار 60: التحميل الخفيف (آخر 90 يوم). من 118 ما فيه رجوع للدوال القديمة admin_raw و emp_raw */
   async function loadAdmin(k) {
     CRED = { k: k };
-    const r = await Promise.all([rpc('admin_raw2', { k: k, days: 90 }), agrLoad_(), astLoad_(), notesLoad_(k), bankLoad_(), howLoad_(), pdocLoad_()]);
+    const r = await Promise.all([rpc('admin_raw2', { k: k, days: 90 }), agrLoad_(), astLoad_(), notesLoad_(k), giftsLoad_(k), bankLoad_(), howLoad_(), pdocLoad_()]);
     RAW = norm(r[0]); return RAW;
   }
   async function loadEmp(t) {
@@ -775,6 +779,7 @@
       repPerms: REPP, /* 151 */
       invPerms: INVP, /* 180 */
       empNotes: ENOTES, /* 156 */
+      empGifts: GIFTS, /* 200 */
       banks: BANKS ? BANKS.banks : null, empBank: BANKS ? BANKS.emps : {}, /* 163 */
       howto: HOWTO ? HOWTO.items : null, howEmps: HOWTO ? HOWTO.emps : {}, /* 165 */
       pdocs: PDOCS, /* 178 */
@@ -1456,6 +1461,18 @@
       await rpc('emp_note', { k: k, op: 'del', a: { id: String(id) } });
       let lf = false; try { enotes_(await rpc('emp_note', { k: k, op: 'list', a: {} })); } catch (e) { ENOTES = null; lf = true; }
       const out = adminPayload_(); if (lf) out.__listFail = true; return out; },
+    /* 200: «العطايا»: add · upd · del. items بالترتيب: {p} صورة باقية أو {d} جديدة ترتفع هنا (مرة وحدة حتى لو انعادت المحاولة). الإضافة برقم طلب فما تتكرر */
+    async apiEmpGift(k, op, x, items) {
+      const a = { id: String(x.id || '') };
+      if (op !== 'del') {
+        const t = String(x.amount == null ? '' : x.amount).trim(), n = t === '' ? null : parseAmt_(t);
+        if (n !== null && (!(n > 0) || n > 1000000)) throw new Error('اكتب المبلغ بالأرقام أو اتركه فارغاً');
+        Object.assign(a, { emp: String(x.emp || ''), type: String(x.type || ''), what: String(x.what || '').trim().replace(/\s+/g, ' '), amount: n === null ? '' : String(n), date: String(x.date || ''), photos: [] });
+        for (const it of (Array.isArray(items) ? items : []).slice(0, 3)) a.photos.push(it.d ? await API.apiUploadImg(k, it.d) : String(it.p || ''));
+      }
+      const r = op === 'add' ? await withRid(v => rpc('emp_gift', { k: k, op: 'add', a: v }), 'gift_add', a) : await rpc('emp_gift', { k: k, op: String(op), a: a });
+      let lf = false; try { gifts_(await rpc('emp_gift', { k: k, op: 'list', a: {} })); } catch (e) { GIFTS = null; lf = true; }
+      const out = adminPayload_(); if (lf) out.__listFail = true; if (r && r.dup) out.__dup = true; return out; },
     async apiEmpPermSet(k, id, proj, what, on) { await rpc('emp_perm_set', { k: k, id: String(id), proj: String(proj), what: what === 'inv' ? 'inv' : 'rep', allow: !!on }); /* 180 */
       try { permsMeta_(await rpc('emp_perm_meta', { k: k })); } catch (e) { REPP = null; INVP = null; throw new Error('تم الحفظ، لكن تعذّر تحديث القائمة. حدّث الصفحة قبل أي تغيير آخر'); }
       return adminPayload_(); },
