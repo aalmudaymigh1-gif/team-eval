@@ -196,7 +196,7 @@
   function norm(r) {
     r.employees = (r.employees || []).map(e => ({ id: e.id, name: e.name, salary: Number(e.salary) || 0, max: Number(e.max) || 0,
       token: e.token || '', active: e.active !== false, track: !!e.track, attend: !!e.attend, guide: !!e.guide, lang: e.lang || 'ar', payDay: Number(e.payDay) || 28, payNext: !!e.payNext,
-      stops: Array.isArray(e.stops) ? e.stops.filter(s => s && s.from).map(s => ({ from: String(s.from), to: String(s.to || ''), at: Number(s.at) || 0 })) : [] })); /* 141 */
+      stops: Array.isArray(e.stops) ? e.stops.filter(s => s && s.from).map(s => ({ from: String(s.from), to: String(s.to || ''), at: Number(s.at) || 0 })) : [] /* 141 */, from: /^\d{4}-\d{2}$/.test(e.from || '') ? e.from : '' /* 199: شهر إضافته */ }));
     r.guides = (r.guides || []).map(g => Object.assign({}, g, { points: Array.isArray(g.points) ? g.points : [], q: g.q && typeof g.q === 'object' ? g.q : null }));
     r.greads = (r.greads || []).map(x => Object.assign({}, x, { secs: Number(x.secs) || 0, wrong: Number(x.wrong) || 0 }));
     r.attendance = (r.attendance || []).map(x => Object.assign({}, x, { homeLat: x.homeLat == null ? null : Number(x.homeLat), homeLng: x.homeLng == null ? null : Number(x.homeLng), inLat: x.inLat == null ? null : Number(x.inLat), inLng: x.inLng == null ? null : Number(x.inLng),
@@ -485,8 +485,10 @@
     (logs || []).forEach(l => { if (l.type !== '-') return; const k = l.emp + '|' + logDay_(l) + '|' + l.crit; if (!m[k] || l.date < m[k]) m[k] = l.date; });
     return m;
   }
+  /* الإصدار 199: الموظف الجديد يبدأ حسابه من شهر إضافته، وأي حركة أو تقصير أقدم يرجّع البداية له (نفس القاعدة في snap_open) */
   function startMonth_(emp, logs, fin) {
     let s = (RAW.settings && RAW.settings.START) || '2026-11';
+    if (emp.from > s) s = emp.from;
     logs.forEach(l => { if (l.emp === emp.id && l.date.slice(0, 7) < s) s = l.date.slice(0, 7); });
     fin.forEach(f => { if (f.emp === emp.id && f.month && f.month < s) s = f.month; });
     return s;
