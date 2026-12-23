@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#FFFFFF">
+<meta name="theme-color" content="#F1F2F4">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <title>إدارة الفريق</title>
@@ -455,7 +455,7 @@ h1{font-size:17px;font-weight:600;letter-spacing:0}
 input,textarea,select{border-radius:16px!important;background:#fff!important}
 .ti{border-radius:22px}
 .gi{background:var(--fill)!important;color:var(--muted)!important}
-.dock{background:linear-gradient(to bottom,rgba(255,255,255,0),#fff 38%)!important;padding-top:26px!important}
+.dock{background:linear-gradient(to bottom,rgba(241,242,244,0),var(--bg) 38%)!important;padding-top:26px!important}
 .fab{background:var(--acc)!important;box-shadow:0 8px 24px rgba(79,116,147,.30)!important}
 .mn{display:inline-flex;align-items:center;gap:.22em;white-space:nowrap;direction:ltr;unicode-bidi:isolate;color:var(--text)!important;font-size:15px;font-weight:500;letter-spacing:0;font-variant-numeric:tabular-nums;vertical-align:baseline}
 span.mn.mn{color:var(--text)!important;opacity:1}
@@ -622,10 +622,6 @@ b,strong,th,h2,h3,h4{font-weight:600}
 /* الإصدار 96: ملف الموظف في الفريق */
 .fxs.one{grid-template-columns:1fr}.fxs.tft{margin:12px 0 0}.fxs .tv{font-size:17px;font-weight:600}
 .fxt.tadd{margin:10px 2px 0}.fxt.tadd button{min-height:44px}.fxdue .fqa .btn2{min-height:44px}.fxdue .fqn{min-height:44px;justify-content:center}
-.tfc{display:block;width:100%;text-align:right;font:inherit;color:inherit;cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:0 12px 12px;margin-top:10px}
-.tfc:active{background:var(--fill)}.tfc .tbh{margin:12px 2px 6px}.tfc .cv{color:var(--faint);display:flex;flex:none}
-.tfc .ln{display:flex;gap:4px 14px;flex-wrap:wrap;margin:0 2px;font-size:13px;color:var(--muted)}.tfc .ln b{font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}.tfc .ln b.r{color:var(--red)}
-.tfc .chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 2px 0}
 .badge.rd{background:var(--red-soft);color:var(--red)}
 .tfile .tbh{margin-top:14px}.tfile .tbh .lnkb{width:44px;height:44px}.tfile .tbh .rate{height:44px}
 .tfile .fxbt button{min-height:56px;background:var(--surface)}
@@ -1014,13 +1010,13 @@ html[dir=ltr] .crow.nock{padding-left:4px;padding-right:0}
 
 /* الإصدار 102: التصميم «فاتح وناعم بألوان مطفية». طبقة مظهر فوق كل ما قبلها: نفس العناصر والمحتوى، ألوان وأشكال فقط */
 html:root{
-  --bg:#FFFFFF;--surface:#FFFFFF;--fill:#F4F5F6;--fill2:#E9EBED;--line:#EFF0F2;--line2:#E0E3E6;
+  --bg:#F1F2F4;--surface:#FFFFFF;--fill:#F4F5F6;--fill2:#E9EBED;--line:#EFF0F2;--line2:#E0E3E6;
   --text:#252A31;--muted:#62676E;--faint:#6A6F76;
   --acc:#557896;--acc-2:#4F7391;--acc-dk:#3F617E;--acc-ink:#FFFFFF;--acc-soft:#EAF0F5;--acc-ring:#CFDAE4;
   --green:#44705A;--green-soft:#EAF2ED;--red:#9C5048;--red-soft:#F7ECEA;--red-line:#EBD5D2;
   --amber:#7D6236;--amber-soft:#F5EFE2;
   --r:16px;--r2:24px;
-  --el:0 1px 2px rgba(37,42,49,.04),0 6px 20px rgba(37,42,49,.07);
+  --el:0 1px 2px rgba(37,42,49,.035);
 }
 html:root,html:root body{background:var(--bg)!important;color:var(--text)}
 html:root body{font-weight:400!important;line-height:1.6}
@@ -1028,8 +1024,9 @@ html:root body{font-weight:400!important;line-height:1.6}
 /* ===== الرأس ===== */
 html:root .top{padding:22px 2px 8px!important;align-items:center}
 html:root .top h1{font-size:17px;font-weight:600;line-height:1.3}
+html:root .top:not(:has(.back)) h1{font-size:28px;font-weight:700;line-height:1.15;letter-spacing:-.2px} /* 203: عنوان التبويب الرئيسي بس (استثناء من قاعدة الخط) */
 html:root .top .sub{color:var(--muted)!important;font-size:13px!important;font-weight:400!important;margin-top:1px}
-html:root .bellb,html:root .rf{width:44px!important;height:44px!important;border-radius:50%!important;background:var(--fill)!important;border:0!important;color:var(--text)!important}
+html:root .bellb,html:root .rf{width:44px!important;height:44px!important;border-radius:50%!important;background:var(--surface)!important;border:0!important;color:var(--text)!important;box-shadow:0 1px 2px rgba(37,42,49,.05)}
 html:root .bellb i{background:var(--red);font-weight:600}
 html:root .top .back{color:var(--acc-dk)!important;font-size:13px;font-weight:500}
 html:root .topr{gap:8px}
@@ -1055,7 +1052,7 @@ html:root .empty{color:var(--muted)}
 html:root .tm,html:root .rpm2,html:root .rpmeta,html:root .fxh span,html:root .fxt,html:root .ent .d,html:root .gr .n small,html:root .tkt,html:root .rhint,html:root .empi,html:root .tbh2,html:root .dyh span{color:var(--muted)}
 
 /* ===== البطاقات: بدون حدود ثقيلة، بظل خفيف ===== */
-html:root .card,html:root .rpcard,html:root .tfc,html:root .tbl2,html:root .gcard,html:root .dprops,html:root .lbox,html:root .rpc,html:root .tbrk{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:24px!important;box-shadow:var(--el)!important}
+html:root .card,html:root .rpcard,html:root .tbl2,html:root .gcard,html:root .dprops,html:root .lbox,html:root .rpc,html:root .tbrk{background:var(--surface)!important;border:1px solid transparent!important;border-radius:24px!important;box-shadow:var(--el)!important}
 html:root .card{padding:18px}
 
 /* ===== الأزرار: دائرية ===== */
@@ -1074,7 +1071,7 @@ html:root .lnkb{width:44px!important;height:44px!important;border-radius:50%!imp
 html:root .tbr .ord button{width:44px;height:44px;border-radius:50%}
 
 /* ===== مفتاح التبديل: مسار دائري والمختار أبيض بنص أزرق ===== */
-html:root .segc{background:var(--fill)!important;padding:4px!important;gap:2px!important;border-radius:999px!important;justify-content:stretch}
+html:root .segc{background:#E6E8EB!important;padding:4px!important;gap:2px!important;border-radius:999px!important;justify-content:stretch}
 html:root .segc button{flex:1 1 0!important;border:0!important;background:none!important;border-radius:999px!important;padding:0 8px!important;min-height:44px;color:var(--muted)!important;font-weight:500!important;font-size:14px}
 html:root .segc button.on{background:var(--surface)!important;color:var(--acc-dk)!important;font-weight:600!important;box-shadow:0 1px 2px rgba(37,42,49,.06),0 3px 10px rgba(37,42,49,.10)!important}
 html:root .fseg .segc{flex:1;max-width:340px}
@@ -1120,7 +1117,7 @@ html:root .sc:not(.a):not(.r){color:var(--acc-dk)}
 html:root .dtog{color:var(--green);min-height:44px}
 
 /* ===== بطاقات الأرقام: خلفية فاتحة بدون حدود ===== */
-html:root .kpi,html:root .fxs div,html:root .fxs button.due{background:var(--fill)!important;border:0!important;border-radius:20px!important;box-shadow:none!important}
+html:root .kpi,html:root .fxs div,html:root .fxs button.due{background:var(--surface)!important;border:0!important;border-radius:20px!important;box-shadow:none!important}
 html:root .fxs button.due,html:root .fxs div.due{background:var(--red-soft)!important}
 html:root .fxs b,html:root .kpi .k{color:var(--muted)!important;font-size:12px;font-weight:500!important}
 html:root .fxs div.due b,html:root .fxs button.due b,html:root .fxs div.due small,html:root .fxs button.due small{color:var(--red)!important}
@@ -1136,7 +1133,7 @@ html:root .tbr .ch{color:var(--faint)}
 html:root .tbh .n b{font-size:17px;font-weight:600}
 html:root .tbh .n span,html:root .tbh .n .ls{color:var(--muted)}
 
-html:root .tfile .fxbt button{border-radius:20px!important;border:0!important;background:var(--fill)!important;font-weight:500}
+html:root .tfile .fxbt button{border-radius:20px!important;border:0!important;background:var(--surface)!important;box-shadow:var(--el);font-weight:500}
 html:root .dyh b{font-size:14px;font-weight:600}
 html:root .rst span{border-radius:999px;color:var(--text);background:var(--fill);border:0}
 html:root .ibell{border-radius:50%;background:var(--fill)}
@@ -1464,13 +1461,6 @@ html:root .atd .attm{margin-top:2px}
 html:root .atd .atv{position:absolute;left:0;top:50%;transform:translateY(-50%);color:var(--muted);display:flex}
 html:root .atd.cl{padding:12px 0}
 html:root .atd.on .at3{margin-top:10px}
-html:root .tfc .nm{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-html:root .tfc .nm b{display:inline}
-html:root .tfc .tyc{font-size:12px;line-height:1.5;padding:2px 9px;border-radius:999px;background:var(--fill);color:var(--muted)}
-html:root .tfc .tnd{margin:8px 2px 0;font-size:13px;line-height:1.5}
-html:root .tfc .tnd b{font-weight:600}
-html:root .tfc .tnd.r{color:var(--red)}
-html:root .tfc .tnd.a{color:#7D6236}
 html:root .prow.pjr{width:100%;background:none;border-inline:0;border-bottom:0;font:inherit;color:inherit;text-align:start;cursor:pointer;min-height:52px;padding:4px 2px}
 html:root .prow .pjn{flex:1;font-size:15px}
 html:root .prow .pjb{font-size:12px;color:var(--muted)}
@@ -1572,7 +1562,7 @@ html:root .hadd{display:none}
 /* عنوان القسم الموحد: الاسم والعدد يميناً، والأدوات (رتّب، إضافة) يساراً */
 html:root .lhd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 4px 2px;min-height:44px}
 html:root .lhd .lab{margin:0}
-html:root .lct{font-size:12px;font-weight:500;color:var(--muted);background:var(--fill);border-radius:999px;padding:1px 9px;margin-inline-start:4px;line-height:1.6}
+html:root .lct{font-size:12px;font-weight:500;color:var(--muted);background:var(--surface);border-radius:999px;padding:1px 9px;margin-inline-start:4px;line-height:1.6}
 html:root .ltools{display:flex;align-items:center;gap:2px;margin-inline-end:-6px}
 html:root .ltools button{background:none;border:0;font:inherit;font-size:13px;font-weight:500;color:var(--acc-dk);display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 8px;cursor:pointer;border-radius:999px}
 /* رقم ما ينتظرك على التبويب، بنفس شكل رقم الجرس */
@@ -1593,10 +1583,8 @@ html:root .pg-rec .dock .sum .badge.late{color:var(--red)}
 html:root .pg-rec .dock .sum .badge:not(.n):not(.late){color:var(--amber)}
 html:root .pg-rec .dock .sum .badge:last-child{flex-basis:100%;margin:0;color:var(--text)}
 html:root .pg-rec .dock .btn{flex:1;min-width:0}
-html:root .pg-rec .dock .btn.quiet{background:var(--fill)!important;color:var(--muted)!important;box-shadow:none!important}
+html:root .pg-rec .dock .btn.quiet{background:var(--surface)!important;color:var(--muted)!important;box-shadow:none!important}
 /* الفريق */
-html:root .pg-team .thd{display:none}
-html:root .pg-team .lb{font-style:normal}
 html:root .pg-team .card.fxdue{margin-top:10px}
 /* الأعمال */
 html:root .pg-task .rpcard.dtd{margin-top:10px}
@@ -1608,7 +1596,7 @@ html:root .fxa.fcd .r{min-height:48px}
 html:root .fxa.fcd .r em{margin-inline-start:auto;font-style:normal;color:var(--muted);display:flex;align-items:center;gap:6px}
 html:root .pg-fin .fseg{margin-top:14px}
 /* الفلاتر قوائم منسدلة: سهم صغير يوضح ذلك */
-html:root .pg-fin .fvf select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2362676E' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:left 10px center!important;padding-inline-end:28px!important}
+html:root .pg-fin .fvf select,html:root .sheet .fvf select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2362676E' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:left 10px center!important;padding-inline-end:28px!important}
 /* ===== الكمبيوتر (من 1000 وفوق)، لصفحات المدير فقط ===== */
 @media (min-width:1000px){
   /* التنقل: عمود جانبي ثابت بدل الشريط السفلي، بنفس الأزرار الخمسة */
@@ -1642,23 +1630,6 @@ html:root .pg-fin .fvf select{-webkit-appearance:none;appearance:none;background
   html:root.adm .pg-rec .r-fol{grid-column:1 / -1;grid-row:2}
   html:root.adm .pg-rec .dock{position:static!important;background:none!important;padding:16px 0 0!important}
   html:root.adm .pg-rec .dock .in{max-width:none}
-  /* الفريق: جدول */
-  html:root.adm .pg-team .tlist{background:var(--surface);border:1px solid var(--line);border-radius:24px;box-shadow:var(--el);overflow:hidden}
-  html:root.adm .pg-team .thd,html:root.adm .pg-team .tlist>.tfc{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.15fr) minmax(0,.7fr) minmax(0,1.45fr) 20px;gap:0 14px;align-items:center}
-  html:root.adm .pg-team .thd{padding:12px 20px 10px;font-size:12px;color:var(--muted);font-weight:500}
-  html:root.adm .pg-team .tlist>.tfc{border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;margin:0;padding:12px 20px}
-  html:root.adm .pg-team .tlist>.tfc:hover{background:#FAFBFB!important}
-  html:root.adm .pg-team .tfc .tbh,html:root.adm .pg-team .tfc .ln{display:contents}
-  html:root.adm .pg-team .tfc .tbh .n{grid-column:1;grid-row:1 / span 2}
-  html:root.adm .pg-team .tfc .cv{grid-column:5;grid-row:1 / span 2}
-  html:root.adm .pg-team .tfc .c-sal{grid-column:2;grid-row:1 / span 2}
-  html:root.adm .pg-team .tfc .c-cu{grid-column:3;grid-row:1 / span 2}
-  html:root.adm .pg-team .tfc .c-na{grid-column:2 / span 2;grid-row:1 / span 2}
-  html:root.adm .pg-team .tfc .tnd{grid-column:4;margin:0}
-  html:root.adm .pg-team .tfc .tnd.r{grid-row:1}
-  html:root.adm .pg-team .tfc .tnd.a{grid-row:2}
-  html:root.adm .pg-team .tfc .tnd:only-of-type{grid-row:1 / span 2}
-  html:root.adm .pg-team .lb{display:none}
   /* الأعمال: بطاقات المشاريع عمودين */
   html:root.adm .pg-task .rpl{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
   html:root.adm .pg-task .rpl>.rpc{margin:0!important}
@@ -1970,7 +1941,7 @@ html:root .phcmp .l{grid-column:1/-1;font-size:12px;color:var(--muted);margin:4p
 html:root .phcmp img,html:root .phcmp .pph,html:root .phcmp .x{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block}
 html:root .phcmp .x{background:var(--fill);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--muted)}
 /* ===== الإصدار 197: الصفر سطر هادي («الأعمال» و«المالية»)، ملخص المالية صفوف، «صحّح وأعد الإرسال» زر صغير فاتح ===== */
-html:root .zln{display:flex;align-items:center;gap:8px;margin:12px 0 0;min-height:44px;padding:10px 14px;background:var(--fill);border-radius:20px;font-size:14px;color:var(--muted)}
+html:root .zln{display:flex;align-items:center;gap:8px;margin:12px 0 0;min-height:44px;padding:10px 14px;background:var(--surface);box-shadow:var(--el);border-radius:20px;font-size:14px;color:var(--muted)}
 html:root .zln>svg{color:var(--green);flex:none}
 html:root .zln b{color:var(--text);font-weight:500}
 html:root .tbl2.fxrw{margin-top:10px}
@@ -1978,6 +1949,42 @@ html:root .tbr .k .tbs{display:block;font-size:12px;color:var(--muted);margin-to
 html:root .note.ivrn{align-items:center}
 html:root .note.ivrn>div{flex:1}
 html:root .note.ivrn .mbtn.ivfix{margin:0;flex:none;font-size:13px;white-space:nowrap}
+/* ===== الإصدار 203: هوية «طبقات» (الصفحة #F1F2F4 والبطاقات بيضاء بدون حد) والعنوان الكبير فوق، الفريق قائمة وحدة، سهم الفواتير أيقونة، «تصفية» الفواتير، أزرار الراتب صف واحد ===== */
+html:root .empc:not(.on){background:var(--surface)!important}
+html:root .tlist.tbl2{margin-top:10px;overflow:hidden}
+html:root .trow{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:12px 16px;background:none;border:0;border-top:1px solid var(--line);font:inherit;color:inherit;text-align:start;cursor:pointer}
+html:root .trow:first-child{border-top:0}
+html:root .trow:active{background:var(--fill)}
+html:root .trow .tk{flex:1;display:flex;flex-direction:column;gap:2px}
+html:root .trow .tk>b,html:root .trow .tv>b{font-size:15px;font-weight:600}
+html:root .trow small{font-size:12px;color:var(--muted);line-height:1.6}
+html:root .trow .cut{font-style:normal;font-size:12px;font-weight:500;background:#F8F1E4;color:#7D6236;border-radius:999px;padding:1px 7px;margin-inline-end:6px;white-space:nowrap}
+html:root .trow .cut.r{background:var(--red-soft);color:var(--red)}
+html:root .trow .tnd{font-size:12px;line-height:1.6}
+html:root .trow .tnd b{font-weight:600}
+html:root .trow .tnd.r{color:var(--red)}
+html:root .trow .tnd.a{color:#7D6236}
+html:root .trow .tv{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:end;max-width:46%}
+html:root .trow .tv>b{font-variant-numeric:tabular-nums;white-space:nowrap}
+html:root .trow .tv>b.r{color:var(--red)}
+html:root .trow .ch{flex:none;display:flex;color:#B9BDC3}
+html:root .iva .ivch{display:inline-flex;margin-inline-start:2px;color:#B9BDC3;vertical-align:middle}
+html:root .fbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 2px 4px}
+html:root .fbar .fvn{margin:0;min-height:0;font-size:13px}
+html:root .fbtn{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:999px;border:0;background:var(--acc-soft);color:var(--acc-dk);font:inherit;font-size:14px;font-weight:500;cursor:pointer;position:relative}
+html:root .fbtn:before{content:"";position:absolute;inset:-4px 0}
+html:root .fbtn .nb{min-width:18px;height:18px;border-radius:9px;background:var(--acc-dk);color:#fff;font-size:12px;line-height:18px;text-align:center;padding:0 5px}
+html:root .fchips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 2px 8px}
+html:root .fchip{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 10px 0 8px;border-radius:999px;border:0;background:var(--acc-soft);color:var(--acc-dk);font:inherit;font-size:13px;font-weight:500;cursor:pointer;position:relative}
+html:root .fchip:before{content:"";position:absolute;inset:-6px 0}
+html:root .sheet .fvf{display:flex;flex-direction:column;gap:6px;margin:4px 0 14px}
+html:root .sheet .fvf .lbl{margin:6px 2px 0}
+html:root .sheet .fvf select{background-color:var(--fill);border:0;font-size:15px}
+html:root .slac.sl4{background:none!important;box-shadow:none!important;border:0!important;padding:0!important}
+html:root .sl4 .salact{display:grid;grid-template-columns:none;grid-template-rows:auto;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin:0}
+html:root .sl4 .salact button{flex-direction:column;justify-content:center;gap:6px;min-height:72px;border-radius:20px;border:0;background:var(--surface);box-shadow:var(--el);color:var(--text);font-size:13px;font-weight:500;padding:0 4px}
+html:root .sl4 .salact button svg{width:20px;height:20px;color:var(--acc-dk)}
+html:root .sl4 .salact button.rd svg{color:var(--red)}
 </style>
 </head>
 <body>
@@ -1987,9 +1994,9 @@ html:root .note.ivrn .mbtn.ivfix{margin:0;flex:none;font-size:13px;white-space:n
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=202"></script>
+<script src="api.js?v=203"></script>
 <script>
-const APP_VER = '202';
+const APP_VER = '203';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -2030,7 +2037,7 @@ const $ = s => document.querySelector(s);
 const toEn = s => String(s == null ? '' : s).replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x660)).replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x6F0));
 const esc = s => toEn(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* الإصدار 111: سطر «ينحفظ: … ريال» تحت خانة المبلغ، بنفس القراءة اللي بينحفظ فيها (API.parseAmt) */
-function amtPvTxt(v) { const n = API.parseAmt(v); return String(v == null ? '' : v).trim() !== '' && n > 0 ? 'يُحفظ: ' + n.toLocaleString('en-US', {maximumFractionDigits: 2}) + ' ريال' : ''; }
+function amtPvTxt(v) { const n = API.parseAmt(v); return String(v == null ? '' : v).trim() !== '' && n > 0 ? 'يُحفظ: ' + fmA(n) + ' ريال' : ''; }
 function amtPvHtml(v, id) { const t = amtPvTxt(v); return `<div class="amtpv" id="${id}"${t ? '' : ' hidden'}>${t}</div>`; }
 function amtPv(v, id) { const el = document.getElementById(id); if (!el) return; const t = amtPvTxt(v); el.hidden = !t; el.textContent = t; }
 document.addEventListener('input', e => {
@@ -2044,7 +2051,9 @@ document.addEventListener('input', e => {
 }, true);
 const num = n => Math.round(Number(n) || 0).toLocaleString('en-US');
 const RS_SVG = '<svg class="rs" viewBox="40 0 1150 1270" aria-hidden="true"><path fill="currentColor" d="M750,1119 C730,1163,716,1211,711,1262 C711,1262,1136,1172,1136,1172 C1156,1127,1169,1079,1174,1028 C1174,1028,750,1119,750,1119Z M1136,901 C1136,901,1136,901,1136,901 C1156,857,1169,809,1174,758 C1174,758,843,828,843,828 C843,828,843,693,843,693 C843,693,1136,631,1136,631 C1156,587,1169,538,1174,488 C1174,488,843,558,843,558 C843,558,843,72,843,72 C793,100,748,138,711,183 C711,183,711,586,711,586 C711,586,579,614,579,614 C579,614,579,6,579,6 C528,34,483,72,447,117 C447,117,447,642,447,642 C447,642,151,705,151,705 C131,750,117,798,112,849 C112,849,447,777,447,777 C447,777,447,948,447,948 C447,948,88,1024,88,1024 C68,1068,55,1117,50,1167 C50,1167,425,1088,425,1088 C456,1081,482,1063,499,1038 C499,1038,568,936,568,936 C568,936,568,936,568,936 C575,926,579,913,579,899 C579,899,579,749,579,749 C579,749,711,721,711,721 C711,721,711,992,711,992 C711,992,1136,901,1136,901Z"/></svg>';
-function M(n, sg, cls) { const v = (Math.round((Number(n) || 0) * 100) / 100).toLocaleString('en-US', {maximumFractionDigits: 2}); return '<span class="mn ' + (cls || '') + (sg === '+' ? ' pos' : sg === '−' ? ' neg' : '') + '" dir="ltr" aria-label="' + (sg || '') + v + ' ريال">' + RS_SVG + (sg || '') + v + '</span>'; }
+/* الإصدار 203: المبلغ اللي فيه كسور بمنزلتين دايماً (5,715.90)، والصحيح بدون كسور (2,400) */
+function fmA(n) { const r = Math.round((Number(n) || 0) * 100) / 100 || 0; return r.toLocaleString('en-US', Number.isInteger(r) ? {maximumFractionDigits: 0} : {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
+function M(n, sg, cls) { const v = fmA(n); return '<span class="mn ' + (cls || '') + (sg === '+' ? ' pos' : sg === '−' ? ' neg' : '') + '" dir="ltr" aria-label="' + (sg || '') + v + ' ريال">' + RS_SVG + (sg || '') + v + '</span>'; }
 const sar = n => M(n);
 const sarS = (n, sg) => M(n, sg);
 const dmy = s => s ? s.slice(8,10) + '/' + s.slice(5,7) + '/' + s.slice(0,4) : '';
@@ -2056,7 +2065,7 @@ const dmyt = s => { const m = /[ T](\d\d):(\d\d)/.exec(s || ''); return dmy(s) +
 const TRUST = 'الأمانة والمصداقية';
 const HEAVY = [TRUST];
 const heavy = c => HEAVY.indexOf(c) >= 0;
-const ICONS = {"gift":"<rect x=\"3\" y=\"8\" width=\"18\" height=\"4\" rx=\"1\"/><path d=\"M12 8v13\"/><path d=\"M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7\"/><path d=\"M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5\"/>","car":"<path d=\"M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2\"/><circle cx=\"7\" cy=\"17\" r=\"2\"/><path d=\"M9 17h6\"/><circle cx=\"17\" cy=\"17\" r=\"2\"/>","credit-card":"<rect width=\"20\" height=\"14\" x=\"2\" y=\"5\" rx=\"2\"/><path d=\"M2 10h20\"/>","download":"<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>","circle":"<circle cx=\"12\" cy=\"12\" r=\"10\"/>","chevron-down":"<path d=\"m6 9 6 6 6-6\"/>","chevron-up":"<path d=\"m18 15-6-6-6 6\"/>","hourglass":"<path d=\"M5 22h14\"/><path d=\"M5 2h14\"/><path d=\"M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22\"/><path d=\"M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2\"/>","wifi-off":"<path d=\"M12 20h.01\"/><path d=\"M8.5 16.429a5 5 0 0 1 7 0\"/><path d=\"M5 12.859a10 10 0 0 1 5.17-2.69\"/><path d=\"M19 12.859a10 10 0 0 0-2.007-1.523\"/><path d=\"M2 8.82a15 15 0 0 1 4.177-2.643\"/><path d=\"M22 8.82a15 15 0 0 0-11.288-3.764\"/><path d=\"m2 2 20 20\"/>","log-in":"<path d=\"m10 17 5-5-5-5\"/><path d=\"M15 12H3\"/><path d=\"M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4\"/>","smartphone":"<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\"/><path d=\"M12 18h.01\"/>","folder-x":"<path d=\"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z\"/><path d=\"m9.5 10.5 5 5\"/><path d=\"m14.5 10.5-5 5\"/>","rotate-cw":"<path d=\"M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/>","square-check":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"m9 12 2 2 4-4\"/>","bell":"<path d=\"M10.268 21a2 2 0 0 0 3.464 0\"/><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\"/>","bell-ring":"<path d=\"M10.268 21a2 2 0 0 0 3.464 0\"/><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\"/><path d=\"M22 8c0-2.3-.8-4.3-2-6\"/><path d=\"M4 2C2.8 3.7 2 5.7 2 8\"/>","clipboard-check":"<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\"/> <path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/> <path d=\"m9 14 2 2 4-4\"/>","users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/> <path d=\"M16 3.128a4 4 0 0 1 0 7.744\"/> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/> <circle cx=\"9\" cy=\"7\" r=\"4\"/>","list-checks":"<path d=\"M13 5h8\"/> <path d=\"M13 12h8\"/> <path d=\"M13 19h8\"/> <path d=\"m3 17 2 2 4-4\"/> <path d=\"m3 7 2 2 4-4\"/>","wallet":"<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\"/> <path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\"/>","settings":"<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/> <circle cx=\"12\" cy=\"12\" r=\"3\"/>","check":"<path d=\"M20 6 9 17l-5-5\"/>","x":"<path d=\"M18 6 6 18\"/> <path d=\"m6 6 12 12\"/>","star":"<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z\"/>","refresh-cw":"<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/> <path d=\"M21 3v5h-5\"/> <path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/> <path d=\"M8 16H3v5\"/>","calendar":"<path d=\"M8 2v3\"/> <path d=\"M16 2v3\"/> <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/> <path d=\"M3 9h18\"/>","user":"<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/> <circle cx=\"12\" cy=\"7\" r=\"4\"/>","clock":"<circle cx=\"12\" cy=\"12\" r=\"10\"/> <path d=\"M12 6v6l4 2\"/>","hammer":"<path d=\"m15 12-9.373 9.373a1 1 0 0 1-3.001-3L12 9\"/> <path d=\"m18 15 4-4\"/> <path d=\"m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172v-.344a2 2 0 0 0-.586-1.414l-1.657-1.657A6 6 0 0 0 12.516 3H9l1.243 1.243A6 6 0 0 1 12 8.485V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5\"/>","wrench":"<path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z\"/>","shield-check":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/> <path d=\"m9 12 2 2 4-4\"/>","handshake":"<path d=\"m11 17 2 2a1 1 0 1 0 3-3\"/> <path d=\"m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4\"/> <path d=\"m21 3 1 11h-2\"/> <path d=\"M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3\"/> <path d=\"M3 4h8\"/>","clipboard-list":"<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\"/> <path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/> <path d=\"M12 11h4\"/> <path d=\"M12 16h4\"/> <path d=\"M8 11h.01\"/> <path d=\"M8 16h.01\"/>","sparkles":"<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\"/> <path d=\"M20 2v4\"/> <path d=\"M22 4h-4\"/> <circle cx=\"4\" cy=\"20\" r=\"2\"/>","shirt":"<path d=\"M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z\"/>","circle-check":"<circle cx=\"12\" cy=\"12\" r=\"10\"/> <path d=\"m16 9-5.5 5.5L8 12\"/>","circle-x":"<circle cx=\"12\" cy=\"12\" r=\"10\"/> <path d=\"m15 9-6 6\"/> <path d=\"m9 9 6 6\"/>","message-circle":"<path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\"/>","copy":"<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/> <path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>","eye":"<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/> <circle cx=\"12\" cy=\"12\" r=\"3\"/>","plus":"<path d=\"M5 12h14\"/> <path d=\"M12 5v14\"/>","trash-2":"<path d=\"M10 11v6\"/> <path d=\"M14 11v6\"/> <path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/> <path d=\"M3 6h18\"/> <path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>","rotate-ccw":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/> <path d=\"M3 3v5h5\"/>","image":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\"/> <circle cx=\"9\" cy=\"9\" r=\"2\"/> <path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\"/>","camera":"<path d=\"M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z\"/> <circle cx=\"12\" cy=\"13\" r=\"3\"/>","paperclip":"<path d=\"m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551\"/>","folder":"<path d=\"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z\"/>","archive":"<rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\"/> <path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\"/> <path d=\"M10 12h4\"/>","banknote":"<rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\"/> <circle cx=\"12\" cy=\"12\" r=\"2\"/> <path d=\"M6 12h.01M18 12h.01\"/>","hand-coins":"<path d=\"M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17\"/> <path d=\"m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9\"/> <path d=\"m2 16 6 6\"/> <circle cx=\"16\" cy=\"9\" r=\"2.9\"/> <circle cx=\"6\" cy=\"5\" r=\"3\"/>","arrow-right":"<path d=\"M5 12h14\"/> <path d=\"m12 5 7 7-7 7\"/>","arrow-up":"<path d=\"m5 12 7-7 7 7\"/> <path d=\"M12 19V5\"/>","inbox":"<polyline points=\"22 12 16 12 14 15 10 15 8 12 2 12\"/> <path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\"/>","link":"<path d=\"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71\"/> <path d=\"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71\"/>","info":"<circle cx=\"12\" cy=\"12\" r=\"10\"/> <path d=\"M12 16v-4\"/> <path d=\"M12 8h.01\"/>","send":"<path d=\"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z\"/> <path d=\"m21.854 2.147-10.94 10.939\"/>","check-check":"<path d=\"M18 6 7 17l-5-5\"/> <path d=\"m22 10-7.5 7.5L13 16\"/>","undo-2":"<path d=\"M9 14 4 9l5-5\"/> <path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"/>","receipt":"<path d=\"M12 17V7\"/> <path d=\"M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8\"/> <path d=\"M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z\"/>","history":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/> <path d=\"M3 3v5h5\"/> <path d=\"M12 7v5l4 2\"/>","file-text":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/> <path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/> <path d=\"M10 9H8\"/> <path d=\"M16 13H8\"/> <path d=\"M16 17H8\"/>","pencil":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/> <path d=\"m15 5 4 4\"/>","triangle-alert":"<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/> <path d=\"M12 9v4\"/> <path d=\"M12 17h.01\"/>","folder-plus":"<path d=\"M12 10v6\"/> <path d=\"M9 13h6\"/> <path d=\"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z\"/>","circle-dollar-sign":"<circle cx=\"12\" cy=\"12\" r=\"10\"/> <path d=\"M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8\"/> <path d=\"M12 18V6\"/>","play":"<path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\"/>","user-round":"<circle cx=\"12\" cy=\"8\" r=\"5\"/> <path d=\"M20 21a8 8 0 0 0-16 0\"/>","mic":"<path d=\"M12 19v3\"/> <path d=\"M19 10v2a7 7 0 0 1-14 0v-2\"/> <rect x=\"9\" y=\"2\" width=\"6\" height=\"13\" rx=\"3\"/>","lock":"<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/> <path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/>","lightbulb":"<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\"/> <path d=\"M9 18h6\"/> <path d=\"M10 22h4\"/>"};
+const ICONS = {"list-filter":"<path d=\"M3 6h18\"/><path d=\"M7 12h10\"/><path d=\"M10 18h4\"/>","gift":"<rect x=\"3\" y=\"8\" width=\"18\" height=\"4\" rx=\"1\"/><path d=\"M12 8v13\"/><path d=\"M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7\"/><path d=\"M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5\"/>","car":"<path d=\"M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2\"/><circle cx=\"7\" cy=\"17\" r=\"2\"/><path d=\"M9 17h6\"/><circle cx=\"17\" cy=\"17\" r=\"2\"/>","credit-card":"<rect width=\"20\" height=\"14\" x=\"2\" y=\"5\" rx=\"2\"/><path d=\"M2 10h20\"/>","download":"<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>","circle":"<circle cx=\"12\" cy=\"12\" r=\"10\"/>","chevron-down":"<path d=\"m6 9 6 6 6-6\"/>","chevron-up":"<path d=\"m18 15-6-6-6 6\"/>","hourglass":"<path d=\"M5 22h14\"/><path d=\"M5 2h14\"/><path d=\"M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22\"/><path d=\"M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2\"/>","wifi-off":"<path d=\"M12 20h.01\"/><path d=\"M8.5 16.429a5 5 0 0 1 7 0\"/><path d=\"M5 12.859a10 10 0 0 1 5.17-2.69\"/><path d=\"M19 12.859a10 10 0 0 0-2.007-1.523\"/><path d=\"M2 8.82a15 15 0 0 1 4.177-2.643\"/><path d=\"M22 8.82a15 15 0 0 0-11.288-3.764\"/><path d=\"m2 2 20 20\"/>","log-in":"<path d=\"m10 17 5-5-5-5\"/><path d=\"M15 12H3\"/><path d=\"M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4\"/>","smartphone":"<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\"/><path d=\"M12 18h.01\"/>","folder-x":"<path d=\"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z\"/><path d=\"m9.5 10.5 5 5\"/><path d=\"m14.5 10.5-5 5\"/>","rotate-cw":"<path d=\"M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/>","square-check":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"m9 12 2 2 4-4\"/>","bell":"<path d=\"M10.268 21a2 2 0 0 0 3.464 0\"/><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\"/>","bell-ring":"<path d=\"M10.268 21a2 2 0 0 0 3.464 0\"/><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\"/><path d=\"M22 8c0-2.3-.8-4.3-2-6\"/><path d=\"M4 2C2.8 3.7 2 5.7 2 8\"/>","clipboard-check":"<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\"/> <path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/> <path d=\"m9 14 2 2 4-4\"/>","users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/> <path d=\"M16 3.128a4 4 0 0 1 0 7.744\"/> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/> <circle cx=\"9\" cy=\"7\" r=\"4\"/>","list-checks":"<path d=\"M13 5h8\"/> <path d=\"M13 12h8\"/> <path d=\"M13 19h8\"/> <path d=\"m3 17 2 2 4-4\"/> <path d=\"m3 7 2 2 4-4\"/>","wallet":"<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\"/> <path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\"/>","settings":"<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/> <circle cx=\"12\" cy=\"12\" r=\"3\"/>","check":"<path d=\"M20 6 9 17l-5-5\"/>","x":"<path d=\"M18 6 6 18\"/> <path d=\"m6 6 12 12\"/>","star":"<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z\"/>","refresh-cw":"<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/> <path d=\"M21 3v5h-5\"/> <path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/> <path d=\"M8 16H3v5\"/>","calendar":"<path d=\"M8 2v3\"/> <path d=\"M16 2v3\"/> <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/> <path d=\"M3 9h18\"/>","user":"<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/> <circle cx=\"12\" cy=\"7\" r=\"4\"/>","clock":"<circle cx=\"12\" cy=\"12\" r=\"10\"/> <path d=\"M12 6v6l4 2\"/>","hammer":"<path d=\"m15 12-9.373 9.373a1 1 0 0 1-3.001-3L12 9\"/> <path d=\"m18 15 4-4\"/> <path d=\"m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172v-.344a2 2 0 0 0-.586-1.414l-1.657-1.657A6 6 0 0 0 12.516 3H9l1.243 1.243A6 6 0 0 1 12 8.485V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5\"/>","wrench":"<path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z\"/>","shield-check":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/> <path d=\"m9 12 2 2 4-4\"/>","handshake":"<path d=\"m11 17 2 2a1 1 0 1 0 3-3\"/> <path d=\"m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4\"/> <path d=\"m21 3 1 11h-2\"/> <path d=\"M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3\"/> <path d=\"M3 4h8\"/>","clipboard-list":"<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\"/> <path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/> <path d=\"M12 11h4\"/> <path d=\"M12 16h4\"/> <path d=\"M8 11h.01\"/> <path d=\"M8 16h.01\"/>","sparkles":"<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\"/> <path d=\"M20 2v4\"/> <path d=\"M22 4h-4\"/> <circle cx=\"4\" cy=\"20\" r=\"2\"/>","shirt":"<path d=\"M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z\"/>","circle-check":"<circle cx=\"12\" cy=\"12\" r=\"10\"/> <path d=\"m16 9-5.5 5.5L8 12\"/>","circle-x":"<circle cx=\"12\" cy=\"12\" r=\"10\"/> <path d=\"m15 9-6 6\"/> <path d=\"m9 9 6 6\"/>","message-circle":"<path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\"/>","copy":"<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/> <path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>","eye":"<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/> <circle cx=\"12\" cy=\"12\" r=\"3\"/>","plus":"<path d=\"M5 12h14\"/> <path d=\"M12 5v14\"/>","trash-2":"<path d=\"M10 11v6\"/> <path d=\"M14 11v6\"/> <path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/> <path d=\"M3 6h18\"/> <path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>","rotate-ccw":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/> <path d=\"M3 3v5h5\"/>","image":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\"/> <circle cx=\"9\" cy=\"9\" r=\"2\"/> <path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\"/>","camera":"<path d=\"M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z\"/> <circle cx=\"12\" cy=\"13\" r=\"3\"/>","paperclip":"<path d=\"m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551\"/>","folder":"<path d=\"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z\"/>","archive":"<rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\"/> <path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\"/> <path d=\"M10 12h4\"/>","banknote":"<rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\"/> <circle cx=\"12\" cy=\"12\" r=\"2\"/> <path d=\"M6 12h.01M18 12h.01\"/>","hand-coins":"<path d=\"M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17\"/> <path d=\"m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9\"/> <path d=\"m2 16 6 6\"/> <circle cx=\"16\" cy=\"9\" r=\"2.9\"/> <circle cx=\"6\" cy=\"5\" r=\"3\"/>","arrow-right":"<path d=\"M5 12h14\"/> <path d=\"m12 5 7 7-7 7\"/>","arrow-up":"<path d=\"m5 12 7-7 7 7\"/> <path d=\"M12 19V5\"/>","inbox":"<polyline points=\"22 12 16 12 14 15 10 15 8 12 2 12\"/> <path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\"/>","link":"<path d=\"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71\"/> <path d=\"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71\"/>","info":"<circle cx=\"12\" cy=\"12\" r=\"10\"/> <path d=\"M12 16v-4\"/> <path d=\"M12 8h.01\"/>","send":"<path d=\"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z\"/> <path d=\"m21.854 2.147-10.94 10.939\"/>","check-check":"<path d=\"M18 6 7 17l-5-5\"/> <path d=\"m22 10-7.5 7.5L13 16\"/>","undo-2":"<path d=\"M9 14 4 9l5-5\"/> <path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"/>","receipt":"<path d=\"M12 17V7\"/> <path d=\"M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8\"/> <path d=\"M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z\"/>","history":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/> <path d=\"M3 3v5h5\"/> <path d=\"M12 7v5l4 2\"/>","file-text":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/> <path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/> <path d=\"M10 9H8\"/> <path d=\"M16 13H8\"/> <path d=\"M16 17H8\"/>","pencil":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/> <path d=\"m15 5 4 4\"/>","triangle-alert":"<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/> <path d=\"M12 9v4\"/> <path d=\"M12 17h.01\"/>","folder-plus":"<path d=\"M12 10v6\"/> <path d=\"M9 13h6\"/> <path d=\"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z\"/>","circle-dollar-sign":"<circle cx=\"12\" cy=\"12\" r=\"10\"/> <path d=\"M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8\"/> <path d=\"M12 18V6\"/>","play":"<path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\"/>","user-round":"<circle cx=\"12\" cy=\"8\" r=\"5\"/> <path d=\"M20 21a8 8 0 0 0-16 0\"/>","mic":"<path d=\"M12 19v3\"/> <path d=\"M19 10v2a7 7 0 0 1-14 0v-2\"/> <rect x=\"9\" y=\"2\" width=\"6\" height=\"13\" rx=\"3\"/>","lock":"<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/> <path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/>","lightbulb":"<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\"/> <path d=\"M9 18h6\"/> <path d=\"M10 22h4\"/>"};
 ICONS['ellipsis'] = '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>'; /* v124 */
 ICONS.search = '<circle cx="11" cy="11" r="8"/> <path d="m21 21-4.3-4.3"/>';
 ICONS.bell = '<path d="M10.268 21a2 2 0 0 0 3.464 0"/> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>';
@@ -2978,7 +2987,7 @@ function renderTeam() {
     }).join('')}<div class="sub" style="margin-top:6px">يُصرف الصافي المحسوب. لتغيير المبلغ افتح «الراتب» في ملف الموظف.</div></div>`;
   }
   h += `</div><div class="pmain"><div class="lhd"><div class="lab">${I('users', 14)}الموظفون<span class="lct">${es.length}</span></div><div class="ltools">${es.length > 1 ? `<button onclick="S.tord=true;renderTeam()">${I('list-checks', 16)}رتّب</button>` : ''}${addB}</div></div>
-    <div class="tlist"><div class="thd"><span>الموظف</span><span>الراتب</span><span>العهدة</span><span>ينتظرك</span></div>${es.map(x => teamEmp(d, x)).join('')}</div></div></div>`;
+    <div class="tlist tbl2">${es.map(x => teamEmp(d, x)).join('')}</div></div></div>`;
   $('#view').innerHTML = h;
 }
 async function empMove(id, dir) {
@@ -3023,15 +3032,19 @@ function empFacts(e) {
   if (p.o > 0) needs.push({t: 'له لديك من حسابه الخاص', c: 'له من حسابه الخاص', s: 'فواتير دفعها من حسابه الخاص', a: p.o, b: 'سدّدته', on: `askSdad('${e.id}', ${p.o})`});
   return {p, un, late, cur, left, needs, lateSum: Math.round(late.reduce((a, u) => a + left(u), 0) * 100) / 100, leftAll: Math.round(un.reduce((a, u) => a + left(u), 0) * 100) / 100};
 }
-function fmN(n) { return (Math.round(n * 100) / 100).toLocaleString('en-US'); }
+function fmN(n) { return fmA(n); }
 function teamEmp(d, e) {
-  const m = e.month, f = empFacts(e);
-  const sal = e.stop && !f.un.length ? 'موقوف من ' + MONTHS_AR[+e.stop.slice(5, 7) - 1] : f.cur ? fmN(f.left(f.cur)) + ' · ' + dueL(f.cur.due) : f.late.length ? 'متأخر ' + fmN(f.lateSum) : e.salary ? 'مصروف' : ''; /* 141 */
-  /* الإصدار 132: نوع الموظف شريحة جنب الاسم، واللي ينتظرك سطر واحد (الأحمر: الرواتب والعهدة بالسالب) بدل شرائح تحت البطاقة */
-  const nd = r => f.needs.filter(x => !!x.r === r).map(x => esc(x.c) + (x.a != null ? ' <b>' + fmN(x.a) + '</b>' : '')).join(' · ');
-  const chips = (nd(true) ? `<div class="tnd r">${nd(true)}</div>` : '') + (nd(false) ? `<div class="tnd a">${nd(false)}</div>` : '');
-  return `<button class="tfc" onclick="openFile('${e.id}')"><div class="tbh"><div class="n"><div class="nm"><b>${esc(e.name)}</b><span class="tyc">${m.track ? 'متابعة فقط' : 'حافز شهري'}</span></div><span data-seen="${e.id}">${seenHtml(e.seen, e.left)}</span></div><span class="cv">${I('chevron-left', 18)}</span></div>
-    <div class="ln">${sal ? `<span class="c-sal"><i class="lb">الراتب </i><b>${sal}</b></span>` : ''}${f.p.c ? `<span class="c-cu"><i class="lb">العهدة </i><b class="${f.p.c < 0 ? 'r' : ''}">${(f.p.c < 0 ? '−' : '') + fmN(Math.abs(f.p.c))}</b></span>` : ''}${!sal && !f.p.c ? '<span class="c-na">لا يوجد عليه شيء مفتوح</span>' : ''}</div>${chips}</button>`;
+  const f = empFacts(e);
+  /* الإصدار 203: صف لكل موظف داخل بطاقة وحدة (قائمة مثل الإعدادات). يمين: الاسم، وتحته شارة العهدة (لو فيه) وآخر ظهور، واللي ينتظرك.
+     يسار: المتبقي من الراتب وموعد صرفه. بدون دائرة الحرف، وبدون قص النص: لو ما كفى الصف ينزل سطر (قرار المالك) */
+  const sv = e.stop && !f.un.length ? ['', 'موقوف من ' + MONTHS_AR[+e.stop.slice(5, 7) - 1]] : f.cur ? [fmN(f.left(f.cur)), 'يُصرف ' + dueL(f.cur.due)] : f.late.length ? [fmN(f.lateSum), 'متأخر', 'r'] : e.salary ? ['', 'مصروف'] : ['', '']; /* 141 */
+  /* الرواتب المستحقة سطر واحد مختصر «متأخر: راتبان · 3,966.67» بدل كل شهر لحاله (التفاصيل في صفحة راتبه)، عشان ما ينكسر الصف */
+  const sl = f.needs.filter(x => x.r && x.c.indexOf('راتب ') === 0), sn = sl.length, ss = sl.reduce((t, x) => t + (x.a || 0), 0);
+  const nl = f.needs.filter(x => sl.indexOf(x) < 0).concat(sn ? [{c: (f.late.some(u => u.due < S.data.today) ? 'متأخر: ' : 'مستحق: ') + (sn === 1 ? 'راتب واحد' : sn === 2 ? 'راتبان' : sn + ' رواتب') + ' ·', a: ss, r: 1}] : []);
+  const nd = r => nl.filter(x => !!x.r === r).map(x => esc(x.c) + (x.a != null ? ' <b>' + fmN(x.a) + '</b>' : '')).join(' · ');
+  const chips = (nd(true) ? `<span class="tnd r">${nd(true)}</span>` : '') + (nd(false) ? `<span class="tnd a">${nd(false)}</span>` : '');
+  const cu = f.p.c ? `<i class="cut${f.p.c < 0 ? ' r' : ''}">عهدة ${(f.p.c < 0 ? '−' : '') + fmN(Math.abs(f.p.c))}</i>` : '';
+  return `<button class="trow" onclick="openFile('${e.id}')"><span class="tk"><b>${esc(e.name)}</b><small>${cu}<span data-seen="${e.id}">${seenHtml(e.seen, e.left)}</span></small>${chips}</span><span class="tv">${sv[0] ? `<b class="${sv[2] || ''}">${sv[0]}</b>` : ''}${sv[1] ? `<small>${sv[1]}</small>` : ''}</span><span class="ch">${I('chevron-left', 16)}</span></button>`;
 }
 /* الإصدار 96: ملف الموظف: ملخص بنظرة، ثم اللي ينتظر المدير، ثم الأزرار السريعة، ثم الفروع وكل فرع قيمته عليه */
 function renderEmpFile(e) {
@@ -3707,12 +3720,10 @@ function renderFin() {
     const fp = S.fx.fp || '', fe = S.fx.fe || '', fs = S.fx.fs || '';
     const all = c.items.filter(x => x.kind === 'inv');
     const L = all.filter(x => (fs ? x.status === fs : x.status !== 'returned') && (!fp || (fp === '-' ? !x.project : x.project === fp)) && (!fe || (fe === '-' ? !x.emp : x.emp === fe)));
-    const opt = (v, t, cur) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${t}</option>`;
-    const usedP = new Set(all.map(x => x.project || '')), nRt = all.filter(x => x.status === 'returned').length;
-    h += `<div class="fvf"><select aria-label="المشروع" onchange="S.fx.fp=this.value;S.fx.all=false;renderFin()">${opt('', 'كل المشاريع', fp)}${(d.projects || []).filter(p => !p.archived || usedP.has(p.id)).map(p => opt(p.id, esc(p.name), fp)).join('')}${usedP.has('') ? opt('-', 'بدون مشروع', fp) : ''}</select>
-      <select aria-label="الموظف" onchange="S.fx.fe=this.value;S.fx.all=false;renderFin()">${opt('', 'كل الموظفين', fe)}${d.employees.map(e => opt(e.id, esc(shortName(e.name)), fe)).join('')}${all.some(x => !x.emp) ? opt('-', 'أنت', fe) : ''}</select>
-      <select aria-label="الحالة" onchange="S.fx.fs=this.value;S.fx.all=false;renderFin()">${opt('', 'كل الحالات', fs)}${opt('review', 'تنتظر اعتمادك', fs)}${opt('ok', 'معتمدة', fs)}${opt('returned', 'مرتجعة' + (nRt ? ' (' + nRt + ')' : ''), fs)}</select></div>`;
-    h += `<div class="sub fvn">${L.length ? invCntTxt(L, n => cnt(n, 'فاتورة واحدة', 'فاتورتين', 'فواتير', 'فاتورة')) + ' · ' + M(Math.round(L.reduce((a, x) => a + x.amount, 0) * 100) / 100, '', 't') : ''}</div>`;
+    /* الإصدار 203: القوائم الثلاث في نافذة «تصفية» (openFinFilt)، ومكانها سطر العدد والمجموع وزر «تصفية»، والفلتر الشغال شريحة تحته عليها × تشيله */
+    const fl = finFiltL(d, all);
+    h += `<div class="fbar"><div class="sub fvn">${L.length ? invCntTxt(L, n => cnt(n, 'فاتورة واحدة', 'فاتورتين', 'فواتير', 'فاتورة')) + ' · ' + M(Math.round(L.reduce((a, x) => a + x.amount, 0) * 100) / 100, '', 't') : ''}</div><button class="fbtn${fl.length ? ' on' : ''}" onclick="openFinFilt()" aria-haspopup="dialog">${I('list-filter', 16)}تصفية${fl.length ? `<span class="nb">${fl.length}</span>` : ''}</button></div>`
+      + (fl.length ? `<div class="fchips">${fl.map(x => `<button class="fchip" onclick="${x.clr};S.fx.all=false;renderFin()" aria-label="إزالة الفلتر: ${x.t}">${x.t}${I('x', 14, 2.4)}</button>`).join('')}</div>` : '');
     /* مع فلتر مشروع أو موظف: الاسم ظاهر في الفلتر، فلا يتكرر في كل سطر */
     h += L.length ? `<div class="fvl">${invDaysHtml(L, !fe, !!fp, 12, 'كلها')}</div>` : emptyHtml('receipt', fp || fe || fs ? 'لا توجد فواتير بهذا الفلتر' : 'لا توجد فواتير بعد');
   } else h += seg === 's' ? sumH() : projH();
@@ -3733,6 +3744,28 @@ async function projMove(id, dir) {
 /* الإصدار 106: كشف مشتريات بطاقتي. المعتمدة اللي مدفوعة ببطاقتي، مجمّعة باليوم، وعلى كل وحدة علامة «طابقتها» */
 function cardInv(c) { return xferGroup(c.items.filter(x => x.kind === 'inv' && x.status === 'ok' && x.paidBy === 'card')); }
 function ymName(mk) { return MONTHS_AR[Number(mk.slice(5, 7)) - 1] + ' ' + mk.slice(0, 4); }
+/* الإصدار 203: فلاتر الفواتير. finFiltSel: القوائم الثلاث (نفسها اللي كانت فوق القائمة)، finFiltL: الفلاتر الشغالة بأسمائها للشرائح */
+function finFiltSel(d, all) {
+  const fp = S.fx.fp || '', fe = S.fx.fe || '', fs = S.fx.fs || '';
+  const opt = (v, t, cur) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${t}</option>`;
+  const usedP = new Set(all.map(x => x.project || '')), nRt = all.filter(x => x.status === 'returned').length;
+  const on = k => `onchange="S.fx.${k}=this.value;S.fx.all=false;renderFin();openFinFilt()"`;
+  return `<div class="fvf"><label class="lbl" for="ffp">المشروع</label><select id="ffp" aria-label="المشروع" ${on('fp')}>${opt('', 'كل المشاريع', fp)}${(d.projects || []).filter(p => !p.archived || usedP.has(p.id)).map(p => opt(p.id, esc(p.name), fp)).join('')}${usedP.has('') ? opt('-', 'بدون مشروع', fp) : ''}</select>
+      <label class="lbl" for="ffe">الموظف</label><select id="ffe" aria-label="الموظف" ${on('fe')}>${opt('', 'كل الموظفين', fe)}${d.employees.map(e => opt(e.id, esc(shortName(e.name)), fe)).join('')}${all.some(x => !x.emp) ? opt('-', 'أنت', fe) : ''}</select>
+      <label class="lbl" for="ffs">الحالة</label><select id="ffs" aria-label="الحالة" ${on('fs')}>${opt('', 'كل الحالات', fs)}${opt('review', 'تنتظر اعتمادك', fs)}${opt('ok', 'معتمدة', fs)}${opt('returned', 'مرتجعة' + (nRt ? ' (' + nRt + ')' : ''), fs)}</select></div>`;
+}
+function finFiltL(d, all) {
+  const fp = S.fx.fp || '', fe = S.fx.fe || '', fs = S.fx.fs || '', L = [];
+  if (fp) L.push({t: esc(projName(fp === '-' ? '' : fp)), clr: "S.fx.fp=''"});
+  if (fe) L.push({t: fe === '-' ? 'أنت' : esc(shortName((empById(fe) || {}).name || 'موظف')), clr: "S.fx.fe=''"});
+  if (fs) L.push({t: ({review: 'تنتظر اعتمادك', ok: 'معتمدة', returned: 'مرتجعة'})[fs] || fs, clr: "S.fx.fs=''"});
+  return L;
+}
+function openFinFilt() {
+  const c = finCtx(), all = c.items.filter(x => x.kind === 'inv'), n = finFiltL(c.d, all).length;
+  ovOpen(`<b class="shh">تصفية الفواتير</b>${finFiltSel(c.d, all)}
+    ${n ? `<div class="g21"><button class="btn2 cu" onclick="ovClose()">تم</button><button class="btn2" onclick="S.fx.fp='';S.fx.fe='';S.fx.fs='';S.fx.all=false;renderFin();openFinFilt()">مسح الكل</button></div>` : '<button class="btn2 cu" onclick="ovClose()">تم</button>'}`);
+}
 function renderFinCard(c) {
   /* الإصدار 163: كل بنك مطابقته مع كشفه لحاله. الافتراضي أول بنك عليه مشتريات */
   const bks = bankList(), lg = (bks.find(b => b.legacy) || {}).id || '', bkOf = x => x.bank || lg, allC = cardInv(c);
@@ -3859,12 +3892,12 @@ function renderFinRv(c) {
 /* الإصدار 99: الحركات مجمّعة حسب اليوم، فالسطر فيه الوقت بس والتاريخ في عنوان المجموعة */
 function finLedger(c, e) {
   const L = [], mine = c.items.filter(x => x.emp === e.id);
-  mine.filter(x => x.kind === 'give' && x.paidBy === 'out').forEach(x => L.push({ts: x.ts, k: 'c', dc: -x.amount, h: `<button class="strb" onclick="giftEditInv('${x.id}')"><div class="str"><span><b style="font-weight:600">عطية · <span data-notr>${esc(x.desc)}</span></b><div class="tm">من عهدته%%B%%</div></span><b class="iva">${M(x.amount, '−', 'neg')} ‹</b></div></button>`})); /* 202 */
+  mine.filter(x => x.kind === 'give' && x.paidBy === 'out').forEach(x => L.push({ts: x.ts, k: 'c', dc: -x.amount, h: `<button class="strb" onclick="giftEditInv('${x.id}')"><div class="str"><span><b style="font-weight:600">عطية · <span data-notr>${esc(x.desc)}</span></b><div class="tm">من عهدته%%B%%</div></span><b class="iva">${M(x.amount, '−', 'neg')}<span class="ivch">${I('chevron-left', 15)}</span></b></div></button>`})); /* 202 */
   mine.filter(x => x.kind === 'give' && x.paidBy !== 'out').forEach(x => L.push({ts: x.ts, k: 'c', dc: x.paidBy === 'own' ? 0 : x.paidBy === 'ret' ? -x.amount : x.amount, h: `<div class="str"><span><b style="font-weight:600">${x.paidBy === 'own' ? 'سدّدت له' : x.paidBy === 'ret' ? 'إعادة من العهدة' : 'سلّمته عهدة'}</b>${x.desc && !['عهدة', 'سداد', 'رجّع الباقي', 'إعادة المتبقي'].includes(x.desc) ? ' · ' + esc(x.desc) : ''}<div class="tm">${t12(x.ts)}${x.method ? ' · ' + esc(x.method) : ''}%%B%%</div></span>
       <span style="display:flex;align-items:center;gap:4px">${x.nph ? `<button class="ivph ${S.iopen[x.id] ? 'on' : ''}" onclick="openInvPh('${x.id}', true)" aria-label="إيصال التحويل${x.nph > 1 ? ' (' + x.nph + ')' : ''}" aria-expanded="${!!S.iopen[x.id]}">${I('image', 16)}${x.nph > 1 ? `<small>${x.nph}</small>` : ''}</button>` : ''}<b class="iva ${x.paidBy === 'ret' ? 'r' : 'g'}">${M(x.amount, x.paidBy === 'ret' ? '−' : '+', x.paidBy === 'ret' ? 'neg' : 'pos')}</b><button class="ed" onclick="askGiveEdit('${x.id}')" aria-label="تعديل">${I('pencil', 16)}</button></span></div>${S.iopen[x.id] && x.nph ? invPhotosHtml(x, true) : ''}`})); /* 179 */
   mine.filter(x => x.kind === 'inv' && x.status === 'ok').forEach(x => {
     const fromC = (x.paidBy || 'cash') === 'cash', rt = isRet(x); /* 190: المرتجع الكاش يرجع للعهدة */
-    L.push({ts: x.ts, k: 'c', dc: fromC ? -x.amount : 0, h: `<button class="strb" onclick="openInvD('${x.id}')"><div class="str"><span><b style="font-weight:600">${rt ? esc(x.desc) : 'فاتورة · ' + esc(x.desc)}</b>${wBadge(x)}<div class="tm">${t12(x.ts)} · ${esc(x.pname || 'عام')}%%B%%</div></span><b class="iva${rt ? ' g' : ''}">${rt ? retAmt(x) : M(x.amount, fromC ? '−' : '', fromC ? 'neg' : '')} ‹</b></div></button>`});
+    L.push({ts: x.ts, k: 'c', dc: fromC ? -x.amount : 0, h: `<button class="strb" onclick="openInvD('${x.id}')"><div class="str"><span><b style="font-weight:600">${rt ? esc(x.desc) : 'فاتورة · ' + esc(x.desc)}</b>${wBadge(x)}<div class="tm">${t12(x.ts)} · ${esc(x.pname || 'عام')}%%B%%</div></span><b class="iva${rt ? ' g' : ''}">${rt ? retAmt(x) : M(x.amount, fromC ? '−' : '', fromC ? 'neg' : '')}<span class="ivch">${I('chevron-left', 15)}</span></b></div></button>`});
   });
   (e.tx || []).forEach(t => {
     const armed = S.armed === 'tx_' + t.id;
@@ -3883,7 +3916,7 @@ function renderFinEmp(c, id, mode) {
   let h = `<button class="back" onclick="tsub(null)">${I('arrow-right', 17)}${esc(shortName(e.name))}</button><div class="fxh"><h2>${sal ? 'راتب' : 'عهدة'} ${esc(shortName(e.name))}</h2><span>${esc(d.month)}</span></div>`;
   /* الإصدار 92: الفواتير المرجّعة اللي ما صحّحها الموظف تبان هنا وتنحذف */
   const rt = mine.filter(x => x.kind === 'inv' && x.status === 'returned');
-  if (!sal && rt.length) h += `<button class="dtog" style="padding:6px 2px 10px;color:var(--red)" onclick="S.fx.rt=!S.fx.rt;S.armed=null;renderFin()" aria-expanded="${!!S.fx.rt}">فواتير مرتجعة لديه (${rt.length}) · ${rt.reduce((a, x) => a + x.amount, 0).toLocaleString('en-US')}${S.fx.rt ? ' · إخفاء' : ''}</button>` + (S.fx.rt ? `<div class="sub" style="margin:0 2px 8px">أعدتها له ولم يصحّحها. لا تُحتسب في العهدة ولا المصاريف. الحذف نهائي.</div>` + rt.map(x => invRowHtml(x, false)).join('') + '<div style="height:12px"></div>' : '');
+  if (!sal && rt.length) h += `<button class="dtog" style="padding:6px 2px 10px;color:var(--red)" onclick="S.fx.rt=!S.fx.rt;S.armed=null;renderFin()" aria-expanded="${!!S.fx.rt}">فواتير مرتجعة لديه (${rt.length}) · ${fmA(rt.reduce((a, x) => a + x.amount, 0))}${S.fx.rt ? ' · إخفاء' : ''}</button>` + (S.fx.rt ? `<div class="sub" style="margin:0 2px 8px">أعدتها له ولم يصحّحها. لا تُحتسب في العهدة ولا المصاريف. الحذف نهائي.</div>` + rt.map(x => invRowHtml(x, false)).join('') + '<div style="height:12px"></div>' : '');
   if (sal) h += salAdminHtml(e, f);
   if (!sal) h += `<div class="card"><div class="fxb">
       <div><b>${p.c < 0 ? 'صرف أكثر من عهدته' : 'معه عهدة'}</b>${M(Math.abs(p.c), p.c < 0 ? '−' : '', p.c < 0 ? 'neg' : '')}<small>سلّمته ${M(p.g || 0, '', 't')}${p.rt ? ' · أعاد ' + M(p.rt, '', 't') : ''} · صرف ${M(p.cash || 0, '', 't')}${p.gf ? ' · عطايا ' + M(p.gf, '', 't') : ''}${p.rf ? ' · مرتجعات ' + M(p.rf, '', 't') : ''}</small></div>
@@ -3940,7 +3973,7 @@ function renderFinProj(c, k) {
 /* الإصدار 145: اتفاقات المقاولين والفنيين (قراري 28 نوفمبر). كل سعر معتمد بالمقطوعية اتفاق، وفاتورة «أجور» تُربط باتفاق: المتفق، المدفوع، المتبقي */
 function agrAll() { return (API.agrs && API.agrs()) || []; }
 function agrById(id) { return id ? agrAll().find(a => a.id === id) : null; }
-function agrN(n) { return (Math.round((Number(n) || 0) * 100) / 100).toLocaleString('en-US', {maximumFractionDigits: 2}); }
+function agrN(n) { return fmA(n); }
 function agrShort(a) { return String(a.item || '').replace(/^اتفاق مع\s+/, '') || a.item; }
 function agrLeft(a) { return Math.round((a.amount - a.paid) * 100) / 100; }
 function agrDone(a) { return a.st !== 'open' || (agrLeft(a) <= 0 && !agrWaitInst(a)); }
@@ -4392,7 +4425,7 @@ function payWord(x) {
 }
 function invDayRow(x, showEmp, noProj) {
   const st = invSt(x, false), meta = [showEmp ? esc(x.ename || (x.emp ? '' : 'أنت')) : '', noProj ? '' : esc(x.pname || 'عام'), esc(invCatL(x)), xferTag(x), x.vendor ? esc(x.vendor) : '', t12(x.ts)].filter(Boolean).join(' · ');
-  return `<button class="strb" onclick="openInvD('${x.id}')"><div class="str"><span><b style="font-weight:600">${esc(x.desc)}</b><div class="tm">${meta}${payWord(x)}${x.status !== 'ok' ? ' · <span class="badge ' + st[0] + '">' + st[1] + '</span>' : ''}${x.warrantyUntil ? ' · ضمان حتى ' + dmy(x.warrantyUntil) : ''}${x.taskDeleted ? ' · <span class="tdel">حُذف عملها</span>' : ''}${(x.photos || []).length ? `<span class="ic" aria-label="فيها صورة">${I('image', 13)}</span>` : ''}</div>${invFixTag(x)}${x.status === 'returned' && x.reason ? `<div class="tm rsn">${esc(x.reason)}</div>` : ''}</span><b class="iva${isRet(x) ? ' g' : ''}">${isRet(x) ? retAmt(x) : M(x.amount)} ‹</b></div></button>${x.status === 'review' ? `<div class="rvb">${invRvBtns(x)}</div>` : ''}`;
+  return `<button class="strb" onclick="openInvD('${x.id}')"><div class="str"><span><b style="font-weight:600">${esc(x.desc)}</b><div class="tm">${meta}${payWord(x)}${x.status !== 'ok' ? ' · <span class="badge ' + st[0] + '">' + st[1] + '</span>' : ''}${x.warrantyUntil ? ' · ضمان حتى ' + dmy(x.warrantyUntil) : ''}${x.taskDeleted ? ' · <span class="tdel">حُذف عملها</span>' : ''}${(x.photos || []).length ? `<span class="ic" aria-label="فيها صورة">${I('image', 13)}</span>` : ''}</div>${invFixTag(x)}${x.status === 'returned' && x.reason ? `<div class="tm rsn">${esc(x.reason)}</div>` : ''}</span><b class="iva${isRet(x) ? ' g' : ''}">${isRet(x) ? retAmt(x) : M(x.amount)}<span class="ivch">${I('chevron-left', 15)}</span></b></div></button>${x.status === 'review' ? `<div class="rvb">${invRvBtns(x)}</div>` : ''}`;
 }
 function invDaysHtml(list, showEmp, noProj, lim, allLabel, fold) {
   const d = S.data, L = list.slice().sort((a, b) => a.ts < b.ts ? 1 : a.ts > b.ts ? -1 : 0), days = [], by = {};
@@ -4424,7 +4457,7 @@ function chipOn(b) { [].forEach.call(b.parentNode.children, x => { const on = x 
 function ivSumHtml() {
   const f = S.inv || {}, n = API.parseAmt(f.amount), ps = ((S.empData || {}).projects) || [], p = ps.find(x => x.id === f.project);
   if (!(n > 0)) return '<span>اكتب المبلغ لتتمكن من الإرسال</span>';
-  return `<span>سترسل ${n.toLocaleString('en-US', {maximumFractionDigits: 2})} ريال</span>${f.cat === 'sal' && f.salEmp && salName(f.salEmp) ? ` · <span>راتب ${esc(salName(f.salEmp))}</span>` : ''} · <span>${esc(p ? p.name : 'بدون مشروع')}</span> · <span>${{own: 'من حسابك الخاص', card: 'دفعها المدير العام'}[f.paidBy] || 'من العهدة'}</span>${(a => a ? ` · <span>اتفاق: ${esc(agrShort(a))}</span>` : '')(agrCur(f))}`;
+  return `<span>سترسل ${fmA(n)} ريال</span>${f.cat === 'sal' && f.salEmp && salName(f.salEmp) ? ` · <span>راتب ${esc(salName(f.salEmp))}</span>` : ''} · <span>${esc(p ? p.name : 'بدون مشروع')}</span> · <span>${{own: 'من حسابك الخاص', card: 'دفعها المدير العام'}[f.paidBy] || 'من العهدة'}</span>${(a => a ? ` · <span>اتفاق: ${esc(agrShort(a))}</span>` : '')(agrCur(f))}`;
 }
 function salPickHtml(f) {
   const tm = ((S.empData || {}).team) || [];
@@ -5088,7 +5121,7 @@ async function pay(emp, month) {
   /* الإصدار 92: المبلغ أقل من الباقي له: الافتراضي يتسجل دفعة والشهر يبقى مفتوح، وإقفال الشهر بالمبلغ الناقص يحتاج اختيار صريح */
   const pe = empById(emp), pu = pe && (pe.unpaid || []).find(u => u.month === month), need = pu ? Math.max(0, Math.round((pu.net - (pu.credit || 0)) * 100) / 100) : 0, nv = API.parseAmt(v);
   if (!pay.force && pu && nv > 0 && nv < need - 0.005) {
-    const fm = n => (Math.round(n * 100) / 100).toLocaleString('en-US');
+    const fm = fmA;
     S.payq = {emp, month, v: nv, dt};
     return ovOpen(`<label class="shh">المبلغ أقل من المتبقي له</label>
       <div class="sub" style="margin:-6px 0 10px">راتب ${esc(pu.label)}: المتبقي له ${fm(need)}، وكتبت ${fm(nv)}.</div>
@@ -5110,7 +5143,7 @@ async function payPart() {
   const un = lockBtn('جاري الحفظ…');
   try {
     S.data = await call('apiSalPart', BOOT.key, {emp: q.emp, amount: q.v, date: q.dt, month: q.month, note: ''}); S.payq = null; S.armed = null; if (S.pd) delete S.pd[q.emp + q.month]; if (S.pv) delete S.pv[q.emp + q.month]; ovClose(); renderAdmin();
-    const e = empById(q.emp); toast('تم حفظ الدفعة، والمتبقي ' + ((e && e.sal ? e.sal.left : 0)).toLocaleString('en-US'));
+    const e = empById(q.emp); toast('تم حفظ الدفعة، والمتبقي ' + fmA(e && e.sal ? e.sal.left : 0));
   } catch (err) { if (un) un(); const x = $('#pqerr'); if (x) x.textContent = err; else toastErr(err); }
 }
 function payClose() { const q = S.payq; if (!q) return; S.payq = null; ovClose(); S.armed = 'pay_' + q.emp + q.month; pay.force = true; return pay(q.emp, q.month); }
@@ -5138,12 +5171,12 @@ function salAdminHtml(e, f) {
   if (st.show) {
     const fut = unp.filter(u => !(u.due && u.due <= today)).map(u => ({u, v: n(Math.max(0, u.net - (u.credit || 0)))})).filter(x => x.v > 0);
     const late = n(st.left - fut.reduce((a, x) => a + x.v, 0));
-    const nx = fut.length && st.left > 0 && late >= 0 ? `<div class="sub slnx">${late > 0 ? 'المتأخر حالياً <b>' + late.toLocaleString('en-US') + '</b> · و' : 'لا يوجد متأخر · '}${fut.map(x => x.v.toLocaleString('en-US') + ' راتب ' + esc(x.u.label) + (x.u.due ? ' يستحق ' + esc(dueL(x.u.due)) : '')).join('، ')}</div>` : '';
+    const nx = fut.length && st.left > 0 && late >= 0 ? `<div class="sub slnx">${late > 0 ? 'المتأخر حالياً <b>' + fmA(late) + '</b> · و' : 'لا يوجد متأخر · '}${fut.map(x => fmA(x.v) + ' راتب ' + esc(x.u.label) + (x.u.due ? ' يستحق ' + esc(dueL(x.u.due)) : '')).join('، ')}</div>` : '';
     h += `<div class="card slc">${ctitle('receipt', 'كشف المستحقات والدفعات')}
     <div class="slst"><div><b>إجمالي المستحق</b><div class="v">${M(st.due)}</div></div><div><b>المدفوع</b><div class="v pos">${M(st.paid)}</div></div><div><b>المتبقي</b><div class="v ${st.left > 0 ? 'neg' : 'pos'}">${M(st.left)}</div></div></div>${nx}</div>`;
   }
   const act = f ? formHtml(e, f) : salActHtml(e).replace(/<div class="hair"><\/div>$/, '');
-  if (act) h += `<div class="card slac">${act}</div>`;
+  if (act) h += `<div class="card slac${f ? '' : ' sl4'}">${act}</div>`; /* 203: بدون نموذج، أزرار الراتب صف واحد بدون بطاقة حولها */
   h += salCfgHtml(e); /* 201 */
   const uBy = {}; unp.forEach(u => { uBy[u.month] = u; });
   const pmU = unp.length ? (unp.find(u => S.fx.pm === e.id + u.month) || unp.find(u => S.armed === 'pay_' + e.id + u.month) || unp[0]) : null;
@@ -5218,7 +5251,7 @@ function salCardHtml(e, admin) {
   /* الإصدار 90: عند المدير سطر يفصل المتأخر عن الشهر اللي ما حان موعده، والشهور المسددة تنطوي */
   const today = (S.data || {}).today || '', fut = admin ? (e.unpaid || []).filter(u => !(u.due && u.due <= today)).map(u => ({u, v: n(Math.max(0, u.net - (u.credit || 0)))})).filter(x => x.v > 0) : [];
   const late = n(st.left - fut.reduce((a, x) => a + x.v, 0));
-  const nx = fut.length && st.left > 0 && late >= 0 ? `<div class="sub slnx">${late > 0 ? 'المتأخر حالياً <b>' + late.toLocaleString('en-US') + '</b> · و' : 'لا يوجد متأخر · '}${fut.map(x => x.v.toLocaleString('en-US') + ' راتب ' + esc(x.u.label) + (x.u.due ? ' يستحق ' + esc(dueL(x.u.due)) : '')).join(' و')}</div>` : '';
+  const nx = fut.length && st.left > 0 && late >= 0 ? `<div class="sub slnx">${late > 0 ? 'المتأخر حالياً <b>' + fmA(late) + '</b> · و' : 'لا يوجد متأخر · '}${fut.map(x => fmA(x.v) + ' راتب ' + esc(x.u.label) + (x.u.due ? ' يستحق ' + esc(dueL(x.u.due)) : '')).join(' و')}</div>` : '';
   const isCl = m => m.closed || m.left <= 0, nCl = admin ? st.months.filter(isCl).length : 0, fold = nCl > 1 && !S.fx.cm;
   let h = `<div class="card slc">${ctitle('receipt', 'كشف المستحقات والدفعات')}
     <div class="slst"><div><b>إجمالي المستحق</b><div class="v">${M(st.due)}</div></div><div><b>المدفوع</b><div class="v pos">${M(st.paid)}</div></div><div><b>المتبقي</b><div class="v ${st.left > 0 ? 'neg' : 'pos'}">${M(st.left)}</div></div></div>${nx}
@@ -5235,7 +5268,7 @@ function salCardHtml(e, admin) {
 function salPartsHtml(st, admin) {
   const n = x => Math.round(x * 100) / 100;
   return st.parts.map(x => {
-    const al = x.al.map(q => q.done ? `${q.rest ? 'غطّت المتبقي من' : 'غطّت كامل'} راتب ${esc(q.label)} (${n(q.take).toLocaleString('en-US')}) <span class="pos">سُدّد</span>` : `${n(q.take).toLocaleString('en-US')} من راتب ${esc(q.label)}${q.rest ? ' (تكملة)' : ''}`).join('<br>');
+    const al = x.al.map(q => q.done ? `${q.rest ? 'غطّت المتبقي من' : 'غطّت كامل'} راتب ${esc(q.label)} (${fmA(q.take)}) <span class="pos">سُدّد</span>` : `${fmA(q.take)} من راتب ${esc(q.label)}${q.rest ? ' (تكملة)' : ''}`).join('<br>');
     const arm = S.armed === 'pt_' + x.id, can = admin && x.id === st.lastPart;
     return `<div class="slp"><div class="h"><b>${M(x.amount)}${x.month ? `<span class="sltg" style="margin-inline-start:6px">لشهر ${esc(MONTHS_AR[+x.month.slice(5, 7) - 1])}</span>` : ''}</b><span class="sub">${x.date ? dmy(x.date) : 'تاريخ غير محدد'}${can ? ` <button class="ed ${arm ? 'arm' : ''}" style="${arm ? 'color:var(--red);font-size:13px' : ''}" onclick="armPart('${x.id}')" aria-label="حذف">${arm ? 'احذف؟' : I('trash-2', 15)}</button>` : ''}</span></div>${x.note ? `<div class="sub">${esc(x.note)}</div>` : ''}
       <div class="al">${al || 'لم تُوزَّع'}<div class="sub" style="margin-top:3px">المتبقي له بعدها ${M(x.after, '', 't')}</div></div></div>`;
@@ -5274,7 +5307,7 @@ function salActHtml(e) {
 }
 function monthLbl(mk) { return mk ? MONTHS_AR[+mk.slice(5, 7) - 1] + ' ' + mk.slice(0, 4) : ''; }
 function partPrevHtml(id) {
-  const f = S.form, pv = f && API.salPreview ? API.salPreview(id, f.amount, f.month) : null, n = x => (Math.round(x * 100) / 100).toLocaleString('en-US');
+  const f = S.form, pv = f && API.salPreview ? API.salPreview(id, f.amount, f.month) : null, n = fmA;
   if (!pv) return '<span class="sub">اكتب المبلغ لترى توزيعه قبل الحفظ</span>';
   return `<b>التوزيع قبل الحفظ</b>` + pv.al.map(q => `<div>${n(q.take)} ← ${q.done ? (q.rest ? 'المتبقي من ' : 'كامل ') + 'راتب ' + esc(q.label) + ' <span class="pos">يُسدَّد</span>' : 'من راتب ' + esc(q.label)}</div>`).join('')
     + (pv.extra > 0 ? `<div class="neg">${n(pv.extra)} زيادة عن المتبقي، لا تُحفظ</div>` : '') + `<div class="sub">المتبقي له بعدها ${n(pv.after)}</div>`;
@@ -5305,7 +5338,7 @@ async function savePart(id) {
   lockBtn('جاري الحفظ…');
   try {
     S.data = await call('apiSalPart', BOOT.key, {emp: id, amount: amt, date: dt, month: f.month || '', note: nt}); S.form = null; renderAdmin();
-    const e = empById(id); toast('تم حفظ الدفعة، والمتبقي ' + ((e && e.sal ? e.sal.left : 0)).toLocaleString('en-US'));
+    const e = empById(id); toast('تم حفظ الدفعة، والمتبقي ' + fmA(e && e.sal ? e.sal.left : 0));
   } catch (err) { renderFin(); const x = $('#sperr'); if (x) x.textContent = err; else toastErr(err); }
 }
 async function armPart(id) {
@@ -5942,7 +5975,7 @@ function empPayHtml(d) {
     </div></div>` : ''}
     ${paidRows.length ? `<div class="card">${ctitle('calendar', 'الشهور السابقة')}<div class="hist" style="margin-top:12px;grid-template-columns:${m.track ? '1.4fr auto' : '1.4fr auto auto'}">
       <div class="h">الشهر</div>${m.track ? '' : '<div class="h">الحافز</div>'}<div class="h">الصافي</div>
-      ${paidRows.map(h => `<div>${esc(h.label)} ${h.paid ? '<span class="pos">' + I('check', 14, 3) + '</span>' : ''}</div>${m.track ? '' : `<div class="cu">${num(h.bonus)}</div>`}<div>${num(h.paid ? h.paidAmount : h.net)}</div>`).join('')}
+      ${paidRows.map(h => `<div>${esc(h.label)} ${h.paid ? '<span class="pos">' + I('check', 14, 3) + '</span>' : ''}</div>${m.track ? '' : `<div class="cu">${fmA(h.bonus)}</div>`}<div>${fmA(h.paid ? h.paidAmount : h.net)}</div>`).join('')}
     </div></div>` : ''}
     ${d.tx.length ? foldCard('ptx', 'receipt', 'كشف الحساب', String(d.tx.length), d.tx.map(t => txHtml(t, false)).join('')) : ''}
     ${m.track ? '' : foldCard('prul', 'info', 'طريقة الحساب', '', rulesHtml(d.rules))}`;
@@ -6060,7 +6093,7 @@ async function doRetAdd() {
   const x = invList().find(v => v.id === f.id), v = API.parseAmt(f.amount), err = t => { const el = $('#rfaerr'); if (el) el.textContent = t; };
   if (!x) return err('الفاتورة غير موجودة، حدّث الصفحة');
   if (!(v > 0)) return err('اكتب المبلغ الذي رجع');
-  if (v > retLeft(x) + 0.001) return err('المبلغ أكثر من المتبقي في الفاتورة (' + retLeft(x).toLocaleString('en-US') + ')');
+  if (v > retLeft(x) + 0.001) return err('المبلغ أكثر من المتبقي في الفاتورة (' + fmA(retLeft(x)) + ')');
   if (f.way === 'cash' && !f.shots.length) return err('أرفق صورة إيصال المرتجع');
   f.busy = true; askRetAdd(f.id);
   try {
@@ -8420,7 +8453,7 @@ function astAll() { return astD().assets || []; }
 function astById(id) { return astAll().find(a => a.id === id); }
 function astPlan(id) { for (const a of astAll()) { const p = a.plans.find(x => x.id === id); if (p) return {a: a, p: p}; } return null; }
 function astDn(n) { return n === 1 ? 'يوم واحد' : n === 2 ? 'يومين' : n + (n <= 10 ? ' أيام' : ' يوماً'); }
-function astN(n) { return Number(n).toLocaleString('en-US'); }
+function astN(n) { return fmA(n); }
 /* 170: التاريخ الهجري (أم القرى) جنب تاريخ انتهاء الوثيقة، بأرقام إنجليزية */
 let astHjF;
 function astHj(d) {
@@ -8512,7 +8545,7 @@ function astAssetMeta(a) {
   if (a.warranty && a.warranty >= astD().today) o.push('ضمان حتى ' + dmy(a.warranty));
   return o.join(' · ');
 }
-function astRow(t, m, r, on) { return `<button class="strb" onclick="${on}"><div class="str"><span><b style="font-weight:600">${t}</b><div class="tm">${m}</div></span><b class="iva">${r || ''} ‹</b></div></button>`; }
+function astRow(t, m, r, on) { return `<button class="strb" onclick="${on}"><div class="str"><span><b style="font-weight:600">${t}</b><div class="tm">${m}</div></span><b class="iva">${r || ''}<span class="ivch">${I('chevron-left', 15)}</span></b></div></button>`; }
 function astListHtml() {
   const d = astD(), ro = !!S.astRO, all = astAll(), act = all.filter(a => !a.archived), arch = all.filter(a => a.archived);
   const go1 = id => ro ? `astRoOpen('${id}')` : `ssub('ast:${id}')`;
@@ -8572,7 +8605,7 @@ function astPageHtml(a) {
       : `<div class="card fxl dyc"><div class="alempty">${ro ? 'لا يوجد سجل بعد.' : car ? 'لا يوجد سجل بعد. سجّل هنا الزيت والكفرات والإصلاحات.' : 'لا يوجد سجل بعد. سجّل هنا كل إصلاح أو صيانة.'}</div></div>`}
     ${!ro /* 194 */ && Object.keys(byT).length > 1 ? foldCard('astc' + id, 'receipt', `تكلفة ${yr} حسب النوع`, M(spent) + ' · ' + Object.keys(byT).length + ' أنواع', `<div class="card fxl dyc" style="margin:0">${Object.keys(byT).sort((x, y) => byT[y] - byT[x]).map(t => `<div class="str" style="padding:12px 0"><span><b style="font-weight:500">${AST_T[t] || 'أخرى'}</b></span><b class="iva">${M(byT[t])}</b></div>`).join('')}</div>`, false, 'astnf') : ''}`;
   const delOk = !a.logs.some(g => g.type !== 'buy') && !(a.shots || []).length /* 192 */, arm = S.armed === 'ast_' + id;
-  const mrow = (ic, t, on, cls) => `<button class="strb ${cls || ''}" onclick="${on}"><div class="str"><span style="display:flex;align-items:center;gap:10px">${I(ic, 16)}<b>${t}</b></span><b class="iva">‹</b></div></button>`;
+  const mrow = (ic, t, on, cls) => `<button class="strb ${cls || ''}" onclick="${on}"><div class="str"><span style="display:flex;align-items:center;gap:10px">${I(ic, 16)}<b>${t}</b></span><b class="iva"><span class="ivch">${I('chevron-left', 15)}</span></b></div></button>`;
   const manage = ro ? '' : `<div class="sech">إدارة ${car ? 'السيارة' : 'الأصل'}</div><div class="card fxl dyc amg">${mrow('pencil', 'تعديل البيانات', `astEditOpen('${id}')`)}${mrow('archive', a.archived ? 'إرجاع من الأرشيف' : 'أرشفة', `astArch('${id}',${a.archived ? 'false' : 'true'})`)}${delOk ? mrow('trash-2', arm ? 'تأكيد الحذف النهائي' : 'حذف ' + (car ? 'السيارة' : 'الأصل'), `astDel('${id}')`, 'rd') : ''}</div>${delOk ? `<div class="err" id="astperr">${arm ? astDelWarn(a) : ''}</div>` : `<div class="sub" style="margin:6px 2px 0">الحذف متاح للأصل الذي ليس له سجل ولا صور. أرشفه بدل الحذف.</div>`}`;
   return `${head}${sum}
     ${a.archived ? `<div class="note info" style="margin-top:10px">${I('info', 16)}<div>هذا الأصل مؤرشف، ومواعيده لا تُحسب في المستحق.</div></div>` : ''}
