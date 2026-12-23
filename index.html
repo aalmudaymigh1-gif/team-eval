@@ -3038,7 +3038,10 @@ function teamEmp(d, e) {
   /* الإصدار 203: صف لكل موظف داخل بطاقة وحدة (قائمة مثل الإعدادات). يمين: الاسم، وتحته شارة العهدة (لو فيه) وآخر ظهور، واللي ينتظرك.
      يسار: المتبقي من الراتب وموعد صرفه. بدون دائرة الحرف، وبدون قص النص: لو ما كفى الصف ينزل سطر (قرار المالك) */
   const sv = e.stop && !f.un.length ? ['', 'موقوف من ' + MONTHS_AR[+e.stop.slice(5, 7) - 1]] : f.cur ? [fmN(f.left(f.cur)), 'يُصرف ' + dueL(f.cur.due)] : f.late.length ? [fmN(f.lateSum), 'متأخر', 'r'] : e.salary ? ['', 'مصروف'] : ['', '']; /* 141 */
-  const nd = r => f.needs.filter(x => !!x.r === r).map(x => esc(x.c) + (x.a != null ? ' <b>' + fmN(x.a) + '</b>' : '')).join(' · ');
+  /* الرواتب المستحقة سطر واحد مختصر «متأخر: راتبان · 3,966.67» بدل كل شهر لحاله (التفاصيل في صفحة راتبه)، عشان ما ينكسر الصف */
+  const sl = f.needs.filter(x => x.r && x.c.indexOf('راتب ') === 0), sn = sl.length, ss = sl.reduce((t, x) => t + (x.a || 0), 0);
+  const nl = f.needs.filter(x => sl.indexOf(x) < 0).concat(sn ? [{c: (f.late.some(u => u.due < S.data.today) ? 'متأخر: ' : 'مستحق: ') + (sn === 1 ? 'راتب واحد' : sn === 2 ? 'راتبان' : sn + ' رواتب') + ' ·', a: ss, r: 1}] : []);
+  const nd = r => nl.filter(x => !!x.r === r).map(x => esc(x.c) + (x.a != null ? ' <b>' + fmN(x.a) + '</b>' : '')).join(' · ');
   const chips = (nd(true) ? `<span class="tnd r">${nd(true)}</span>` : '') + (nd(false) ? `<span class="tnd a">${nd(false)}</span>` : '');
   const cu = f.p.c ? `<i class="cut${f.p.c < 0 ? ' r' : ''}">عهدة ${(f.p.c < 0 ? '−' : '') + fmN(Math.abs(f.p.c))}</i>` : '';
   return `<button class="trow" onclick="openFile('${e.id}')"><span class="tk"><b>${esc(e.name)}</b><small>${cu}<span data-seen="${e.id}">${seenHtml(e.seen, e.left)}</span></small>${chips}</span><span class="tv">${sv[0] ? `<b class="${sv[2] || ''}">${sv[0]}</b>` : ''}${sv[1] ? `<small>${sv[1]}</small>` : ''}</span><span class="ch">${I('chevron-left', 16)}</span></button>`;
