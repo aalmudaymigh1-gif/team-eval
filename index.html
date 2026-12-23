@@ -5975,7 +5975,7 @@ function empPayHtml(d) {
     </div></div>` : ''}
     ${paidRows.length ? `<div class="card">${ctitle('calendar', 'الشهور السابقة')}<div class="hist" style="margin-top:12px;grid-template-columns:${m.track ? '1.4fr auto' : '1.4fr auto auto'}">
       <div class="h">الشهر</div>${m.track ? '' : '<div class="h">الحافز</div>'}<div class="h">الصافي</div>
-      ${paidRows.map(h => `<div>${esc(h.label)} ${h.paid ? '<span class="pos">' + I('check', 14, 3) + '</span>' : ''}</div>${m.track ? '' : `<div class="cu">${num(h.bonus)}</div>`}<div>${num(h.paid ? h.paidAmount : h.net)}</div>`).join('')}
+      ${paidRows.map(h => `<div>${esc(h.label)} ${h.paid ? '<span class="pos">' + I('check', 14, 3) + '</span>' : ''}</div>${m.track ? '' : `<div class="cu">${fmA(h.bonus)}</div>`}<div>${fmA(h.paid ? h.paidAmount : h.net)}</div>`).join('')}
     </div></div>` : ''}
     ${d.tx.length ? foldCard('ptx', 'receipt', 'كشف الحساب', String(d.tx.length), d.tx.map(t => txHtml(t, false)).join('')) : ''}
     ${m.track ? '' : foldCard('prul', 'info', 'طريقة الحساب', '', rulesHtml(d.rules))}`;
