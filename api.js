@@ -85,6 +85,12 @@
   let AGR = [], AGRMAP = {};
   /* 146: الاتفاق يُربط بفاتورة «أجور» أو «مواد» (اتفاقات التفصيل والتوريد تُسجَّل مواد) */
   const agrCat_ = c => c === 'wage' || c === 'mat' || c === 'supinst'; /* 159: «توريد وتركيب» مثل index.html agrCat */
+  /* 204: القاعدة ترسل للموظف العقد والجدول بدون see، وبس لو «يظهر للموظف» مشغّل. فوصولهم له يعني see */
+  function conNorm_(c) {
+    const o = c && typeof c === 'object' ? c : null;
+    return { files: (o && Array.isArray(o.files) ? o.files : []).map(String), see: !!o && (CRED.k ? !!o.see : true), old: !!(o && o.old),
+      sch: (o && Array.isArray(o.sch) ? o.sch : []).map(r => ({ n: String(r.n || ''), a: Number(r.a) || 0, w: String(r.w || '') })) };
+  }
   function agrNorm_(l) {
     AGR = (Array.isArray(l) ? l : []).map(a => ({ id: String(a.id), project: String(a.project || ''), item: String(a.item || ''), sup: String(a.sup || ''), unit: String(a.unit || ''), dur: String(a.dur || ''),
       amount: Number(a.amount) || 0, base: a.base !== undefined && a.base !== null && a.base !== '' ? Number(a.base) || 0 : Number(a.amount) || 0, /* 158: المتفق = الأساسي + الإضافات */
@@ -93,6 +99,7 @@
       instReq: a.instReq && a.instReq.by ? { by: String(a.instReq.by), name: String(a.instReq.name || ''), at: Number(a.instReq.at) || 0 } : null,
       st: a.st === 'closed' ? 'closed' : 'open', quote: String(a.quote || ''), at: String(a.at || ''), paid: Number(a.paid) || 0, pend: Number(a.pend) || 0,
       pays: (Array.isArray(a.pays) ? a.pays : []).map(p => ({ id: String(p.id), amount: Number(p.amount) || 0, st: String(p.st || ''), ts: String(p.ts || ''), desc: String(p.desc || ''), emp: String(p.emp || ''), paidBy: String(p.paidBy || '') })),
+      con: conNorm_(a.con), /* 204: العقد وجدول الدفعات */
       mine: (Array.isArray(a.mine) ? a.mine : []).map(String) }));
     AGRMAP = {};
     AGR.forEach(a => { a.pays.forEach(p => { AGRMAP[p.id] = a.id; }); a.mine.forEach(i => { AGRMAP[i] = a.id; }); });
@@ -1401,6 +1408,23 @@
       if (op === 'xadd') await withRid(x => rpc('agr_exec', { k: k, op: 'xadd', a: x }), 'agr_xadd', a); /* 158: الضغط مرتين ما يضيفها مرتين */
       else await rpc('agr_exec', { k: k, op: String(op), a: a });
       await agrLoad_();
+      return adminPayload_();
+    },
+    /* 204: عقد الاتفاق (للمدير العام): addf (ملفات) · delf (f) · see (on) · sch (rows). القاعدة ترجّع العقد بعد العملية، فما يحتاج تحميل ثاني */
+    async apiAgrCon(k, op, x, shots) {
+      x = x || {};
+      if (!RAW || CRED.k !== k) await loadAdmin(k);
+      const a = { id: String(x.id || '') };
+      if (op === 'addf') {
+        const list = (Array.isArray(shots) ? shots : []).slice(0, 5); a.files = [];
+        if (!list.length) throw new Error('أرفق ملف العقد');
+        for (const d of list) a.files.push(d && d.pdf ? await pdfUp_(k, '', d.pdf) : await API.apiUploadImg(k, d));
+      } else if (op === 'delf') a.f = String(x.f || '');
+      else if (op === 'see') a.on = !!x.on;
+      else if (op === 'sch') a.rows = (Array.isArray(x.rows) ? x.rows : []).map(r => ({ n: String(r.n || ''), a: String(r.a), w: String(r.w || '') }));
+      else throw new Error('عملية غير معروفة');
+      const r = await rpc('agr_con', { k: k, op: op, a: a }), g = AGR.find(v => v.id === a.id);
+      if (g && r && r.con) g.con = conNorm_(r.con); else await agrLoad_();
       return adminPayload_();
     },
     agrs() { return AGR; },

@@ -1750,6 +1750,22 @@ html:root .agit{margin-top:12px}
 html:root .agin{background:var(--fill)}
 html:root .agiwt .agih{color:var(--amber)}
 html:root .agrqt{font-size:14px;margin-top:8px}
+/* 204: العقد وجدول الدفعات. .cft ملف العقد وعليه زر الحذف، .cst حالة الدفعة، .cfr صف الدفعة في النموذج */
+html:root .agx b.cvl{flex-direction:column;align-items:flex-end;gap:2px;flex:none}
+html:root .cst{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500}
+html:root .cst.ok{color:var(--acc-dk)}
+html:root .cst.nx{color:var(--amber)}
+html:root .cst .mn{font-weight:500}
+html:root .cft{position:relative;display:grid}
+html:root .cft .pdoc{aspect-ratio:1;min-width:0}
+html:root .cfx{position:absolute;top:0;left:0;display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0;border:0;background:none;color:var(--acc-dk);font:inherit;font-size:12px;cursor:pointer}
+html:root .cfx svg{width:28px;height:28px;padding:7px;border-radius:999px;background:var(--surface);box-shadow:0 1px 2px rgba(37,42,49,.2)}
+html:root .cfx.arm{left:4px;right:4px;top:4px;border-radius:999px;background:var(--red);color:#fff;font-weight:600}
+html:root .madd.cad{width:auto;height:auto;aspect-ratio:1;border-radius:16px}
+html:root .cfr{padding:10px 0;border-bottom:1px solid var(--line)}
+html:root .cfr input{margin:0}
+html:root .cfh{display:grid;grid-template-columns:minmax(0,1fr) 108px 36px;gap:8px;align-items:center;margin-bottom:8px}
+html:root .cfh .agxd{min-height:44px}
 /* 161: زر «إضافة صورة أو ملف» في تعديل الفاتورة (label بشكل btn2) */
 html:root .ieadd{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:8px;cursor:pointer}
 /* 162: سطر البند في «حسب البند» زر يفتح فواتيره */
@@ -1994,9 +2010,9 @@ html:root .sl4 .salact button.rd svg{color:var(--red)}
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=203"></script>
+<script src="api.js?v=204"></script>
 <script>
-const APP_VER = '203';
+const APP_VER = '204';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -3468,7 +3484,7 @@ function ovOpen(html) {
   document.documentElement.classList.add('lock');
   if (top) { const sh = o.querySelector('.sheet'); if (sh) sh.scrollTop = top; }
 }
-function ovClose() { if (typeof camStop === 'function') camStop(); const o = $('#ov'); o.innerHTML = ''; o.classList.remove('on'); document.documentElement.classList.remove('lock'); S.sheet = false; RP.form = null; RP.edit = null; RP.td = null; S.gform = null; S.xe = null; S.dcf = null; S.dcv = null; S.dcb = null; S.grc = null; RP.wp = null; S.gft = null; }
+function ovClose() { if (typeof camStop === 'function') camStop(); const o = $('#ov'); o.innerHTML = ''; o.classList.remove('on'); document.documentElement.classList.remove('lock'); S.sheet = false; RP.form = null; RP.edit = null; RP.td = null; S.gform = null; S.xe = null; S.dcf = null; S.dcv = null; S.dcb = null; S.grc = null; RP.wp = null; S.gft = null; S.asc = null; }
 
 async function addProject(from) {
   const inp = $('#pn_new'), err = $('#perr');
@@ -4227,11 +4243,12 @@ function agrOpen(id, keep) {
   const stL = {review: 'بانتظار الاعتماد', returned: 'مرتجعة'};
   const pay = p => { const e = d.employees.find(v => v.id === p.emp), has = items.some(v => v.id === p.id);
     return `<${has ? `button onclick="openInvD('${p.id}')"` : 'div'} class="agp"><span>${esc(p.desc)}<small>${dmyt(p.ts)} · ${esc(e ? shortName(e.name) : 'أنت')}${stL[p.st] ? ' · ' + stL[p.st] : ''}</small></span><b>${M(p.amount, '', 't')}</b></${has ? 'button' : 'div'}>`; };
-  ovOpen(`<div class="agd"><label class="shh" for="agam">${esc(a.item)}</label>
+  ovOpen(`<div class="agd" data-agc="${id}"><label class="shh" for="agam">${esc(a.item)}</label>
     <div class="sub" style="margin:-6px 0 0">${[a.sup, a.quote ? a.unit : '', a.dur, (a.quote ? 'اعتُمد ' : 'أُضيف ') + dmy(String(a.at).slice(0, 10)), a.st !== 'open' ? 'مقفل' : ''].filter(Boolean).map(esc).join(' · ')}</div>
     <div class="agn3"><div><b>المتفق</b>${M(a.amount, '', 't')}</div><div><b>المدفوع</b>${M(a.paid, '', 't')}</div><div><b>${left < 0 ? 'زيادة' : 'المتبقي'}</b>${M(Math.abs(left), '', 't')}</div></div>
     <div class="cbt"><i class="${left < 0 ? 'r' : a.paid ? '' : 'n'}" style="width:${Math.max(Math.min(pct, 100), 1)}%"></i></div>
     ${a.pend ? `<div class="sub" style="margin-top:8px">بانتظار الاعتماد ${M(a.pend, '', 't')}</div>` : ''}
+    ${agrConHtml(a, g, id)}
     ${agrInstHtml(a, id)}
     ${agrAddsHtml(a, g, id)}
     <div class="sech">الدفعات<span>${a.pays.length}</span></div>
@@ -4240,9 +4257,139 @@ function agrOpen(id, keep) {
       <div class="sub" style="margin:14px 0 4px">المبلغ الأساسي</div><input id="agam" class="qtt" inputmode="decimal" value="${esc(g.amount)}" oninput="S.ag.amount=this.value;amtPv(this.value,'apv_ag')" onkeydown="if(event.key==='Enter')agrSave()">${amtPvHtml(g.amount, 'apv_ag')}
       <div class="g21" style="margin-top:10px"><button class="btn2 cu" id="agsv" onclick="agrSave()">حفظ</button><button class="btn2" onclick="S.ag.ed=false;agrOpen('${id}',true)">إلغاء</button></div>`
     : `<div class="grid2" style="margin-top:14px"><button class="btn2" onclick="agrEd('${id}')">${I('pencil', 15)}تعديل الاتفاق</button><button class="btn2" onclick="agrDo('${a.st === 'open' ? 'close' : 'open'}',{id:'${id}'},'${id}')">${a.st === 'open' ? 'إقفال الاتفاق' : 'إعادة فتح الاتفاق'}</button></div>
-      ${!a.quote && !a.pays.length ? `<button class="btn2 rd" style="width:100%;margin-top:8px" onclick="agrDel('${id}')">${g.arm ? 'تأكيد حذف الاتفاق' : 'حذف الاتفاق'}</button>` : ''}`}
+      ${!a.quote && !a.pays.length ? `<button class="btn2 rd" style="width:100%;margin-top:8px" onclick="agrDel('${id}')">${g.arm ? (a.con.files.length ? 'تأكيد حذف الاتفاق وعقده' : 'تأكيد حذف الاتفاق') : 'حذف الاتفاق'}</button>` : ''}`}
     <div class="err" id="agerr"></div>
     <button class="clsb" onclick="agrBack()">${S.agBack ? 'رجوع للاتفاقات' : 'إغلاق'}</button></div>`);
+  agrConLoad(a);
+}
+/* الإصدار 204: العقد وجدول الدفعات داخل الاتفاق (قراري 23 ديسمبر). العقد صور أو PDF (حتى 5)، والجدول هو المتفق عليه في العقد: اسم الدفعة ومبلغها ومتى تستحق.
+   الجدول ما يغيّر أي حسبة: المسدد منه ينحسب بالترتيب من مدفوع الاتفاق (الفواتير المعتمدة المربوطة)، فدفعتين بفاتورة وحدة تنحسب صح.
+   الاثنين لي أنا بس لين أشغّل «يظهر للموظف»، والحجب في القاعدة (agr_list و files_allowed) */
+const CON_MAX = 5, CON_ROWS = 30, CON_BUSY = {};
+const CON_ORD = ['الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة', 'السادسة', 'السابعة', 'الثامنة', 'التاسعة', 'العاشرة'];
+function conName(i) { return 'الدفعة ' + (CON_ORD[i] || i + 1); }
+function conAuto(n) { for (let i = 0; i < CON_ROWS; i++) if (conName(i) === n) return true; return false; }
+function conSum(l) { return Math.round(l.reduce((t, r) => t + (r.a > 0 ? r.a : 0), 0) * 100) / 100; }
+function agrSchRows(a) {
+  let left = Math.round(a.paid * 100), nx = false, done = 0;
+  const h = a.con.sch.map(r => {
+    const v = Math.round(r.a * 100), p = Math.max(Math.min(left, v), 0); left -= p;
+    let st = '';
+    if (p >= v) { done++; st = `<span class="cst ok">${I('circle-check', 14)}<span>مسددة</span></span>`; }
+    else if (!nx) { nx = true; st = p > 0 ? `<span class="cst nx"><span>سُدِّد منها</span> ${M(p / 100, '', 't')}</span>` : '<span class="cst nx">القادمة</span>'; }
+    return `<div class="agx"><span><span>${esc(r.n)}</span>${r.w ? `<small>${esc(r.w)}</small>` : ''}</span><b class="cvl">${M(r.a, '', 't')}${st}</b></div>`;
+  }).join('');
+  return `<div class="sech">جدول الدفعات<span>سُدِّد ${done} من ${a.con.sch.length}</span></div>${h}`;
+}
+function agrConTiles(a, del) {
+  const g = S.ag || {};
+  return a.con.files.map(f => `<div class="cft"><div class="pph" data-f="${esc(f)}">جاري التحميل…</div>${del ? `<button class="cfx${g.farm === f ? ' arm' : ''}" onclick="agrConDelF('${a.id}','${esc(f)}')" aria-label="حذف ملف العقد">${g.farm === f ? 'تأكيد الحذف' : I('x', 14, 2.5)}</button>` : ''}</div>`).join('');
+}
+function agrConHtml(a, g, id) {
+  const c = a.con, up = (cls, t) => `<label class="${cls}">${I('paperclip', cls === 'btn2' ? 15 : 20)}${t}<input type="file" accept="${ACC_INV}" multiple style="display:none" onchange="agrConAdd(this,'${id}')"></label>`;
+  const sb = `<button class="btn2" onclick="agrSchOpen('${id}')">${I('plus', 15)}جدول الدفعات</button>`;
+  let h = '<div class="sech">العقد</div>';
+  if (c.files.length) h += `<div class="pgrid" id="agcf">${agrConTiles(a, true)}${c.files.length < CON_MAX ? up('madd cad', 'إضافة ملف') : ''}</div>`;
+  else h += `<div class="sub">لم يُرفق عقد لهذا الاتفاق بعد.</div><div class="${c.sch.length ? '' : 'grid2'}" style="margin-top:10px">${up('btn2', 'إرفاق العقد')}${c.sch.length ? '' : sb}</div>`;
+  if (c.old) h += '<div class="sub agw" style="margin-top:8px">أُضيف العقد أو الجدول قبل تغيير السعر المعتمد. راجعه مع المقاول الحالي.</div>'; /* اعتُمد سعر ثاني لنفس العمل */
+  h += '<div class="err" id="agcerr"></div>';
+  if (c.files.length || c.sch.length) h += `<div class="trow pdsee"><div class="n"><b>يظهر للموظف</b><small>${c.see ? 'يراه من لديه تقرير المشروع في «تقاريره»' : 'لك أنت فقط'}</small></div><button class="tg ${c.see ? 'on' : ''}" role="switch" aria-checked="${!!c.see}" aria-label="يظهر للموظف" onclick="agrConSee('${id}')"></button></div>`;
+  if (c.sch.length) {
+    const df = Math.round((a.amount - conSum(c.sch)) * 100) / 100;
+    h += agrSchRows(a) + (df ? `<div class="sub agw" style="margin-top:8px">مجموع الجدول ${conDiffTxt(df)}</div>` : '') + `<button class="btn2 agxb" onclick="agrSchOpen('${id}')">${I('pencil', 15)}تعديل الجدول</button>`;
+  } else if (c.files.length) h += sb.replace('class="btn2"', 'class="btn2 agxb"');
+  return h;
+}
+function conDiffTxt(df) { return `${df > 0 ? 'أقل' : 'أكثر'} من المتفق بـ ${agrN(Math.abs(df))} ريال`; }
+/* الموظف: اطلاع بس، ولا يطلع إلا لو «يظهر للموظف» مشغّل (وفي معاينتي لصفحته بنفس الشرط) */
+function agrConEmp(a) {
+  const c = a.con; if (!c.see) return '';
+  return (c.files.length ? `<div class="sech">العقد</div><div class="pgrid" id="agcf">${agrConTiles(a, false)}</div>` : '') + (c.sch.length ? agrSchRows(a) : '');
+}
+function agrConLoad(a) {
+  const fs = a.con.files.slice(); if (!fs.length) return;
+  const at = f => document.querySelector('#agcf .pph[data-f="' + f + '"]'), bad = f => { const el = at(f); if (el) el.textContent = 'تعذّر التحميل'; };
+  call('apiFileUrls', fs).then(m => fs.forEach(f => { const el = at(f), u = m && m[f]; if (el && u) el.outerHTML = isPdfPath(f) ? pdfLink(u, f) : `<img src="${u}" alt="صورة العقد" onclick="showFull('${u}','${f}','صورة العقد')">`; else bad(f); })).catch(() => fs.forEach(bad));
+}
+function conBusy(id) { if (CON_BUSY[id]) toastErr('جارٍ حفظ العقد، انتظر لحظة ثم أعد المحاولة'); return !!CON_BUSY[id]; }
+/* كل عمليات العقد. القفل برقم الاتفاق، ولو انقفلت النافذة أو انفتح غيرها ما تنفتح من جديد. ترجع true لو انحفظت */
+async function agrConDo(op, x, shots, ms) { /* مع ملفات: القفل من agrConAdd قبل تجهيزها */
+  const id = x.id, g = S.ag; if (!shots && conBusy(id)) return false;
+  CON_BUSY[id] = 1;
+  const here = () => S.ag === g && !!document.querySelector('#ov.on [data-agc="' + id + '"]');
+  try {
+    S.data = await (ms ? callT(ms, 'apiAgrCon', BOOT.key, op, x, shots) : call('apiAgrCon', BOOT.key, op, x, shots));
+    delete CON_BUSY[id]; if (g) g.farm = '';
+    const h = here(); if (h && op === 'sch') S.asc = null;
+    renderAdmin(); if (h && !S.asc && agrById(id)) agrOpen(id, true);
+    return true;
+  } catch (e) {
+    delete CON_BUSY[id];
+    const el = here() ? $('#agcerr') : null; if (el) el.textContent = String((e && e.message) || e); else toastErr(e);
+    return false;
+  }
+}
+function agrConSee(id) { const a = agrById(id); if (a) agrConDo('see', {id: id, on: !a.con.see}); }
+async function agrConAdd(input, id) {
+  const files = Array.from(input.files || []); input.value = '';
+  const a = agrById(id), g = S.ag; if (!a || !g || g.id !== id || !files.length || conBusy(id)) return;
+  const room = CON_MAX - a.con.files.length, shots = [], er = $('#agcerr'); if (er) er.textContent = '';
+  CON_BUSY[id] = 1;
+  for (const v of files.slice(0, room)) { try { shots.push(await shotFrom(v)); } catch (e) { toastErr(e); } }
+  if (files.length > room) toastErr('الحد ' + CON_MAX + ' ملفات للعقد');
+  if (!shots.length || S.ag !== g) { delete CON_BUSY[id]; return; }
+  const ms = 120000 + Math.round(shots.reduce((n, s) => n + (s && s.pdf ? s.pdf.size : String(s || '').length * 0.75), 0) / 1048576 * 15000);
+  const tl = toastLoad('جاري رفع الملف…'), r = await agrConDo('addf', {id: id}, shots, ms);
+  toastDone(tl);
+  if (r) toast(shots.length === 1 ? 'أُضيف الملف' : 'أُضيفت الملفات');
+}
+async function agrConDelF(id, f) {
+  const g = S.ag; if (!g || g.id !== id || conBusy(id)) return;
+  if (g.farm !== f) { g.farm = f; return agrOpen(id, true); }
+  if (await agrConDo('delf', {id: id, f: f})) toast('حُذف الملف');
+}
+/* نموذج الجدول: الصف الفاضي ما ينحفظ، والاسم الفاضي ياخذ اسمه بالترتيب، والفرق عن المتفق ينكتب وما يمنع الحفظ */
+function schSig(f) { return JSON.stringify(f.rows); }
+function agrSchOpen(id) {
+  const a = agrById(id); if (!a || conBusy(id)) return;
+  const rows = a.con.sch.map(r => ({n: r.n, a: agrN(r.a), w: r.w}));
+  if (!rows.length) rows.push({n: conName(0), a: '', w: ''});
+  S.asc = {id: id, rows: rows, busy: false}; S.asc.sig0 = schSig(S.asc);
+  agrSchDraw();
+}
+function schRead(f) { return f.rows.map(r => ({n: String(r.n || '').replace(/\s+/g, ' ').trim(), a: API.parseAmt(r.a), w: String(r.w || '').replace(/\s+/g, ' ').trim(), raw: String(r.a == null ? '' : r.a).trim()})); }
+function schSumHtml(f) {
+  const a = agrById(f.id), t = conSum(schRead(f)), df = a ? Math.round((a.amount - t) * 100) / 100 : 0;
+  return `<span>مجموع الجدول<small${t && df ? ' class="agw"' : ''}>${!t ? 'اكتب مبالغ الدفعات' : df ? conDiffTxt(df) : 'مطابق للمبلغ المتفق'}</small></span><b>${M(t, '', 't')}</b>`;
+}
+function schSum() { const el = $('#scsum'); if (el && S.asc) el.innerHTML = schSumHtml(S.asc); }
+function agrSchDraw(foc) {
+  const f = S.asc, a = f && agrById(f.id); if (!a) return;
+  ovOpen(`<div class="agd" data-agc="${f.id}"><label class="shh">جدول الدفعات</label><div class="sub" style="margin:-6px 0 10px"><span>${esc(a.item)}</span> · المتفق ${M(a.amount, '', 't')}</div>
+    ${f.rows.map((r, i) => `<div class="cfr"><div class="cfh"><input id="scn${i}" maxlength="60" autocomplete="off" aria-label="اسم الدفعة ${i + 1}" placeholder="${esc(conName(i))}" value="${esc(r.n)}" oninput="S.asc.rows[${i}].n=this.value"><input id="sca${i}" inputmode="decimal" autocomplete="off" aria-label="مبلغ الدفعة ${i + 1}" placeholder="المبلغ" value="${esc(r.a)}" oninput="S.asc.rows[${i}].a=this.value;schSum()"><button class="agxd" onclick="schDel(${i})" aria-label="حذف الدفعة ${i + 1}">${I('trash-2', 15)}</button></div>
+      <input maxlength="120" autocomplete="off" aria-label="متى تستحق الدفعة ${i + 1}؟" placeholder="متى تستحق؟ (اختياري)" value="${esc(r.w)}" oninput="S.asc.rows[${i}].w=this.value"></div>`).join('')}
+    ${f.rows.length < CON_ROWS ? `<button class="btn2 agxb" onclick="schAdd()">${I('plus', 15)}إضافة دفعة</button>` : ''}
+    <div class="agx agxt" id="scsum" style="margin-top:12px">${schSumHtml(f)}</div>
+    <div class="err" id="agcerr"></div>
+    <div class="g21" style="margin-top:10px"><button class="btn2 cu" id="scsv" onclick="schSave()">حفظ</button><button class="btn2" onclick="S.asc=null;agrOpen('${f.id}',true)">إلغاء</button></div></div>`);
+  if (foc) { const e = $('#' + foc); if (e) e.focus(); }
+}
+function schAdd() { const f = S.asc; if (!f || f.busy || f.rows.length >= CON_ROWS) return; let i = f.rows.length; while (f.rows.some(r => r.n === conName(i))) i++; f.rows.push({n: conName(i), a: '', w: ''}); agrSchDraw('sca' + (f.rows.length - 1)); }
+function schDel(i) { const f = S.asc; if (!f || f.busy) return; f.rows.splice(i, 1); agrSchDraw(); }
+async function schSave() {
+  const f = S.asc, b = $('#scsv'), er = $('#agcerr'); if (!f || f.busy) return;
+  const out = [];
+  for (const [i, r] of schRead(f).entries()) {
+    if (!r.raw && !r.w && (!r.n || conAuto(r.n))) continue;
+    if (!(r.a > 0) || r.a >= 1e9) { er.textContent = 'اكتب مبلغ «' + (r.n || conName(i)) + '»'; const e = $('#sca' + i); if (e) e.focus(); return; }
+    out.push({n: r.n || conName(i), a: String(Math.round(r.a * 100) / 100), w: r.w});
+  }
+  const had = agrById(f.id).con.sch.length;
+  if (!out.length && !had) { er.textContent = 'اكتب مبلغ دفعة واحدة على الأقل'; return; }
+  f.busy = true; b.disabled = true; b.textContent = 'جاري الحفظ…'; er.textContent = '';
+  const r = await agrConDo('sch', {id: f.id, rows: out}); f.busy = false;
+  if (r) toast(out.length ? 'تم حفظ جدول الدفعات' : 'حُذف جدول الدفعات');
+  else { const b2 = $('#scsv'); if (b2 && S.asc === f) { b2.disabled = false; b2.textContent = 'حفظ'; } }
 }
 async function agrDo(op, a, reopen, okMsg) {
   try { S.data = await call('apiAgrExec', BOOT.key, op, a); renderAdmin(); if (reopen && agrById(reopen)) agrOpen(reopen); else ovClose(); toast(okMsg || {close: 'أُقفل الاتفاق', open: 'أُعيد فتح الاتفاق', upd: 'تم حفظ الاتفاق', add: 'تمت إضافة الاتفاق', del: 'حُذف الاتفاق'}[op] || 'تم الحفظ'); return true; }
@@ -4326,9 +4473,10 @@ function agrEmpOpen(id) {
   ovOpen(`<div class="agd"><label class="shh">${esc(a.item)}</label><div class="sub" style="margin:-6px 0 10px">${[a.sup, a.unit, a.st !== 'open' ? 'مقفل' : ''].filter(Boolean).map(esc).join(' · ')}</div>
     <div class="agn3"><div><b>المتفق</b>${M(a.amount, '', 't')}</div><div><b>المدفوع</b>${M(a.paid, '', 't')}</div><div><b>${left < 0 ? 'زيادة' : 'المتبقي'}</b>${M(Math.abs(left), '', 't')}</div></div>
     <div class="cbt"><i class="${left < 0 ? 'r' : a.paid ? '' : 'n'}" style="width:${Math.max(Math.min(pct, 100), 1)}%"></i></div>
-    ${a.pend ? `<div class="sub" style="margin-top:8px"><span>بانتظار الاعتماد</span> ${M(a.pend, '', 't')}</div>` : ''}${inst}
+    ${a.pend ? `<div class="sub" style="margin-top:8px"><span>بانتظار الاعتماد</span> ${M(a.pend, '', 't')}</div>` : ''}${agrConEmp(a)}${inst}
     <div class="err" id="agerr"></div>
     <button class="clsb" onclick="agrBack()">${S.agBack ? 'رجوع للاتفاقات' : 'إغلاق'}</button></div>`);
+  if (a.con.see) agrConLoad(a);
 }
 async function agrEmpInst(id, undo) {
   if (S.agiBusy) return; S.agiBusy = true;
@@ -7401,6 +7549,8 @@ function ovGuard() {
   if (pf && phDirty(pf)) { if (!pf.busy) rpLeaveAsk('لم تُحفظ الصور، وستضيع عند الخروج.'); return true; }
   const df = S.dcf; /* 178: «مستند جديد» ما له مسودة، فما يضيع بلمسة */
   if (df && !df.busy && (pdocNorm(df.name) || df.shots.length)) { rpLeaveAsk('لم يُحفظ المستند، وسيضيع ما كتبته عند الخروج.'); return true; }
+  const sc = S.asc; /* 204: جدول الدفعات ما له مسودة */
+  if (sc && (sc.busy || schSig(sc) !== sc.sig0)) { if (!sc.busy) rpLeaveAsk('لم يُحفظ جدول الدفعات، وسيضيع ما كتبته عند الخروج.'); return true; }
   return false;
 }
 function ovTryClose() { if (ovGuard()) return; ovClose(); }
