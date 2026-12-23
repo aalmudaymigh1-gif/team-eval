@@ -370,6 +370,8 @@
     return y + '-' + String(m).padStart(2, '0') + '-' + String(Math.min(28, Math.max(1, emp.payDay || 28))).padStart(2, '0');
   }
   const rr2 = n => Math.round(n * 100) / 100;
+  /* الإصدار 203: نص المبلغ بمنزلتين لو فيه كسور، والصحيح بدون كسور (مثل fmA في الواجهة) */
+  function fa_(v) { const r = rr2(v) || 0; return r.toLocaleString('en-US', Number.isInteger(r) ? {maximumFractionDigits: 0} : {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
   /* الإصدار 141: إيقاف الراتب (إجازة بدون راتب). الشهر موقوف إذا from <= الشهر < to، و to فاضي = موقوف للحين.
      الشهر الموقوف ما ينحسب ولا يطلع مستحق أو متأخر، وقسط السلفة يتأجل معه. الشهر المصروف يبقى مصروف */
   function stopOn_(emp, mk) { return (emp.stops || []).some(s => s.from <= mk && (!s.to || mk < s.to)); }
@@ -441,7 +443,7 @@
     f = f || finMonth_(emp, fin, logs, mk);
     const b = Number(f.bonus) || 0, max = Number(f.max) || 0;
     if (f.track || !(b > 0) || !(max > 0)) return '';
-    const n = v => rr2(v).toLocaleString('en-US');
+    const n = fa_;
     const c = calcMonth_(emp, logs, mk), s0 = startMonth_(emp, logs, fin), pm = prevMonth_(mk);
     if (b >= max) {
       let streak = 1, m = pm;
@@ -1071,7 +1073,7 @@
       if (date && date > RAW.today) throw new Error('تاريخ التسليم بعد اليوم');
       const month = /^\d{4}-\d{2}$/.test(x.month || '') ? x.month : '';
       const st = salSt_(emp, RAW.fin, RAW.logs, nowMonth(), { amount: amount, month: month, date: date });
-      if (st.preview.extra > 0.001) throw new Error('المبلغ أكثر من المتبقي (' + rr2(amount - st.preview.extra).toLocaleString('en-US') + ')');
+      if (st.preview.extra > 0.001) throw new Error('المبلغ أكثر من المتبقي (' + fa_(amount - st.preview.extra) + ')');
       const close = closeParts_(st, emp);
       return adminDo(k, 'sal_part', { emp: emp.id, amount: amount, date: date, month: month, note: String(x.note || '').trim().slice(0, 200), close: close });
     },
@@ -1264,7 +1266,7 @@
         if (!emp) throw new Error('الموظف الذي صُرف له الراتب غير موجود');
         const amount = rr2(Number(x.amount) || 0);
         const st = salSt_(emp, RAW.fin, RAW.logs, nowMonth(), { amount: amount, month: '', date: String(x.ts || '').slice(0, 10) });
-        if (st.preview.extra > 0.001) throw new Error('المبلغ أكثر من المتبقي لـ' + emp.name + ' (' + rr2(amount - st.preview.extra).toLocaleString('en-US') + ')، صحّح المبلغ أو أعدها');
+        if (st.preview.extra > 0.001) throw new Error('المبلغ أكثر من المتبقي لـ' + emp.name + ' (' + fa_(amount - st.preview.extra) + ')، صحّح المبلغ أو أعدها');
         a.sal = { close: closeParts_(st, emp) };
       }
       return adminDo(k, 'inv_approve', a);
