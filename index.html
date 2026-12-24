@@ -310,7 +310,7 @@ video.vid{height:auto;max-height:70vh;background:#000}
 .cam video,.camimg{width:100%;border-radius:14px;background:#000;display:block;max-height:56vh;object-fit:cover;margin-top:8px}
 .cam .btn{margin-top:12px}.cam select{margin-top:4px}
 
-.strb{width:100%;background:none;border:0;font:inherit;color:inherit;text-align:start;cursor:pointer;padding:0}
+.strb{width:100%;background:none;border:0;font:inherit;color:inherit;text-align:start;cursor:pointer;padding:0;transition:background .12s}
 .erow{justify-content:space-between;width:100%;background:none;border:0;font:inherit;color:inherit;text-align:start;cursor:pointer}
 .ilinks{display:flex;gap:16px}
 .wchips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
@@ -2001,6 +2001,19 @@ html:root .sl4 .salact{display:grid;grid-template-columns:none;grid-template-row
 html:root .sl4 .salact button{flex-direction:column;justify-content:center;gap:6px;min-height:72px;border-radius:20px;border:0;background:var(--surface);box-shadow:var(--el);color:var(--text);font-size:13px;font-weight:500;padding:0 4px}
 html:root .sl4 .salact button svg{width:20px;height:20px;color:var(--acc-dk)}
 html:root .sl4 .salact button.rd svg{color:var(--red)}
+/* 205: اقتراحات المصمم (تقرير 24 Dec). صف الفاتورة يتظلل عند اللمس لين حواف البطاقة (حشوتها 18) والبطاقة تقص الزوايا، وهيكل التحميل، وحصة المشروع، واسم العمل كامل تحت خانة السعر */
+html:root .strb:active{background:var(--fill);box-shadow:-18px 0 0 var(--fill),18px 0 0 var(--fill)}
+html:root .card:has(>.strb){overflow:clip}
+html:root .skl{display:grid;gap:14px;padding:4px 0}html:root .skl>div{display:flex;gap:12px;align-items:center}
+html:root .skl b{flex:none;width:40px;height:40px;border-radius:12px;background:#ECEEF0}
+html:root .skl>div>span{flex:1;display:grid;gap:7px}html:root .skl i{display:block;height:11px;border-radius:99px;background:#ECEEF0}html:root .skl i:last-child{width:45%;height:9px}
+html:root .skl .skh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+html:root .pbar{display:block;height:4px;border-radius:99px;background:#E9EBED;margin-top:7px;overflow:hidden}
+html:root .pbar i{display:block;height:100%;border-radius:99px;background:var(--acc)}
+html:root .pshare{font-size:12px;color:var(--muted);font-weight:400;margin:0 6px}
+html:root .pshh{font-size:12px;color:var(--muted);margin:10px 4px -2px}
+html:root .rqfull{font-size:13px;color:var(--muted);line-height:1.5;margin:-4px 2px 10px;overflow-wrap:anywhere}
+html:root .g21>.btn{margin:0;max-width:none}
 </style>
 </head>
 <body>
@@ -2010,9 +2023,9 @@ html:root .sl4 .salact button.rd svg{color:var(--red)}
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=204"></script>
+<script src="api.js?v=205"></script>
 <script>
-const APP_VER = '204';
+const APP_VER = '205';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -2092,6 +2105,8 @@ const CRIT_LBL = {'جودة الشغل': 'جودة العمل'};
 function critL(c) { return CRIT_LBL[c] || c; }
 function critTx(s) { return String(s || '').replace(/جودة الشغل/g, 'جودة العمل'); }
 const CRIT_IC = {'الحضور والمواعيد':'clock','جودة الشغل':'hammer','إدارة العمال':'users','حل المشاكل':'wrench','متابعة الأعمال الموكلة':'clipboard-list','التركيز والانتباه':'eye','تأمين المشروع':'lock','الأمانة والمصداقية':'shield-check','الاحترام وحسن التعامل':'handshake','الالتزام بالتعليمات':'clipboard-list','النظافة':'sparkles','الانضباط والمظهر':'shirt'};
+/* 205: هيكل تحميل ثابت (بدون وميض) بدل نص «جاري التحميل…» في القوائم اللي تنجاب من السيرفر. ic=false للصفوف اللي بدون أيقونة */
+function sklHtml(n, ic) { let h = ''; for (let i = 0; i < (n || 4); i++) h += '<div>' + (ic === false ? '' : '<b></b>') + '<span><i style="width:70%"></i><i></i></span></div>'; return '<div class="skl" aria-busy="true"><span class="skh">جاري التحميل</span>' + h + '</div>'; }
 function emptyHtml(icon, text) { return '<div class="empty"><div class="ei">' + I(icon, 24) + '</div>' + text + '</div>'; }
 function ctitle(icon, text, extra) { return '<div class="ctitle"><span class="ci">' + I(icon, 17) + '</span>' + text + (extra ? '<span class="sp">' + extra + '</span>' : '') + '</div>'; }
 function segc(items, cur, fn) { return '<div class="segc">' + items.map(x => '<button class="' + (cur === x[0] ? 'on' : '') + '" onclick="' + fn + '(\'' + x[0] + '\')">' + x[1] + '</button>').join('') + '</div>'; }
@@ -2808,7 +2823,7 @@ function folHtml(emp) {
   S.fws = S.fws || []; S.fl = [];
   const had = API.dayMisses(emp.id, S.date).includes(FOL);
   let list;
-  if (RP.reps === null) list = `<div class="gcard fwk"><div class="gr"><span class="n">${RP.failed ? 'تعذّر تحميل التقارير. اكتب الملاحظة بنفسك' : 'جاري تحميل أعماله…'}</span></div></div>`;
+  if (RP.reps === null) list = `<div class="gcard fwk">${RP.failed ? '<div class="gr"><span class="n">تعذّر تحميل التقارير. اكتب الملاحظة بنفسك</span></div>' : sklHtml(3, false)}</div>`;
   else {
     const ws = folWorks(emp);
     list = !ws.length ? `<div class="gcard fwk"><div class="gr"><span class="n">لا توجد له أعمال حالية في التقارير. اكتب الملاحظة بنفسك</span></div></div>`
@@ -3724,8 +3739,12 @@ function renderFin() {
     const spent = {}; c.items.forEach(x => { if (x.kind === 'inv' && x.status === 'ok') { const k = x.project || ''; spent[k] = (spent[k] || 0) + x.amount; } });
     const tail = k => `<span class="am">${M(spent[k] || 0, '', 't')}<span class="cv">${I('chevron-left', 16)}</span></span>`;
     const arch = (d.projects || []).filter(p => p.archived && used.has(p.id));
-    const pr = (k, nm, cls) => tbRow('folder', nm, M(spent[k] || 0, '', 't'), `openFinProj('${k}')`).replace('class="tbr"', 'class="tbr' + (cls ? ' ' + cls : '') + '"');
-    return '<div class="tbl2 fxl2">' + act.map(p => pr(p.id, esc(p.name))).join('')
+    /* 205: حصة كل مشروع من مصاريف الصفوف المعروضة (نسبة جنب الاسم، وخط عرضه نسبة لأكبر مشروع). عرض بس من نفس الأرقام */
+    const shown = act.map(p => p.id).concat(used.has('') ? [''] : [], arch.map(p => p.id)), sv = k => Math.max(0, spent[k] || 0);
+    const tot = shown.reduce((a, k) => a + sv(k), 0), mx = Math.max(0, ...shown.map(sv));
+    const shr = k => { const v = sv(k); if (!(v > 0) || !(tot > 0)) return ''; const r = v / tot * 100; return `<span class="pshare" dir="ltr">${r < 1 ? '<1' : Math.round(r)}%</span><span class="pbar"><i style="width:${Math.max(2, v / mx * 100).toFixed(1)}%"></i></span>`; };
+    const pr = (k, nm, cls) => tbRow('folder', nm + shr(k), M(spent[k] || 0, '', 't'), `openFinProj('${k}')`).replace('class="tbr"', 'class="tbr' + (cls ? ' ' + cls : '') + '"');
+    return (tot > 0 ? '<div class="pshh">النسبة من كل المصاريف</div>' : '') + '<div class="tbl2 fxl2">' + act.map(p => pr(p.id, esc(p.name))).join('')
       + (used.has('') ? pr('', 'بدون مشروع', 'ar') : '')
       + arch.map(p => pr(p.id, esc(p.name) + ' · مؤرشف', 'ar')).join('') + '</div>';
   };
@@ -5215,7 +5234,7 @@ function dedFormHtml(f) {
     ${fine ? `<div class="dprops pdate" style="margin:0 0 10px"><label class="dp"><span>تاريخ المخالفة</span><input id="f_fdate" type="date" value="${esc(f.fdate || t)}" max="${t}" onchange="S.form.fdate=this.value"></label></div>
       <div class="field"><span>ملاحظة (اختياري): رقم المخالفة أو مكانها</span><input id="f_fnote" maxlength="150" value="${esc(f.fnote || '')}" oninput="S.form.fnote=this.value"></div>` : ''}
     <div class="sub" style="margin-bottom:10px">${fine && fe ? 'يُخصم من راتب ' + monthLbl(fineMonth(fe)) + ' (أول شهر لم يُصرف)، ويظهر في حركاته وفي تفاصيل راتبه.' : 'يُخصم من راتب هذا الشهر، ويظهر للموظف في صفحته.'}</div>
-    <div class="grid2"><button class="btn2 cu" onclick="saveFin()">${I('check', 16, 2.5)}حفظ</button><button class="btn2" onclick="S.form=null;renderFin()">إلغاء</button></div>
+    <div class="g21"><button class="btn2 cu" onclick="saveFin()">${I('check', 16, 2.5)}حفظ</button><button class="btn2" onclick="S.form=null;renderFin()">إلغاء</button></div>
     <div class="err" id="ferr"></div>`;
 }
 
@@ -5232,7 +5251,7 @@ function formHtml(e, f) {
       <button class="${f.start==='now'?'on':''}" onclick="S.form.start='now';renderFin()">هذا الشهر</button></div></div>`
       : `<div class="sub" style="margin-bottom:10px">يُخصم كاملاً من راتب هذا الشهر.</div>`}
     <div class="field"><span>ملاحظة (اختياري)</span><input id="f_note"></div>
-    <div class="grid2"><button class="btn2 cu" onclick="saveFin()">${I('check', 16, 2.5)}حفظ</button><button class="btn2" onclick="S.form=null;renderFin()">إلغاء</button></div>
+    <div class="g21"><button class="btn2 cu" onclick="saveFin()">${I('check', 16, 2.5)}حفظ</button><button class="btn2" onclick="S.form=null;renderFin()">إلغاء</button></div>
     <div class="err" id="ferr"></div>`;
 }
 
@@ -5379,7 +5398,7 @@ function payStopHtml(e) {
     if (ms.indexOf(f.month) < 0) f.month = ms.indexOf(cur) >= 0 ? cur : ms[0];
     h += `<div class="pstf"><label class="dp"><span>${on ? 'يعود الراتب من شهر' : 'يتوقف من شهر'}</span><select id="ps_mon" onchange="S.ps.month=this.value">${ms.map(mk => `<option value="${mk}" ${f.month === mk ? 'selected' : ''}>${esc(ymName(mk))}</option>`).join('')}</select></label>
       <div class="sub" style="margin:8px 0 12px">${on ? 'الشهور قبل هذا الشهر تبقى موقوفة ولا تُحتسب.' : 'الشهر المختار وما بعده لا يُحتسب ولا يظهر متأخراً حتى تعيد الصرف. الشهر الذي عمل جزءاً منه اتركه واخصم منه.'}</div>
-      <div class="grid2"><button class="btn2 cu" onclick="payStopSave('${e.id}',this)">${on ? 'تأكيد إعادة الصرف' : 'تأكيد الإيقاف'}</button><button class="btn2" onclick="S.ps=null;renderFin()">إلغاء</button></div><div class="err" id="ps_err"></div></div>`;
+      <div class="g21"><button class="btn2 cu" onclick="payStopSave('${e.id}',this)">${on ? 'تأكيد إعادة الصرف' : 'تأكيد الإيقاف'}</button><button class="btn2" onclick="S.ps=null;renderFin()">إلغاء</button></div><div class="err" id="ps_err"></div></div>`;
   }
   return h + '</div>';
 }
@@ -5434,7 +5453,7 @@ function salActHtml(e) {
       ${f.nodate ? '' : `<button class="lnk" style="padding:0 2px 8px" onclick="S.form.nodate=true;renderFin()">التاريخ غير معروف</button>`}
       <div class="field"><span>ملاحظة (اختياري)</span><input id="sp_note" value="${esc(f.note || '')}" oninput="S.form.note=this.value"></div>
       <div class="slpv" id="sp_prev">${partPrevHtml(e.id)}</div>
-      <div class="grid2" style="margin-top:10px"><button class="btn2 cu" onclick="savePart('${e.id}')">${I('check', 16, 2.5)}حفظ الدفعة</button><button class="btn2" onclick="S.form=null;renderFin()">إلغاء</button></div><div class="err" id="sperr"></div><div class="hair"></div>`;
+      <div class="g21" style="margin-top:10px"><button class="btn2 cu" onclick="savePart('${e.id}')">${I('check', 16, 2.5)}حفظ الدفعة</button><button class="btn2" onclick="S.form=null;renderFin()">إلغاء</button></div><div class="err" id="sperr"></div><div class="hair"></div>`;
   }
   if (f && (f.kind === 'prev' || f.kind === 'move')) {
     const mv = f.kind === 'move', ms = (mv ? [{month: f.cur, label: monthLbl(f.cur)}] : []).concat(e.prevMonths || [], mv ? (sal.open || []).filter(m => m.month !== f.cur) : []);
@@ -5444,7 +5463,7 @@ function salActHtml(e) {
       <div class="dprops pdate" style="margin:10px 0"><label class="dp"><span>شهر الراتب</span><select id="mv_mon" onchange="S.form.month=this.value;if(S.form.kind==='prev')S.form.amount='';renderFin()">${ms.map(m => `<option value="${m.month}" ${sel === m.month ? 'selected' : ''}>${esc(m.label)}</option>`).join('')}</select></label>
         <label class="dp"><span>تاريخ التسليم</span><input id="mv_date" type="date" value="${esc(f.date || today)}" max="${today}" onchange="S.form.date=this.value"></label></div>
       <div class="field"><span>المبلغ</span><input id="mv_amt" class="qtt" inputmode="decimal" value="${esc(f.amount !== '' && f.amount != null ? f.amount : net != null ? Math.max(0, net) : '')}" oninput="S.form.amount=this.value;amtPv(this.value,'apv_mv')">${amtPvHtml('', 'apv_mv')}</div>
-      <div class="grid2"><button class="btn2 cu" onclick="${mv ? `saveMove('${e.id}')` : `savePrev('${e.id}')`}">${I('check', 16, 2.5)}${mv ? 'حفظ التصحيح' : 'تسجيل الصرف'}</button><button class="btn2" onclick="S.form=null;renderFin()">إلغاء</button></div><div class="err" id="mverr"></div><div class="hair"></div>`;
+      <div class="g21"><button class="btn2 cu" onclick="${mv ? `saveMove('${e.id}')` : `savePrev('${e.id}')`}">${I('check', 16, 2.5)}${mv ? 'حفظ التصحيح' : 'تسجيل الصرف'}</button><button class="btn2" onclick="S.form=null;renderFin()">إلغاء</button></div><div class="err" id="mverr"></div><div class="hair"></div>`;
   }
   const b = [];
   if ((sal.open || []).length) b.push(`<button onclick="S.form={emp:'${e.id}',kind:'part',month:'',date:'',amount:''};S.armed=null;renderFin()">${I('hand-coins', 15)}دفعة</button>`);
@@ -5552,7 +5571,7 @@ function gFormHtml(f) {
       <div class="field"><span>الخيارات (اضغط الدائرة على الإجابة الصحيحة)</span>
       ${f.opts.map((o, i) => `<div class="gpi go ${f.ok === i ? 'on' : ''}"><button class="gr" onclick="S.gform.ok=${i};gDraw()" aria-label="الإجابة الصحيحة">${f.ok === i ? I('check', 13, 3) : ''}</button><input value="${esc(o)}" oninput="S.gform.opts[${i}]=this.value"></div>`).join('')}</div>` : ''}
     <div class="rhint">${I('users', 13)}${!to ? 'يصل إلى من لديهم تقرير هذا المشروع في «تقاريره»' : to.length ? 'يصل إلى: ' + to.map(e => esc(shortName(e.name))).join('، ') + ' (من لديهم تقرير المشروع)' : 'لا يوجد موظف لديه تقرير هذا المشروع. شغّله له من «تقاريره» في إعداداته أولاً'}</div>
-    <div class="grid2"><button class="btn2 cu" onclick="sendGuide()" ${to && !to.length ? 'disabled' : ''}>${I('send', 16)}أرسل</button><button class="btn2" onclick="ovClose()">إلغاء</button></div>
+    <div class="g21"><button class="btn2 cu" onclick="sendGuide()" ${to && !to.length ? 'disabled' : ''}>${I('send', 16)}أرسل</button><button class="btn2" onclick="ovClose()">إلغاء</button></div>
     <div class="err" id="gerr">${esc(f.err || '')}</div>`;
 }
 function gOpen(p) {
@@ -5847,7 +5866,7 @@ function salSwHtml(e) {
   const on = salOn(e), ask = on && S.salSw && S.salSw.emp === e.id && S.salSw.off, late = lateMonths(e).filter(u => u.base > 0);
   return `<div class="trow"><div class="n"><b>راتب شهري</b><small>${on ? 'له راتب شهري يُحتسب ويظهر في المستحق' : 'بدون راتب، ولا يظهر له راتب مستحق'}</small></div><button class="tg ${on ? 'on' : ''}" role="switch" aria-checked="${on}" onclick="salSwTap('${e.id}')" aria-label="راتب شهري"></button></div>
       ${ask && salMvNow(e) ? `<div class="note info" style="margin:0 0 10px">${I('info', 16)}<div>سُجّلت له حركة (${salMvNow(e)}) على راتب ${esc(monthLbl(fineMonth(e)))} لم تُحتسب بعد. اصرف راتب الشهر أولاً، أو احذف الحركة، ثم أغلق المفتاح.</div></div>` : ask ? `<div class="note info" style="margin:0 0 10px">${I('info', 16)}<div>يتوقف راتبه من ${esc(monthLbl(fineMonth(e)))}.${late.length ? ' الشهور المتأخرة قبله تبقى مستحقة له.' : ''}${(e.loans || []).length ? ' عليه سلفة متبقٍ منها ' + fmN(e.loans.reduce((a, l) => a + l.remaining, 0)) + ' ريال، ولن يُخصم قسطها بعد الإيقاف.' : ''} للإجازة استخدم «إيقاف مؤقت للراتب» أدناه.</div></div>
-      <div class="grid2" style="margin-bottom:12px"><button class="btn2 cu" onclick="salSwOff('${e.id}',this)">تأكيد إلغاء الراتب</button><button class="btn2" onclick="S.salSw=null;renderFin()">إلغاء</button></div>` : ''}`;
+      <div class="g21" style="margin-bottom:12px"><button class="btn2 cu" onclick="salSwOff('${e.id}',this)">تأكيد إلغاء الراتب</button><button class="btn2" onclick="S.salSw=null;renderFin()">إلغاء</button></div>` : ''}`;
 }
 /* حركة على الشهر الحالي أو بعده وما انصرف (دفعة أو سلفة أو خصم): لو صار راتبه 0 ما تنخصم من شي، فتُقفل أولاً */
 function salMvNow(e) {
@@ -5961,7 +5980,7 @@ async function loadStore() {
 }
 function storePageHtml() {
   const s = S.store;
-  if (!s || (!s.max && !s.error)) return '<div class="card"><div class="sub">جاري الجلب…</div></div>';
+  if (!s || (!s.max && !s.error)) return '<div class="card">' + sklHtml(3, false) + '</div>';
   if (!s.max) return `<div class="card"><div class="err">${esc(s.error)}</div><button class="btn2" style="width:100%;margin-top:10px" onclick="S.store=null;renderSet();loadStore()">حاول مرة أخرى</button></div>`;
   const p = stPct(s), lv = stLvl(s), w = b => Math.min(100, Math.round(b * 1000 / s.max) / 10), cur = String((S.data || {}).today || '').slice(0, 7);
   const bar = lv ? `<i class="${lv}" style="width:${w(s.used)}%"></i>` : s.types.map(t => `<i style="width:${w(t.b)}%;background:${t.col}"></i>`).join('');
@@ -5981,7 +6000,7 @@ async function loadClean(apply) {
 }
 function filesPageHtml() {
   const c = S.clean;
-  if (!c) return '<div class="card"><div class="sub">جاري الجلب…</div></div>';
+  if (!c) return '<div class="card">' + sklHtml(4) + '</div>';
   if (c.error) return `<div class="card"><div class="err">${esc(c.error)}</div></div>`;
   const fs = c.files || [], del = c.mode === 'delete';
   return `<div class="card"><div class="sub" style="margin:0 0 8px">${fs.length ? fs.length + ' ملف لا يستخدمه أي تقرير أو فاتورة أو حضور أو سعر، ومضى عليه أكثر من يوم.' : 'لا توجد ملفات غير مستخدمة.'} ${del ? 'الحذف مفعّل.' : 'الوضع الحالي معاينة فقط، ولن يُحذف شيء.'}</div>
@@ -6671,7 +6690,7 @@ function rpRerender() {
 function rpSegCount() { shellSync(); } /* 155: شريط التقارير | التوجيهات انشال، والعدد على تبويب «الأعمال» */
 function rpLoadingHtml() {
   if (RP.failed) return `<div class="empty"><div class="ei">${I('info', 24)}</div>تعذّر تحميل التقارير<br><button class="btn2" style="margin-top:12px" onclick="rpLoad(true)">${I('refresh-cw', 16)}إعادة المحاولة</button></div>`;
-  return emptyHtml('file-text', 'جاري تحميل التقارير…');
+  return '<div class="card">' + sklHtml(4) + '</div>';
 }
 
 function rpAdminView() {
@@ -6977,7 +6996,7 @@ function rpPendHtml(r, pend, isAdmin, reqs, lqs, aqs, dqs, sqs) {
     const k = rpTk(r, x), i = all.indexOf(x), rv = RP.rv && RP.rv.id === r.id && RP.rv.t === x;
     const who = k.by === 'admin' ? 'المدير العام' : shortName(k.name || '');
     let act = '';
-    if (isAdmin && rpCanTick(r, true)) act = rv ? `<div class="rvf"><textarea id="rv_note" class="rta sm" placeholder="سبب الإرجاع، يظهر للموظف على العمل" oninput="RP.rv.note=this.value;rpGrow(this)">${esc(RP.rv.note || '')}</textarea><div class="grid2"><button class="btn2 rd" onclick="rpReview('${r.id}',${i},false,this)">${I('rotate-ccw', 15)}إرجاع للعمل</button><button class="btn2" onclick="RP.rv=null;rpRerender()">إلغاء</button></div></div>`
+    if (isAdmin && rpCanTick(r, true)) act = rv ? `<div class="rvf"><textarea id="rv_note" class="rta sm" placeholder="سبب الإرجاع، يظهر للموظف على العمل" oninput="RP.rv.note=this.value;rpGrow(this)">${esc(RP.rv.note || '')}</textarea><div class="g21"><button class="btn2 rd" onclick="rpReview('${r.id}',${i},false,this)">${I('rotate-ccw', 15)}إرجاع للعمل</button><button class="btn2" onclick="RP.rv=null;rpRerender()">إلغاء</button></div></div>`
       : `<div class="grid2 pdb"><button class="btn2 cu" onclick="rpReview('${r.id}',${i},true,this)">${I('check', 16, 2.5)}اعتماد الإنجاز</button><button class="btn2 rd" onclick="rpRvOpen('${r.id}',${i})">${I('rotate-ccw', 15)}إرجاع للعمل</button></div>`;
     else act = `<div class="pw">${I('clock', 13)}بانتظار اعتماد المدير العام</div>`;
     return `<li><div class="pt">${esc(x)}</div>${rpWphHtml(r, x)}<div class="pm">${esc(who)} · وقت تسجيل الإنجاز: <b>${esc(rpTickWhen(k.at))}</b></div>${rpTickDoc(k)}${rpPendSteps(r, x)}${duLine(r, x, isAdmin)}${rpAlertLine(r, x, isAdmin)}${act}</li>`;
@@ -7210,7 +7229,7 @@ function rpDraw() {
     <div class="rfl">${f.files.map((x, i) => x.t === 'i' ? `<div class="mi"><img src="${x.d}" alt=""><button class="mx" onclick="rpRmFile(${i})" aria-label="حذف">${I('x', 12, 3)}</button></div>` : `<div class="mi doc"><span>${I(x.t === 'v' ? 'play' : 'file-text', 18)}<br>${esc(x.n.slice(0, 14))}</span><button class="mx" onclick="rpRmFile(${i})" aria-label="حذف">${I('x', 12, 3)}</button></div>`).join('')}
       ${f.files.length < 10 ? `<label class="vrec qadd">${I('camera', 18)}صورة أو فيديو أو ملف<input type="file" multiple accept="${RP_ACC}" style="display:none" onchange="rpPick(this)"></label>` : ''}</div>
     <div class="sfoot"><div class="err" id="f_err">${esc(f.err)}</div>
-    <button class="btn2 cu qbig" id="f_send" ${f.busy ? 'disabled' : ''} onclick="rpSend()">${f.busy ? esc(f.prog || 'جاري الإرسال…') : I('send', 17) + 'حفظ التقرير'}</button></div>`); /* الإصدار 131: زر الحفظ ثابت تحت النموذج */
+    <div class="g21"><button class="btn2 cu" id="f_send" ${f.busy ? 'disabled' : ''} onclick="rpSend()">${f.busy ? esc(f.prog || 'جاري الإرسال…') : I('send', 17) + 'حفظ التقرير'}</button><button class="btn2" ${f.busy ? 'disabled' : ''} onclick="ovTryClose()">إلغاء</button></div></div>`); /* الإصدار 131: زر الحفظ ثابت تحت النموذج */
   rpGrowAll();
 }
 function rpGrow(el) { el.style.height = 'auto'; el.style.height = (el.scrollHeight + 3) + 'px'; }
@@ -7330,7 +7349,7 @@ function rpEditDraw() {
     <textarea id="e_dec" class="rta sm" placeholder="لا توجد قرارات" oninput="RP.edit.decide=this.value;rpGrow(this)">${esc(f.decide)}</textarea>
     ${f.by !== 'admin' ? `<div class="rhint">${I('info', 13)}يرى الموظف علامة «عدّله المدير العام» على التقرير</div>` : ''}
     <div class="sfoot"><div class="err">${esc(f.err)}</div>
-    <button class="btn2 cu qbig" ${f.busy ? 'disabled' : ''} onclick="rpEditSave()">${f.busy ? 'جاري الحفظ…' : I('check', 17, 2.5) + 'حفظ التعديل'}</button></div>`); /* الإصدار 131: زر الحفظ ثابت تحت النموذج */
+    <div class="g21"><button class="btn2 cu" ${f.busy ? 'disabled' : ''} onclick="rpEditSave()">${f.busy ? 'جاري الحفظ…' : I('check', 17, 2.5) + 'حفظ التعديل'}</button><button class="btn2" ${f.busy ? 'disabled' : ''} onclick="ovTryClose()">إلغاء</button></div></div>`); /* الإصدار 131: زر الحفظ ثابت تحت النموذج */
   rpGrowAll();
 }
 function rpEditAddLater() {
@@ -7483,7 +7502,7 @@ function nfRender() {
   const all = NF.items || [], a = all.filter(x => nfDay(x.at) === today), b = all.filter(x => nfDay(x.at) === yd), c = all.filter(x => nfDay(x.at) < yd);
   const back = BOOT.page === 'admin' ? (({rec:'التقييم', team:'الفريق', task:'الأعمال', fin:'المالية', set:'الإعدادات'})[S.view] || 'رجوع') : 'رجوع';
   let h = `<button class="back" onclick="nfClose()">${I('arrow-right', 17)}${back}</button><h2>الإشعارات</h2>`;
-  if (NF.items === null) h += emptyHtml('bell', 'جاري التحميل…');
+  if (NF.items === null) h += '<div class="card">' + sklHtml(4) + '</div>';
   else if (!all.length) h += emptyHtml('bell', 'لا توجد إشعارات خلال الأيام السبعة الماضية');
   else {
     h += `<div class="sech">اليوم<span>${a.length}</span></div>` + (a.length ? `<div class="tbl2">${a.map(nfRow).join('')}</div>` : '<div class="rpe">لا توجد إشعارات اليوم</div>');
@@ -7590,7 +7609,7 @@ function rpShareDraw() {
     <textarea id="shm" class="rta sm" placeholder="مثال: راجع القرار المطلوب قبل الأحد" oninput="RP.share.msg=this.value;rpGrow(this)">${esc(f.msg)}</textarea>
     <div class="rhint">${I('info', 13)}يصلهم إشعار، ويظهر لك هنا «تمت المشاهدة» لما يفتحون التنبيه</div>
     <div class="err">${esc(f.err)}</div>
-    <button class="btn2 cu qbig" ${f.busy ? 'disabled' : ''} onclick="rpShareSend()">${f.busy ? 'جاري الإرسال…' : I('send', 17) + 'إرسال'}</button>`);
+    <div class="g21"><button class="btn2 cu" ${f.busy ? 'disabled' : ''} onclick="rpShareSend()">${f.busy ? 'جاري الإرسال…' : I('send', 17) + 'إرسال'}</button><button class="btn2" ${f.busy ? 'disabled' : ''} onclick="ovTryClose()">إلغاء</button></div>`);
   rpGrowAll();
 }
 function rpShareTog(id) { const f = RP.share; const i = f.emps.indexOf(id); if (i >= 0) f.emps.splice(i, 1); else f.emps.push(id); rpShareDraw(); }
@@ -7772,9 +7791,8 @@ function duDraw() {
     ${mt ? '' : `<div class="qlab">${I('bell', 14)}تكرار التذكير</div><div class="qch durem">${DU_REM.map(o => `<button class="${f.rem === o[0] ? 'on' : ''}" onclick="duSet('rem',${o[0]})">${o[1]}</button>`).join('')}</div>`}
     ${pv}
     <div class="err">${esc(f.err)}</div>
-    <button class="btn2 cu qbig" ${f.busy ? 'disabled' : ''} onclick="duSave()">${f.busy && !f.arm ? 'جاري الحفظ…' : I(mt ? 'calendar' : 'alarm-clock', 17) + (f.did || mt ? 'حفظ الموعد' : 'تحديد الموعد')}</button>
-    ${f.did ? `<button class="btn2 rd" style="width:100%;margin-top:8px" ${f.busy ? 'disabled' : ''} onclick="duDel()">${I('x', 15)}${f.arm ? 'اضغط مرة ثانية لإلغاء الموعد' : 'إلغاء الموعد'}</button>` : ''}
-    <button class="clsb" onclick="RP.du=null;ovClose()">إغلاق</button>`);
+    <div class="g21"><button class="btn2 cu" ${f.busy ? 'disabled' : ''} onclick="duSave()">${f.busy && !f.arm ? 'جاري الحفظ…' : I(mt ? 'calendar' : 'alarm-clock', 17) + (f.did || mt ? 'حفظ الموعد' : 'تحديد الموعد')}</button><button class="btn2" ${f.busy ? 'disabled' : ''} onclick="RP.du=null;ovClose()">إلغاء</button></div>
+    ${f.did ? `<button class="btn2 rd" style="width:100%;margin-top:8px" ${f.busy ? 'disabled' : ''} onclick="duDel()">${I('x', 15)}${f.arm ? 'اضغط مرة ثانية لإلغاء الموعد' : 'إلغاء الموعد'}</button>` : ''}`);
 }
 async function duSave() {
   const f = RP.du; if (!f || f.busy) return;
@@ -7830,8 +7848,7 @@ function duReqDraw() {
     <textarea id="dq_note" class="rta sm" maxlength="300" oninput="RP.dq.note=this.value;rpGrow(this)">${esc(f.note)}</textarea>
     <div class="rhint">${I('info', 13)}يُرسل للمدير العام، والموعد الحالي يبقى حتى يعتمد الطلب</div>
     <div class="err">${esc(f.err)}</div>
-    <button class="btn2 cu qbig" ${f.busy ? 'disabled' : ''} onclick="duReqSend()">${f.busy ? 'جاري الإرسال…' : I('send', 17) + 'إرسال الطلب'}</button>
-    <button class="btn2" style="width:100%;margin-top:8px" onclick="RP.dq=null;ovClose()">إلغاء</button>`);
+    <div class="g21"><button class="btn2 cu" ${f.busy ? 'disabled' : ''} onclick="duReqSend()">${f.busy ? 'جاري الإرسال…' : I('send', 17) + 'إرسال الطلب'}</button><button class="btn2" ${f.busy ? 'disabled' : ''} onclick="RP.dq=null;ovClose()">إلغاء</button></div>`);
 }
 async function duReqSend() {
   const f = RP.dq; if (!f || f.busy) return;
@@ -7856,7 +7873,7 @@ async function duReqUndo(did, btn) {
 /* طلب التمديد في «بانتظار الاعتماد» عندي */
 function duReqItem(r, d) {
   const rv = RP.duv && RP.duv.did === d.id;
-  const act = !rpCanTick(r, true) ? '' : rv ? `<div class="rvf"><textarea id="duv_note" class="rta sm" placeholder="سبب الرفض (اختياري)، يظهر للموظف" oninput="RP.duv.note=this.value;rpGrow(this)">${esc(RP.duv.note || '')}</textarea><div class="grid2"><button class="btn2 rd" onclick="duRev('${d.id}',false,this)">${I('x', 15)}رفض</button><button class="btn2" onclick="RP.duv=null;rpRerender()">إلغاء</button></div></div>`
+  const act = !rpCanTick(r, true) ? '' : rv ? `<div class="rvf"><textarea id="duv_note" class="rta sm" placeholder="سبب الرفض (اختياري)، يظهر للموظف" oninput="RP.duv.note=this.value;rpGrow(this)">${esc(RP.duv.note || '')}</textarea><div class="g21"><button class="btn2 rd" onclick="duRev('${d.id}',false,this)">${I('x', 15)}رفض</button><button class="btn2" onclick="RP.duv=null;rpRerender()">إلغاء</button></div></div>`
     : `<div class="grid2 pdb"><button class="btn2 cu" onclick="duRev('${d.id}',true,this)">${I('check', 16, 2.5)}اعتماد التمديد</button><button class="btn2 rd" onclick="RP.duv={did:'${d.id}',note:''};rpRerender();setTimeout(()=>{const t=document.getElementById('duv_note');if(t)t.focus()},50)">${I('x', 15)}رفض</button></div>`;
   return `<li><div class="pt">${esc(d.item)}</div><div class="pm"><b>طلب تمديد الموعد</b> · ${esc(shortName(d.name || ''))} · ${esc(rpTickWhen(d.req.at))}</div><div class="pm">الحالي: ${esc(duWhen(d.due))}</div><div class="pm">المطلوب: <b>${esc(duWhen(d.req.due))}</b></div>${d.req.note ? `<div class="pm">السبب: ${esc(d.req.note)}</div>` : ''}${act}</li>`;
 }
@@ -7892,7 +7909,7 @@ function rpLreqRows(r) {
 }
 function rpLreqItem(r, x) {
   const rv = RP.lqv && RP.lqv.id === r.id && RP.lqv.rid === x.id;
-  const act = !rpCanTick(r, true) ? '' : rv ? `<div class="rvf"><textarea id="lqv_note" class="rta sm" placeholder="سبب الرفض (اختياري)، يظهر للموظف" oninput="RP.lqv.note=this.value;rpGrow(this)">${esc(RP.lqv.note || '')}</textarea><div class="grid2"><button class="btn2 rd" onclick="rpLqRev('${r.id}','${x.id}',false,this)">${I('x', 15)}رفض</button><button class="btn2" onclick="RP.lqv=null;rpRerender()">إلغاء</button></div></div>`
+  const act = !rpCanTick(r, true) ? '' : rv ? `<div class="rvf"><textarea id="lqv_note" class="rta sm" placeholder="سبب الرفض (اختياري)، يظهر للموظف" oninput="RP.lqv.note=this.value;rpGrow(this)">${esc(RP.lqv.note || '')}</textarea><div class="g21"><button class="btn2 rd" onclick="rpLqRev('${r.id}','${x.id}',false,this)">${I('x', 15)}رفض</button><button class="btn2" onclick="RP.lqv=null;rpRerender()">إلغاء</button></div></div>`
     : `<div class="grid2 pdb"><button class="btn2 cu" onclick="rpLqRev('${r.id}','${x.id}',true,this)">${I('check', 16, 2.5)}اعتماد الإضافة</button><button class="btn2 rd" onclick="RP.lqv={id:'${r.id}',rid:'${x.id}',note:''};rpRerender()">${I('x', 15)}رفض</button></div>`;
   return `<li><div class="pt">${esc(x.t)}</div><div class="pm"><b>طلب إضافة عمل لاحق</b> · ${esc(shortName(x.name || ''))} · ${esc(rpTickWhen(x.at))}</div>${x.after ? `<div class="pm">تبدأ بعد: ${esc(x.after)}</div>` : ''}${act}</li>`;
 }
@@ -7969,7 +7986,7 @@ function rqDraw() {
   const r = (RP.reps || []).find(x => x.id === d.id), cur = rpArr(r && r.cur), cut = s => s.length > 40 ? s.slice(0, 40) + '…' : s, dis = d.busy ? 'disabled' : '';
   ovOpen(`<div class="tdx rqf">
     <h3>إضافة سعر</h3>
-    <div class="field"><span>العمل</span><select id="rq_item" ${dis} onchange="RP.qf.item=this.value===''?'':rqItem(RP.qf.id,Number(this.value))"><option value="">اختر العمل</option>${cur.map((x, n) => `<option value="${n}" ${x === d.item ? 'selected' : ''}>${esc(cut(x))}</option>`).join('')}</select></div>
+    <div class="field"><span>العمل</span><select id="rq_item" ${dis} onchange="RP.qf.item=this.value===''?'':rqItem(RP.qf.id,Number(this.value));rqFull()"><option value="">اختر العمل</option>${cur.map((x, n) => `<option value="${n}" ${x === d.item ? 'selected' : ''}>${esc(cut(x))}</option>`).join('')}</select></div><div class="rqfull" id="rqfull" hidden></div>
     <div class="field"><span>المورد أو الفني</span><input id="rq_sup" maxlength="80" ${dis} value="${esc(d.sup)}" oninput="RP.qf.sup=this.value"></div>
     <div class="grid2"><div class="field"><span>السعر (ريال)</span><input id="rq_price" inputmode="decimal" maxlength="12" ${dis} value="${esc(d.price)}" oninput="RP.qf.price=this.value"></div>
     <div class="field"><span>الوحدة</span><select id="rq_unit" ${dis} onchange="RP.qf.unit=this.value"><option value="">اختر الوحدة</option>${RQ_UNITS.map(u => `<option ${u === d.unit ? 'selected' : ''}>${u}</option>`).join('')}</select></div></div>
@@ -7977,7 +7994,17 @@ function rqDraw() {
     <div><div class="shh">صورة العرض (اختياري)</div>
     <div class="mst">${d.file ? `<div class="mi"><img alt="" src="${d.file.d}">${d.busy ? '' : '<button class="x" onclick="RP.qf.file=null;rqDraw()" aria-label="حذف">' + I('x', 14, 2.5) + '</button>'}</div>` : d.busy ? '' : `<label class="madd">${I('camera', 20)}إضافة<input type="file" accept="image/*" style="display:none" onchange="rqPick(this)"></label>`}</div></div>
     <div class="err">${esc(d.err)}</div>
-    <button class="btn" id="rq_go" ${dis} onclick="rqSave()">${d.busy ? esc(d.prog || 'جاري الحفظ…') : I('check', 17, 2.5) + 'حفظ السعر'}</button></div>`);
+    <div class="g21"><button class="btn" id="rq_go" ${dis} onclick="rqSave()">${d.busy ? esc(d.prog || 'جاري الحفظ…') : I('check', 17, 2.5) + 'حفظ السعر'}</button><button class="btn2" ${d.busy ? 'disabled' : ''} onclick="ovTryClose()">إلغاء</button></div></div>`);
+  rqFull();
+}
+/* 205: اسم العمل الطويل ما ينقرا كامل في القائمة (الخيار مقصوص بـ«…» والخانة سطر واحد)، فينكتب كامل تحتها */
+function rqFull() {
+  const sl = $('#rq_item'), el = $('#rqfull'), d = RP.qf; if (!sl || !el || !d) return;
+  const t = d.item || '', o = sl.options[sl.selectedIndex], cs = getComputedStyle(sl);
+  const cx = (rqFull.c = rqFull.c || document.createElement('canvas')).getContext('2d'); cx.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+  const room = sl.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  el.hidden = !t || (o && o.text === t && cx.measureText(t).width <= room);
+  el.textContent = t;
 }
 async function rqPick(inp) {
   const d = RP.qf, file = (inp.files || [])[0];
@@ -8100,7 +8127,7 @@ function rpWphDraw() {
     ${n ? rpWphThumbs(list, w.busy ? 'void' : 'rpWphDel') : '<div class="sub">لا توجد صور لهذا العمل بعد.</div>'}
     ${n < WPH_MAX && !w.busy ? `<button class="btn2 wpadd" onclick="rpWphAsk('wp')">${I('camera', 16)}إضافة صورة</button>` : ''}
     <div class="rhint" style="margin-top:10px">${I('info', 13)}<span>حتى 3 صور، وتظهر لمن لديه تقرير المشروع.</span></div>
-    <div class="grid2" style="margin-top:14px"><button class="btn2 cu" id="wp_save" onclick="rpWphSave()"${w.busy ? ' disabled' : ''}>${w.busy ? 'جاري الحفظ…' : 'حفظ'}</button><button class="btn2" onclick="rpWphClose()"${w.busy ? ' disabled' : ''}>إلغاء</button></div>`);
+    <div class="g21" style="margin-top:14px"><button class="btn2 cu" id="wp_save" onclick="rpWphSave()"${w.busy ? ' disabled' : ''}>${w.busy ? 'جاري الحفظ…' : 'حفظ'}</button><button class="btn2" onclick="rpWphClose()"${w.busy ? ' disabled' : ''}>إلغاء</button></div>`);
   if (list.some(x => !x.u)) lgLoadSoon();
 }
 function rpWphDel(k) { const w = RP.wp; if (!w || w.busy) return; if (k < w.keep.length) w.keep.splice(k, 1); else w.add.splice(k - w.keep.length, 1); rpWphDraw(); }
@@ -8313,8 +8340,7 @@ async function rpTick(id, i, btn) {
   RP.tq = {id: id, t: item};
   ovOpen(`<label class="shh">إنجاز العمل؟</label>
     <div class="sub" style="margin:-6px 0 12px">«${esc(item)}» ينتقل إلى الأعمال المنجزة</div>
-    <button class="btn2 cu qbig" onclick="rpTickGo()">${I('check', 17)}تأكيد الإنجاز</button>
-    <button class="btn2" style="width:100%;margin-top:8px" onclick="RP.tq=null;ovClose()">إلغاء</button>`);
+    <div class="g21"><button class="btn2 cu" onclick="rpTickGo()">${I('check', 17)}تأكيد الإنجاز</button><button class="btn2" onclick="RP.tq=null;ovClose()">إلغاء</button></div>`);
 }
 async function rpTickGo() {
   const q = RP.tq; if (!q || RP.busy) return;
@@ -8354,7 +8380,7 @@ function rpTdDraw() {
     <div class="mst">${tiles}${d.files.length < 5 && !d.busy ? `<label class="madd">${I('camera', 20)}إضافة<input type="file" multiple accept="${RP_TD_ACC}" style="display:none" onchange="rpTdPick(this)"></label>` : ''}</div></div>
     <div><div class="shh" style="margin-bottom:6px">ملاحظة</div><textarea id="td_note" placeholder="اكتب ملاحظة عن الإنجاز" oninput="RP.td.note=this.value" ${d.busy ? 'disabled' : ''}>${esc(d.note)}</textarea></div>
     <div class="err">${esc(d.err)}</div>
-    <button class="btn" id="td_go" ${d.busy ? 'disabled' : ''} onclick="rpTdSave()">${d.busy ? esc(d.prog || 'جاري الإرسال…') : I('check', 17, 2.5) + 'تم الإنجاز'}</button></div>`);
+    <div class="g21"><button class="btn" id="td_go" ${d.busy ? 'disabled' : ''} onclick="rpTdSave()">${d.busy ? esc(d.prog || 'جاري الإرسال…') : I('check', 17, 2.5) + 'تم الإنجاز'}</button><button class="btn2" ${d.busy ? 'disabled' : ''} onclick="ovTryClose()">إلغاء</button></div></div>`);
 }
 async function rpTdPick(inp) {
   const d = RP.td, fs = Array.from(inp.files || []);
@@ -8431,14 +8457,14 @@ function rpReqLine(x) {
 }
 function rpReqItem(r, x) {
   const i = rpArr(r.later).indexOf(x), rv = RP.lrv && RP.lrv.id === r.id && RP.lrv.t === x.t;
-  const act = !rpCanTick(r, true) ? '' : rv ? `<div class="rvf"><textarea id="lrv_note" class="rta sm" placeholder="سبب الرفض (اختياري)، يظهر للموظف على العمل" oninput="RP.lrv.note=this.value;rpGrow(this)">${esc(RP.lrv.note || '')}</textarea><div class="grid2"><button class="btn2 rd" onclick="rpLaterRev('${r.id}',${i},false,this)">${I('x', 15)}رفض</button><button class="btn2" onclick="RP.lrv=null;rpRerender()">إلغاء</button></div></div>`
+  const act = !rpCanTick(r, true) ? '' : rv ? `<div class="rvf"><textarea id="lrv_note" class="rta sm" placeholder="سبب الرفض (اختياري)، يظهر للموظف على العمل" oninput="RP.lrv.note=this.value;rpGrow(this)">${esc(RP.lrv.note || '')}</textarea><div class="g21"><button class="btn2 rd" onclick="rpLaterRev('${r.id}',${i},false,this)">${I('x', 15)}رفض</button><button class="btn2" onclick="RP.lrv=null;rpRerender()">إلغاء</button></div></div>`
     : `<div class="grid2 pdb"><button class="btn2 cu" onclick="rpLaterRev('${r.id}',${i},true,this)">${I('check', 16, 2.5)}اعتماد النقل</button><button class="btn2 rd" onclick="rpLrvOpen('${r.id}',${i})">${I('x', 15)}رفض</button></div>`;
   return `<li><div class="pt">${esc(x.t)}</div><div class="pm"><b>طلب نقل للحالية</b> · ${esc(shortName(x.req.name || ''))} · ${esc(rpTickWhen(x.req.at))}</div>${act}</li>`;
 }
 /* الإصدار 123: طلب تغيير «تبدأ بعد» في بطاقة «بانتظار الاعتماد» عندي */
 function rpAreqItem(r, x) {
   const i = rpArr(r.later).indexOf(x), rv = RP.aqv && RP.aqv.id === r.id && RP.aqv.t === x.t;
-  const act = !rpCanTick(r, true) ? '' : rv ? `<div class="rvf"><textarea id="aqv_note" class="rta sm" placeholder="سبب الرفض (اختياري)، يظهر للموظف على العمل" oninput="RP.aqv.note=this.value;rpGrow(this)">${esc(RP.aqv.note || '')}</textarea><div class="grid2"><button class="btn2 rd" onclick="rpAqRev('${r.id}',${i},false,this)">${I('x', 15)}رفض</button><button class="btn2" onclick="RP.aqv=null;rpRerender()">إلغاء</button></div></div>`
+  const act = !rpCanTick(r, true) ? '' : rv ? `<div class="rvf"><textarea id="aqv_note" class="rta sm" placeholder="سبب الرفض (اختياري)، يظهر للموظف على العمل" oninput="RP.aqv.note=this.value;rpGrow(this)">${esc(RP.aqv.note || '')}</textarea><div class="g21"><button class="btn2 rd" onclick="rpAqRev('${r.id}',${i},false,this)">${I('x', 15)}رفض</button><button class="btn2" onclick="RP.aqv=null;rpRerender()">إلغاء</button></div></div>`
     : `<div class="grid2 pdb"><button class="btn2 cu" onclick="rpAqRev('${r.id}',${i},true,this)">${I('check', 16, 2.5)}اعتماد التغيير</button><button class="btn2 rd" onclick="rpAqvOpen('${r.id}',${i})">${I('x', 15)}رفض</button></div>`;
   return `<li><div class="pt">${esc(x.t)}</div><div class="pm"><b>طلب تغيير بداية العمل</b> · ${esc(shortName(x.areq.name || ''))} · ${esc(rpTickWhen(x.areq.at))}</div><div class="pm">الحالي: ${x.after ? 'تبدأ بعد ' + esc(x.after) : 'غير مرتبطة بعمل'}</div><div class="pm">المطلوب: ${x.areq.after ? 'تبدأ بعد ' + esc(x.areq.after) : 'غير مرتبطة بعمل'}</div>${act}</li>`;
 }
@@ -8469,8 +8495,7 @@ function rpAqOpen(id, i) {
     <div class="field"><span>تبدأ بعد</span><select id="aq_aft"><option value="">غير مرتبطة بعمل</option>${cur.map((c, n) => `<option value="${n}" ${n === ci ? 'selected' : ''}>${esc(cut(c))}</option>`).join('')}</select></div>
     <div class="sub" style="margin:0 0 12px">يُرسل الطلب إلى المدير العام، ويُطبَّق بعد اعتماده.</div>
     <div class="err" id="aqerr"></div>
-    <button class="btn2 cu qbig" onclick="rpAqSend()">${I('send', 17)}إرسال الطلب</button>
-    <button class="btn2" style="width:100%;margin-top:8px" onclick="RP.aq=null;ovClose()">إلغاء</button>`);
+    <div class="g21"><button class="btn2 cu" onclick="rpAqSend()">${I('send', 17)}إرسال الطلب</button><button class="btn2" onclick="RP.aq=null;ovClose()">إلغاء</button></div>`);
 }
 async function rpAqSend() {
   const f = RP.aq; if (!f || RP.busy) return;
@@ -8522,8 +8547,7 @@ function rpDefOpen(id, i) {
     <div class="field"><span>يبدأ بعد (اختياري)</span><select id="df_aft"><option value="">غير مرتبط بعمل</option>${cur.map((x, n) => `<option value="${n}">${esc(cut(x))}</option>`).join('')}</select></div>
     <div class="sub" style="margin:0 0 12px">ينتقل إلى الأعمال اللاحقة، ويصل الموظف إشعار بالسبب.</div>
     <div class="err" id="dferr"></div>
-    <button class="btn2 cu qbig" onclick="rpDefSave()">${I('clock', 17)}أجّل العمل</button>
-    <button class="btn2" style="width:100%;margin-top:8px" onclick="RP.df=null;ovClose()">إلغاء</button>`);
+    <div class="g21"><button class="btn2 cu" onclick="rpDefSave()">${I('clock', 17)}أجّل العمل</button><button class="btn2" onclick="RP.df=null;ovClose()">إلغاء</button></div>`);
 }
 async function rpDefSave() {
   const f = RP.df; if (!f || RP.busy) return;
