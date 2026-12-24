@@ -9066,8 +9066,9 @@ function astPlHtml(a) {
   if (!ps.length) return a.kind === 'car' && !f.vis && f.type === 'oil' && f.mode === 'log' ? astNote('لا يوجد موعد دوري لهذه السيارة. لحساب التغيير القادم سجّله من «+ صيانة».') : '';
   if (!f.planT) f.plan = astGuess(a, f);
   const p = ps.find(x => x.id === f.plan), od = astNum(f.odo), same = p && f.mode === 'logu' && f.plan === f.plan0 && f.date === f.date0 && od === astNum(f.odo0);
-  const newer = p && a.logs.some(q => q.plan === p.id && q.id !== f.id && q.date > f.date), low = astLow(a, od, f.date);
-  const tx = !p ? '' : same ? 'الموعد القادم يبقى كما هو.' : newer ? 'يوجد سطر أحدث لهذا الموعد، فالموعد القادم يبقى كما هو.' : astNextTx(f.date, od, p.m, p.km, p.m || od != null ? a.odo : null) || 'اكتب العداد ليُحسب الموعد القادم.';
+  const oth = p ? a.logs.filter(q => q.plan === p.id && q.id !== f.id) : [], newer = oth.some(q => q.date > f.date), low = astLow(a, od, f.date);
+  const nw = newer && f.mode === 'logu' && f.plan === f.plan0 && !oth.some(q => q.date > f.date0) ? oth.reduce((x, y) => y.date > x.date ? y : x) : null; /* كان الأحدث وصار أقدم: القادم من الأحدث الباقي */
+  const tx = !p ? '' : nw ? astNextTx(nw.date, nw.odo, p.m, p.km, a.odo) : same ? 'الموعد القادم يبقى كما هو.' : newer ? 'يوجد سطر أحدث لهذا الموعد، فالموعد القادم يبقى كما هو.' : astNextTx(f.date, od, p.m, p.km, p.m || od != null ? a.odo : null) || 'اكتب العداد ليُحسب الموعد القادم.';
   const chip = (id, t) => `<button class="${(f.plan || '') === id ? 'on' : ''}" aria-pressed="${(f.plan || '') === id}" onclick="if(!S.asf.busy){S.asf.plan='${id}';S.asf.planT=true;astNx()}">${esc(t)}</button>`;
   return `<div class="sub" style="margin:8px 0 -2px">هل يحدّث موعد صيانة دورية؟</div><div class="segc wr icat" role="group" aria-label="هل يحدّث موعد صيانة دورية؟">${ps.map(x => chip(x.id, x.name)).join('')}${chip('', 'لا')}</div>${low ? astNote(low, true) : ''}${tx ? `<div style="margin-top:8px">${astNote(tx)}</div>` : ''}`;
 }
@@ -9250,7 +9251,7 @@ async function astSave() {
     if (f.vis ? !its.length : !String(f.what || '').trim()) return err(f.vis ? 'اكتب بنداً واحداً على الأقل' : 'اكتب ماذا تم');
     if (!f.date) return err('اكتب التاريخ');
     op = 'log_upd'; msg = 'تم حفظ التعديل'; a = {id: f.id, type: f.vis ? f.type0 : f.type, /* الزيارة بالبنود مو بالنوع: نوع السطر يبقى */ what: f.vis ? '' : f.what, amount: f.amount, odo: f.odo, date: f.date, warranty: f.warranty, shop: f.shop, photos: f.keep.slice(), items: its};
-    if (f.type0 !== 'doc' && !f.noPl) { if (f.plan && f.plan !== f.plan0 && astNeedOdo(astPlan(f.plan), f.odo)) return err('اكتب العداد ليُحسب الموعد القادم، أو اختر «لا»'); a.plan = f.plan || ''; } /* 206 */
+    if (f.type0 !== 'doc' && !f.noPl) { if (f.plan && !(f.plan === f.plan0 && f.date === f.date0 && astNum(f.odo) === astNum(f.odo0)) && astNeedOdo(astPlan(f.plan), f.odo)) return err('اكتب العداد ليُحسب الموعد القادم، أو اختر «لا»'); a.plan = f.plan || ''; } /* 206 */
   } else if (f.mode === 'odo') { /* 206 */
     const n = astNum(f.odo), v = astById(f.id); if (n == null) return err('اكتب قراءة العداد');
     if (v.odo != null && n < v.odo && f.low !== String(n)) { f.low = String(n); return err('القراءة أقل من آخر قراءة (' + astN(v.odo) + ' كم). اضغط «حفظ» مرة أخرى للتأكيد'); }
