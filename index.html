@@ -2011,6 +2011,7 @@ html:root .skl .skh{position:absolute;width:1px;height:1px;overflow:hidden;clip-
 html:root .pbar{display:block;height:4px;border-radius:99px;background:#E9EBED;margin-top:7px;overflow:hidden}
 html:root .pbar i{display:block;height:100%;border-radius:99px;background:var(--acc)}
 html:root .pshare{font-size:12px;color:var(--muted);font-weight:400;margin:0 6px}
+html:root .pshh{font-size:12px;color:var(--muted);margin:10px 4px -2px}
 html:root .rqfull{font-size:13px;color:var(--muted);line-height:1.5;margin:-4px 2px 10px;overflow-wrap:anywhere}
 html:root .g21>.btn{margin:0;max-width:none}
 </style>
@@ -3743,7 +3744,7 @@ function renderFin() {
     const tot = shown.reduce((a, k) => a + sv(k), 0), mx = Math.max(0, ...shown.map(sv));
     const shr = k => { const v = sv(k); if (!(v > 0) || !(tot > 0)) return ''; const r = v / tot * 100; return `<span class="pshare" dir="ltr">${r < 1 ? '<1' : Math.round(r)}%</span><span class="pbar"><i style="width:${Math.max(2, v / mx * 100).toFixed(1)}%"></i></span>`; };
     const pr = (k, nm, cls) => tbRow('folder', nm + shr(k), M(spent[k] || 0, '', 't'), `openFinProj('${k}')`).replace('class="tbr"', 'class="tbr' + (cls ? ' ' + cls : '') + '"');
-    return '<div class="tbl2 fxl2">' + act.map(p => pr(p.id, esc(p.name))).join('')
+    return (tot > 0 ? '<div class="pshh">النسبة من كل المصاريف</div>' : '') + '<div class="tbl2 fxl2">' + act.map(p => pr(p.id, esc(p.name))).join('')
       + (used.has('') ? pr('', 'بدون مشروع', 'ar') : '')
       + arch.map(p => pr(p.id, esc(p.name) + ' · مؤرشف', 'ar')).join('') + '</div>';
   };
