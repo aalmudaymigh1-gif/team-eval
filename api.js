@@ -110,7 +110,7 @@
   const numN_ = v => (v === null || v === undefined || v === '' ? null : (Number(v) || 0));
   function astNorm_(l) {
     AST = (Array.isArray(l) ? l : []).map(a => ({ id: String(a.id), kind: ['tool', 'car'].indexOf(a.kind) >= 0 ? a.kind : 'equip', name: String(a.name || ''), project: String(a.project || ''),
-      holder: String(a.holder || ''), inv: String(a.inv || ''), warranty: String(a.warranty || ''), odo: numN_(a.odo), note: String(a.note || ''), plate: String(a.plate || ''), model: String(a.model || ''), archived: !!a.archived, /* 170: لوحة السيارة وموديلها */
+      holder: String(a.holder || ''), inv: String(a.inv || ''), warranty: String(a.warranty || ''), odo: numN_(a.odo), odoAt: String(a.odoAt || '') /* 206: تاريخ آخر قراءة */, note: String(a.note || ''), plate: String(a.plate || ''), model: String(a.model || ''), archived: !!a.archived, /* 170: لوحة السيارة وموديلها */
       plans: (Array.isArray(a.plans) ? a.plans : []).map(p => ({ id: String(p.id), kind: p.kind === 'doc' ? 'doc' : 'maint', doc: String(p.doc || ''), name: String(p.name || ''),
         m: numN_(p.m), km: numN_(p.km), due: String(p.due || ''), dueKm: numN_(p.dueKm), photos: (Array.isArray(p.photos) ? p.photos : []).map(String) /* 150: صور الوثيقة، للمدير العام فقط */, ph: !!p.ph /* 192: موعد «تصوير السيارة» */ })),
       logs: (Array.isArray(a.logs) ? a.logs : []).map(g => ({ id: String(g.id), plan: String(g.plan || ''), date: String(g.date || ''), type: String(g.type || 'other'), what: String(g.what || ''),

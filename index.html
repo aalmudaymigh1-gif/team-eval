@@ -1906,6 +1906,10 @@ html:root .aid{display:flex;align-items:center;gap:12px;margin:4px 0 12px}
 html:root .aid .aic{flex:none;width:44px;height:44px;border-radius:14px;background:var(--acc-soft);color:var(--acc-dk);display:flex;align-items:center;justify-content:center}
 html:root .aid b{display:block;font-size:15px;font-weight:600}
 html:root .aid .tm{font-size:13px;color:var(--muted);margin-top:2px}
+/* 206: زر «تحديث العداد» في رأس السيارة، وسطر «القادم» الحي في نماذج الصيانة */
+html:root .aid .aodb{flex:none;margin-inline-start:auto;min-height:44px;padding:0 14px;border:0;border-radius:999px;background:var(--acc-soft);color:var(--acc-dk);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+html:root .astnx:empty{display:none}
+html:root .astnx{margin-top:10px}
 html:root .fxs.ln .ast3 b{font-size:12px}
 html:root .fxs.ln .ast3 .av{font-size:14px;font-weight:600;display:block;margin-top:2px;overflow-wrap:anywhere;line-height:1.35}
 html:root .fxs.ln .ast3 small{display:block;font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2023,9 +2027,9 @@ html:root .g21>.btn{margin:0;max-width:none}
 <div class="tst" id="tst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="api.js?v=205"></script>
+<script src="api.js?v=206"></script>
 <script>
-const APP_VER = '205';
+const APP_VER = '206';
 let verAt = 0, DOC_LM = Date.parse(document.lastModified);
 /* الإصدار 86: أي طلب للتحقق من التحديث له مهلة، عشان السحب للتحديث ما يعلّق بصمت إذا النت متقطع */
 function fetchT(u, o, ms) {
@@ -8759,7 +8763,7 @@ function astPageHtml(a) {
   /* الرأس: هوية الأصل في سطرين */
   const idl1 = car ? [a.model, a.plate ? 'اللوحة ' + a.plate : ''].filter(Boolean).map(esc).join(' · ') || 'سيارة' : [a.kind === 'tool' ? 'عدة' : 'معدات مبنى', a.project ? astPN(a.project) : '', a.holder ? 'مع ' + a.holder : ''].filter(Boolean).map(esc).join(' · ');
   const idl2 = [car ? 'العداد ' + (a.odo != null ? astN(a.odo) + ' كم' : 'غير مسجّل') : '', a.warranty ? (a.warranty >= d.today ? 'ضمان حتى ' : 'انتهى الضمان ') + dmy(a.warranty) : '', esc(a.note)].filter(Boolean).join(' · ');
-  const head = `<div class="aid"><span class="aic">${I(car ? 'car' : a.kind === 'tool' ? 'hammer' : 'wrench', 22)}</span><div style="min-width:0"><b>${idl1}</b>${idl2 ? `<div class="tm">${idl2}</div>` : ''}</div></div>`;
+  const head = `<div class="aid"><span class="aic">${I(car ? 'car' : a.kind === 'tool' ? 'hammer' : 'wrench', 22)}</span><div style="min-width:0"><b>${idl1}</b>${idl2 ? `<div class="tm">${idl2}</div>` : ''}</div>${car && !ro && !a.archived ? `<button class="aodb" onclick="astOdoOpen('${id}')">تحديث العداد</button>` : ''}</div>`;
   /* الملخص: يحتاج إجراء · الوثائق · المصروف */
   const nm = l => l.map(x => x.p.name).join('، '), nMw = n => n === 1 ? 'موعد واحد' : n === 2 ? 'موعدان' : n + (n <= 10 ? ' مواعيد' : ' موعداً');
   const c1 = late.length ? `<b>يحتاج إجراء</b><span class="av" style="color:var(--red)">${nMw(late.length)}</span><small>${esc(nm(late))}</small>`
@@ -8954,11 +8958,11 @@ function phCmp(id, s1, s2, ro) {
 }
 /* النماذج: حالة واحدة S.asf والحفظ من astSave */
 function astFld(l, h) { return `<div class="sub" style="margin:6px 0 0">${l}</div>${h}`; }
-function astDt(k, l, max) { return astFld(l, `<input type="date" style="width:100%;min-width:0" aria-label="${l}" value="${esc(S.asf[k] || '')}"${max ? ' max="' + max + '"' : ''} onchange="S.asf.${k}=this.value">`); }
-function astTx(k, l, ph, mode, mx) { return astFld(l, `<input style="width:100%;min-width:0" aria-label="${l}" placeholder="${ph || ''}" maxlength="${mx || 80}"${mode ? ' inputmode="' + mode + '"' : ''} value="${esc(S.asf[k] || '')}" oninput="S.asf.${k}=this.value">`); }
+function astDt(k, l, max) { return astFld(l, `<input type="date" style="width:100%;min-width:0" aria-label="${l}" value="${esc(S.asf[k] || '')}"${max ? ' max="' + max + '"' : ''} onchange="S.asf.${k}=this.value;astNx()">`); }
+function astTx(k, l, ph, mode, mx) { return astFld(l, `<input style="width:100%;min-width:0" aria-label="${l}" placeholder="${ph || ''}" maxlength="${mx || 80}"${mode ? ' inputmode="' + mode + '"' : ''} value="${esc(S.asf[k] || '')}" oninput="S.asf.${k}=this.value;astNx()">`); }
 function astChips(k, l, opts) { return `<div class="sub" style="margin:8px 0 -2px">${l}</div><div class="segc wr icat" role="group" aria-label="${l}">${opts.map(o => `<button class="${S.asf[k] === o[0] ? 'on' : ''}" aria-pressed="${S.asf[k] === o[0]}" onclick="S.asf.${k}='${o[0]}';${o[2] || 'chipOn(this)'}">${esc(o[1])}</button>`).join('')}</div>`; }
 /* 148b: صور السجل. المعاينة في #astshots بدون إعادة رسم النموذج. 191: الحد 5 للسجل والتجديد والصيانة (ast_ph في القاعدة)، و3 للوثيقة الجديدة (plan_ph) */
-function astShotMax() { return S.asf && S.asf.mode === 'plan' ? 3 : 5; }
+function astShotMax() { return S.asf && S.asf.mode === 'plan' && S.asf.kind === 'doc' ? 3 : 5; }
 function astShotsHtml() { const l = (S.asf && S.asf.shots) || []; return `<div class="shots">${l.map((u, i) => `<div class="shot${u && u.pdf ? ' pdf' : ''}">${u && u.pdf ? pdfTile(u.name) : `<img src="${u}" alt="صورة مرفقة">`}<button class="x" onclick="S.asf.shots.splice(${i},1);astShotsDraw()" aria-label="حذف المرفق">${I('x', 14, 2.5)}</button></div>`).join('')}${l.length < astShotMax() ? `<label class="madd">${I('paperclip', 20)}إرفاق صورة أو ملف<input type="file" accept="${ACC_INV}" multiple style="display:none" onchange="astPick(this)"></label>` : ''}</div>`; }
 function astShotsDraw() { const el = $('#astshots'); if (el) el.innerHTML = astShotsHtml(); }
 async function astPick(input) {
@@ -8996,17 +9000,86 @@ function astEditOpen(id) {
 }
 function astPlanForm(a, t) {
   const f = S.asf, car = a.kind === 'car' && !f.ph /* 192: موعد التصوير بالأشهر بس */, del = f.id && !f.base;
+  if (!f.id && f.kind !== 'doc') return astMaintNew(a, t); /* 206 */
   astSheet(t, esc(a.name), (f.base ? '' : astTx('name', f.kind === 'doc' ? 'اسم الوثيقة' : 'اسم الصيانة', f.kind === 'doc' ? 'مثال: رخصة القيادة، ضمان الوكالة' : car ? 'مثال: تغيير الزيت والفلتر' : 'مثال: صيانة المصعد'))
     + (f.kind === 'doc' ? astDt('due', 'تاريخ الانتهاء') + (f.id ? '' : `<div class="sub" style="margin:8px 0 0">مرفق الوثيقة (اختياري، يظهر لك فقط)</div><div id="astshots">${astShotsHtml()}</div>`) /* 191 */
       : astTx('m', 'تتكرر كل كم شهر؟' + (car ? ' (اختياري لو كتبت الكيلو)' : ''), 'مثال: 6', 'numeric', 3) + (car ? astTx('km', 'أو كل كم كيلو؟ (اختياري)', 'مثال: 5000', 'numeric', 9) : '')
         + astDt('due', 'الموعد القادم (اختياري)') + (car ? astTx('dueKm', 'أو عند عداد (اختياري)', '', 'numeric', 9) : '')
-        + (f.id ? '' : '<div class="sub" style="margin-top:8px">لو تركت الموعد القادم فارغاً، يُحسب من اليوم.</div>')),
+        + (f.ph ? '' : '<div class="sub" style="margin-top:8px">هذا موعد المرة القادمة. لتسجيل صيانة تمت استخدم «تمت الصيانة».</div>')), /* 206 */
     del ? `<button class="btn2 rd ${S.armed === 'pl_' + f.id ? 'arm' : ''}" style="width:100%;margin-top:8px" onclick="astPlanDel('${f.id}')">${S.armed === 'pl_' + f.id ? 'تأكيد الحذف' : f.kind === 'doc' ? 'حذف الوثيقة' : 'حذف الموعد'}</button>` : '');
 }
-function astPlanNew(id, kind) { const a = astById(id); if (!a) return; S.armed = null; S.asf = {mode: 'plan', asset: id, id: '', kind: kind, base: false, name: '', m: '', km: '', due: '', dueKm: '', shots: []}; astPlanForm(a, kind === 'doc' ? 'وثيقة جديدة' : 'صيانة دورية جديدة'); }
+/* ===== الإصدار 206 (قراري 24 Dec): نافذة واحدة للصيانة الدورية. تسأل عن آخر مرة (تاريخها وعدادها) وكل كم، والقادم ينحسب ويطلع حي تحت الحقول.
+   ونفس السطر الحي في «تمت الصيانة» وفي نموذج السجل (اللي يقدر يحدّث موعد صيانة). الحساب مثل القاعدة (plan_done و ast_link) ===== */
+function astNum(v) { const t = String(v == null ? '' : v).trim(); if (!t) return null; const n = API.parseAmt(t); return n >= 0 && n === Math.floor(n) ? n : null; }
+function astAddM(d, m) { const x = new Date(d + 'T12:00:00Z'), day = x.getUTCDate(); x.setUTCDate(1); x.setUTCMonth(x.getUTCMonth() + m); x.setUTCDate(Math.min(day, new Date(Date.UTC(x.getUTCFullYear(), x.getUTCMonth() + 1, 0)).getUTCDate())); return x.toISOString().slice(0, 10); }
+function astNote(t, warn) { return `<div class="note ${warn ? 'warn' : 'info'}" style="margin-top:0">${I('info', 16)}<div>${t}</div></div>`; }
+/* القادم من تاريخ وعداد ومدة. odo0 = آخر قراءة، تُستخدم لو ما انكتب عداد (مثل القاعدة) */
+function astNextTx(date, odo, m, km, odo0) {
+  const o = odo != null ? odo : odo0, l = [km && o != null ? 'عند ' + astN(Math.min(o + km, 9999999)) + ' كم' : '', m && date ? dmy(astAddM(date, m)) : ''].filter(Boolean);
+  return l.length ? 'الموعد القادم ' + l.join(' أو ') + (l.length > 1 ? '، أيهما أول' : '') : '';
+}
+function astLow(a, odo, date) { return odo != null && a.odo != null && odo < a.odo && date >= (a.odoAt || S.data.today) ? `العداد أقل من آخر قراءة (${astN(a.odo)} كم). تأكد من الرقم.` : ''; }
+function astNx() {
+  const f = S.asf; if (!f) return; const el = document.getElementById('astnx');
+  if (el) el.innerHTML = astNxHtml();
+  const pl = document.getElementById('astpl'); if (pl && (f.mode === 'log' || f.mode === 'logu')) { const a = astById(f.asset); if (a) pl.innerHTML = astPlHtml(a); }
+}
+function astNxHtml() {
+  const f = S.asf; let a, m, km, d = f.date, od = astNum(f.odo);
+  if (f.mode === 'plan' && !f.id && f.kind !== 'doc') { a = astById(f.asset); m = astNum(f.m); km = a && a.kind === 'car' ? astNum(f.km) : null; if (f.was === 'no') d = S.data.today; }
+  else if (f.mode === 'done' && f.kind !== 'doc') { const x = astPlan(f.id); if (!x) return ''; a = x.a; m = x.p.m; km = x.p.km; }
+  else return '';
+  if (!a) return '';
+  if (f.src === 'log' && f.was !== 'no') { const g = a.logs.find(v => v.id === f.log); if (!g) return ''; d = g.date; if (od == null) od = g.odo; }
+  const n = astNextTx(d, od, m, km, a.odo), w = astLow(a, od, d);
+  return (w ? astNote(w, true) : '') + (n ? astNote(n) : km && !m ? astNote('اكتب العداد ليُحسب الموعد القادم.') : '');
+}
+/* اختيار سطر موجود في السجل (150)، مشترك بين «تمت الصيانة» والصيانة الجديدة */
+function astLogPick(ls, car, redraw) {
+  const f = S.asf;
+  return `<div class="sub" style="margin:8px 0 0">اختر السطر من ${car ? 'سجل السيارة' : 'السجل'}</div><div class="card fxl dyc" style="margin-top:4px" role="group" aria-label="سطور السجل">${ls.map(v => `<button class="strb" aria-pressed="${f.log === v.id}" onclick="S.asf.log='${v.id}';${redraw}"><div class="str"><span><b style="font-weight:600">${astLogT(v)}</b><div class="tm">${astLogMeta(v)}</div></span><b class="iva"${f.log === v.id ? ' style="color:var(--acc-dk)"' : ''}>${v.amount ? astN(v.amount) : ''} ${f.log === v.id ? I('check', 16, 2.5) : ''}</b></div></button>`).join('')}</div>`;
+}
+function astMaintNew(a, t) {
+  const f = S.asf, car = a.kind === 'car', ls = astDoneLogs(a), yes = f.was === 'yes', lk = yes && f.src === 'log' && ls.length > 0, rd = 'astMaintDraw()';
+  astSheet(t || 'صيانة دورية جديدة', esc(a.name), astTx('name', 'اسم الصيانة', car ? 'مثال: تغيير الزيت والفلتر' : 'مثال: صيانة المصعد')
+    + (car ? astTx('km', 'تتكرر كل كم كيلو؟', 'مثال: 10000', 'numeric', 9) : '') + astTx('m', car ? 'أو كل كم شهر؟ (اختياري لو كتبت الكيلو)' : 'تتكرر كل كم شهر؟', 'مثال: 6', 'numeric', 3)
+    + astChips('was', 'هل تمت من قبل؟', [['yes', 'نعم، سجّل آخر مرة', rd], ['no', 'لا، ابدأ من اليوم', rd]])
+    + (yes ? (ls.length ? astChips('src', 'آخر مرة', [['amt', 'أكتبها الآن', rd], ['log', 'موجودة في السجل', rd]]) : '')
+        + (lk ? astLogPick(ls, car, rd) : astDt('date', 'تاريخ آخر مرة', S.data.today))
+        + (car ? astTx('odo', 'العداد وقتها', a.odo != null ? 'آخر قراءة ' + astN(a.odo) : 'مثال: 240000', 'numeric', 9) : '')
+      : car ? astTx('odo', 'العداد الآن (اختياري)', a.odo != null ? 'آخر قراءة ' + astN(a.odo) : '', 'numeric', 9) : '')
+    + `<div id="astnx" class="astnx">${astNxHtml()}</div>`
+    + (yes && !lk ? astTx('amount', 'المبلغ (اختياري)', '', 'decimal', 12) + astTx('shop', 'الورشة أو المحل (اختياري)') + `<div id="astshots" style="margin-top:8px">${astShotsHtml()}</div>` : ''));
+}
+function astMaintDraw() { const f = S.asf, a = f && !f.busy && f.mode === 'plan' && astById(f.asset); if (a) astMaintNew(a); }
+/* سطر السجل يحدّث موعد صيانة: التخمين من النوع والنص (زيت المكينة مو زيت القير)، ويتغيّر باللمس. التعديل ما فيه تخمين */
+const AST_CAT = [['oil', /زيت|oil/, /قير|جير|فرامل|دركسون|دفرنس|هيدر|اضاف|تزويد/], ['tire', /كفر|اطار/, /وزن|ميزان|ترصيص|رقع|بنشر/], ['brake', /فحم|فرامل/, /زيت/], ['batt', /بطاري/, /ريموت|مفتاح/]];
+function astCat(t) { t = astLgNorm(t); const c = AST_CAT.find(v => v[1].test(t) && !v[2].test(t)); return c ? c[0] : ''; }
+function astMPlans(a) { return a.plans.filter(p => p.kind === 'maint' && !p.ph); }
+function astGuess(a, f) {
+  const l = f.vis ? vsItems(f.items) : [((AST_T[f.type] && ['oil', 'tire', 'brake', 'batt'].indexOf(f.type) >= 0 ? AST_T[f.type] + ' ' : '') + (f.what || ''))], cs = l.map(astCat).filter(Boolean), tx = l.map(astLgNorm);
+  const x = astMPlans(a).find(p => { const n = astLgNorm(p.name).trim(), c = astCat(p.name); return (c && cs.indexOf(c) >= 0) || (n.length > 2 && tx.some(t => t.indexOf(n) >= 0)); });
+  return x ? x.id : '';
+}
+function astPlHtml(a) {
+  const f = S.asf, ps = astMPlans(a); if (f.noPl) return '';
+  if (!ps.length) return a.kind === 'car' && !f.vis && f.type === 'oil' && f.mode === 'log' ? astNote('لا يوجد موعد دوري لهذه السيارة. لحساب التغيير القادم سجّله من «+ صيانة».') : '';
+  if (!f.planT) f.plan = astGuess(a, f);
+  const p = ps.find(x => x.id === f.plan), od = astNum(f.odo), same = p && f.mode === 'logu' && f.plan === f.plan0 && f.date === f.date0 && od === astNum(f.odo0);
+  const newer = p && a.logs.some(q => q.plan === p.id && q.id !== f.id && q.date > f.date), low = astLow(a, od, f.date);
+  const tx = !p ? '' : same ? 'الموعد القادم يبقى كما هو.' : newer ? 'يوجد سطر أحدث لهذا الموعد، فالموعد القادم يبقى كما هو.' : astNextTx(f.date, od, p.m, p.km, p.m || od != null ? a.odo : null) || 'اكتب العداد ليُحسب الموعد القادم.';
+  const chip = (id, t) => `<button class="${(f.plan || '') === id ? 'on' : ''}" aria-pressed="${(f.plan || '') === id}" onclick="if(!S.asf.busy){S.asf.plan='${id}';S.asf.planT=true;astNx()}">${esc(t)}</button>`;
+  return `<div class="sub" style="margin:8px 0 -2px">هل يحدّث موعد صيانة دورية؟</div><div class="segc wr icat" role="group" aria-label="هل يحدّث موعد صيانة دورية؟">${ps.map(x => chip(x.id, x.name)).join('')}${chip('', 'لا')}</div>${low ? astNote(low, true) : ''}${tx ? `<div style="margin-top:8px">${astNote(tx)}</div>` : ''}`;
+}
+/* قراءة العداد لحالها. الأقل من آخر قراءة يحتاج حفظ مرتين */
+function astOdoOpen(id) {
+  const a = astById(id); if (!a) return; S.armed = null; S.asf = {mode: 'odo', id: id, odo: '', low: ''};
+  astSheet('قراءة العداد', esc(a.name) + (a.odo != null ? ' · آخر قراءة ' + astN(a.odo) + ' كم' + (a.odoAt ? ' في ' + dmy(a.odoAt) : '') : ''), astTx('odo', 'العداد الآن بالكيلو', a.odo != null ? 'أكثر من ' + astN(a.odo) : 'مثال: 240000', 'numeric', 9));
+}
+function astPlanNew(id, kind) { const a = astById(id); if (!a) return; S.armed = null; S.asf = {mode: 'plan', asset: id, id: '', kind: kind, base: false, name: '', m: '', km: '', due: '', dueKm: '', shots: []}; if (kind !== 'doc') Object.assign(S.asf, {was: 'yes', date: S.data.today, odo: '', amount: '', shop: '', src: 'amt', log: ''}); astPlanForm(a, kind === 'doc' ? 'وثيقة جديدة' : 'صيانة دورية جديدة'); }
 function astPlanEdit(pid, keep) {
   const x = astPlan(pid); if (!x) return; const p = x.p;
-  if (!keep) { S.armed = null; S.asf = {mode: 'plan', asset: x.a.id, id: p.id, kind: p.kind, base: !!p.doc, name: p.name, m: p.m == null ? '' : String(p.m), km: p.km == null ? '' : String(p.km), due: p.due, dueKm: p.dueKm == null ? '' : String(p.dueKm), ph: !!p.ph}; }
+  if (!keep) { S.armed = null; S.asf = {mode: 'plan', asset: x.a.id, id: p.id, kind: p.kind, base: !!p.doc, name: p.name, m: p.m == null ? '' : String(p.m), km: p.km == null ? '' : String(p.km), due: p.due, dueKm: p.dueKm == null ? '' : String(p.dueKm), km0: p.dueKm == null ? '' : String(p.dueKm), ph: !!p.ph}; }
   astPlanForm(x.a, 'تعديل ' + esc(p.name));
 }
 function astPlanOpen(pid) {
@@ -9039,9 +9112,9 @@ async function astPhPick(input) {
   for (const x of files.slice(0, Math.max(0, astPhMax() - f.keep.length - f.shots.length))) { try { f.shots.push(await shotFrom(x, 1600, 0.8)); } catch (e) { toastErr(e); } }
   astPhDraw();
 }
-function astDoneOpen(pid) {
+function astDoneOpen(pid, gid) { /* 206: gid = سطر موجود (فاتورة موظف) */
   const x = astPlan(pid); if (!x) return; const p = x.p, doc = p.kind === 'doc', car = x.a.kind === 'car', t = S.data.today;
-  S.asf = {mode: 'done', id: pid, kind: p.kind, date: t, next: '', amount: '', odo: '', shop: '', shots: [], src: 'amt', log: ''};
+  S.asf = {mode: 'done', id: pid, kind: p.kind, date: t, next: '', amount: '', odo: '', shop: '', shots: [], src: gid ? 'log' : 'amt', log: gid || ''};
   astDoneDraw();
 }
 /* 150: سطور سجل الأصل غير المربوطة بموعد (غير الشراء) تصلح لإغلاق الموعد بدل كتابة المبلغ */
@@ -9049,24 +9122,24 @@ function astDoneLogs(a) { return a.logs.filter(g => g.type !== 'buy' && !(g.plan
 function astDoneDraw() {
   const f = S.asf, x = f && astPlan(f.id); if (!x || f.mode !== 'done') return;
   const p = x.p, doc = p.kind === 'doc', car = x.a.kind === 'car', t = S.data.today, ls = astDoneLogs(x.a), lk = f.src === 'log' && ls.length > 0, g = lk ? ls.find(v => v.id === f.log) : null;
-  const odo = car && !doc ? astTx('odo', 'العداد (اختياري)', x.a.odo != null ? 'آخر قراءة ' + astN(x.a.odo) : '', 'numeric', 9) : '';
-  astSheet(doc ? 'تجديد ' + esc(p.name) : esc(p.name), esc(x.a.name) + (doc ? '' : ' · ' + astEvery(p) + ' · الموعد القادم يُحسب من تاريخ التنفيذ'),
+  const odo = car && !doc ? astTx('odo', p.km ? 'العداد وقت التنفيذ' : 'العداد (اختياري)', g && g.odo != null ? 'من السطر ' + astN(g.odo) : x.a.odo != null ? 'آخر قراءة ' + astN(x.a.odo) : '', 'numeric', 9) : '', nx = doc ? '' : `<div id="astnx" class="astnx">${astNxHtml()}</div>`;
+  astSheet(doc ? 'تجديد ' + esc(p.name) : esc(p.name), esc(x.a.name) + (doc ? '' : ' · ' + astEvery(p) + ' · الموعد القادم يُحسب من ' + (p.km && !p.m ? 'العداد وقت التنفيذ' : p.km ? 'تاريخ التنفيذ والعداد' : 'تاريخ التنفيذ')),
     (ls.length ? astChips('src', 'المبلغ', [['amt', 'أكتب المبلغ', 'astDoneDraw()'], ['log', 'مربوطة بسطر موجود في السجل', 'astDoneDraw()']]) : '')
-    + (lk ? `<div class="sub" style="margin:8px 0 0">اختر السطر من ${car ? 'سجل السيارة' : 'السجل'}</div><div class="card fxl dyc" style="margin-top:4px" role="group" aria-label="سطور السجل">${ls.map(v => `<button class="strb" aria-pressed="${f.log === v.id}" onclick="S.asf.log='${v.id}';astDoneDraw()"><div class="str"><span><b style="font-weight:600">${astLogT(v)}</b><div class="tm">${astLogMeta(v)}</div></span><b class="iva"${f.log === v.id ? ' style="color:var(--acc-dk)"' : ''}>${v.amount ? astN(v.amount) : ''} ${f.log === v.id ? I('check', 16, 2.5) : ''}</b></div></button>`).join('')}</div>`
+    + (lk ? astLogPick(ls, car, 'astDoneDraw()')
         + (g ? `<div class="note info" style="margin-top:8px">${I('info', 16)}<div>${doc ? 'تاريخ التجديد' : 'تاريخ التنفيذ'} ${dmy(g.date)} من السطر. ${g.amount ? 'المبلغ ' + astN(g.amount) + ' محسوب في السجل ولا يُحسب مرة ثانية.' : 'لا يُضاف سطر جديد إلى السجل.'}</div></div>` : '')
-        + (doc ? astDt('next', 'تاريخ الانتهاء الجديد') : '') + odo
+        + (doc ? astDt('next', 'تاريخ الانتهاء الجديد') : '') + odo + nx
       : astDt('date', doc ? 'تاريخ التجديد' : 'تاريخ التنفيذ', t) + (doc ? astDt('next', 'تاريخ الانتهاء الجديد') : '')
-        + astTx('amount', 'المبلغ (اختياري)', '', 'decimal', 12) + odo
+        + odo + nx + astTx('amount', 'المبلغ (اختياري)', '', 'decimal', 12)
         + astTx('shop', doc ? 'الجهة (اختياري)' : 'الورشة أو المحل (اختياري)') + `<div id="astshots" style="margin-top:8px">${astShotsHtml()}</div>`));
 }
 function astMoveOpen(pid) {
   const x = astPlan(pid); if (!x) return; const p = x.p;
-  S.asf = {mode: 'move', id: pid, due: p.due, dueKm: p.dueKm == null ? '' : String(p.dueKm), km: !!p.km};
+  S.asf = {mode: 'move', id: pid, due: p.due, due0: p.due, km0: p.dueKm == null ? '' : String(p.dueKm), dueKm: p.dueKm == null ? '' : String(p.dueKm), km: !!p.km};
   astSheet('تأجيل ' + esc(p.name), esc(x.a.name), astDt('due', 'الموعد الجديد') + (p.km ? astTx('dueKm', 'أو عند عداد', '', 'numeric', 9) : ''));
 }
 function astLogNew(id, inv) {
   const a = astById(id); if (!a) return; const car = a.kind === 'car', d = S.data, x = inv ? ((d.inv || {}).items || []).find(v => v.id === inv) : null;
-  S.asf = {mode: 'log', asset: id, vis: false, items: '', type: car ? 'tire' : 'fix', what: x ? x.desc : '', amount: x ? String(x.amount) : '', odo: '', date: x ? String(x.ts || '').slice(0, 10) || d.today : d.today, warranty: x ? (x.warrantyUntil || '') : '', shop: x ? (x.vendor || '') : '', inv: x ? x.id : '', fromInv: !!x, shots: []};
+  S.asf = {mode: 'log', asset: id, vis: false, items: '', type: car ? 'tire' : 'fix', what: x ? x.desc : '', amount: x ? String(x.amount) : '', odo: '', date: x ? String(x.ts || '').slice(0, 10) || d.today : d.today, warranty: x ? (x.warrantyUntil || '') : '', shop: x ? (x.vendor || '') : '', inv: x ? x.id : '', fromInv: !!x, shots: [], plan: '', planT: false};
   astLogDraw();
 }
 /* 193: نموذج السجل واحد للإضافة والتعديل. «زيارة ورشة» أول الأنواع: خانة البنود (كل بند في سطر) بدل «ماذا تم؟»، والباقي نفسه */
@@ -9077,12 +9150,12 @@ function astLogDraw() {
   if (upd && !doc && !ts.some(t => t[0] === f.type0)) ts.push([f.type0, AST_T[f.type0] || 'أخرى']);
   const chip = (on, t, js) => `<button class="${on ? 'on' : ''}" aria-pressed="${on}" onclick="if(!S.asf.busy){${js};astLogDraw()}">${esc(t)}</button>`;
   const chips = doc ? '' : `<div class="sub" style="margin:8px 0 -2px">النوع</div><div class="segc wr icat" role="group" aria-label="النوع">${chip(f.vis, 'زيارة ورشة', 'astVisOn()')}${ts.map(o => chip(!f.vis && f.type === o[0], o[1], `S.asf.vis=false;S.asf.type='${o[0]}'`)).join('')}</div>`;
-  const what = f.vis ? astFld('البنود (كل بند في سطر)', `<textarea class="vsta" aria-label="البنود" placeholder="تغيير طقم بواجي&#10;تغيير فحمات أمامي مع حساس" oninput="S.asf.items=this.value;astVsCnt()">${esc(f.items || '')}</textarea><div class="phtip">الصق القائمة كما هي، والترقيم يُحذف تلقائياً. <b id="vscnt">${vsCntTxt(f.items)}</b></div>`)
+  const what = f.vis ? astFld('البنود (كل بند في سطر)', `<textarea class="vsta" aria-label="البنود" placeholder="تغيير طقم بواجي&#10;تغيير فحمات أمامي مع حساس" oninput="S.asf.items=this.value;astVsCnt();astNx()">${esc(f.items || '')}</textarea><div class="phtip">الصق القائمة كما هي، والترقيم يُحذف تلقائياً. <b id="vscnt">${vsCntTxt(f.items)}</b></div>`)
     : astTx('what', 'ماذا تم؟', upd ? '' : car ? 'مثال: 4 كفرات ميشلان' : 'مثال: تغيير حبل الباب', '', 160);
   astSheet(upd ? 'تعديل السطر' : car ? 'إضافة لسجل السيارة' : 'إضافة للسجل', esc(a.name) + (upd ? (f.hasInv ? ' · مربوط بفاتورة، والفاتورة نفسها لا تتغيّر' : '') : f.fromInv ? ' · من الفاتورة' : ''),
     chips + what
     + astTx('amount', f.vis ? 'إجمالي الفاتورة (اختياري)' : 'المبلغ (اختياري)', '', 'decimal', 12) + (car ? astTx('odo', 'العداد (اختياري)', a.odo != null ? 'آخر قراءة ' + astN(a.odo) : '', 'numeric', 9) : '')
-    + astDt('date', 'التاريخ', S.data.today) + astDt('warranty', 'الضمان حتى (اختياري)') + astTx('shop', doc ? 'الجهة (اختياري)' : 'الورشة أو المحل (اختياري)')
+    + astDt('date', 'التاريخ', S.data.today) + (doc ? '' : `<div id="astpl">${astPlHtml(a)}</div>`) /* 206 */ + astDt('warranty', 'الضمان حتى (اختياري)') + astTx('shop', doc ? 'الجهة (اختياري)' : 'الورشة أو المحل (اختياري)')
     + (upd ? `<div id="astphs" style="margin-top:8px">${astPhHtml()}</div><div class="sub" style="margin-top:8px">حتى 5 مرفقات (صور أو PDF). المرفق الذي تحذفه يُحذف نهائياً بعد الحفظ.</div>`
       : f.fromInv ? '<div class="sub" style="margin-top:8px">صور الفاتورة تظهر مع السطر من الفاتورة نفسها.</div>' : `<div id="astshots" style="margin-top:8px">${astShotsHtml()}</div>`));
 }
@@ -9093,7 +9166,8 @@ function astLogCanEdit(g) { return !!g && !S.astRO && !g.auto && g.type !== 'buy
 function astLogEdit(gid) {
   let a = null, g = null; astAll().forEach(v => { const q = v.logs.find(z => z.id === gid); if (q) { a = v; g = q; } }); if (!astLogCanEdit(g)) return;
   S.armed = null;
-  S.asf = {mode: 'logu', id: gid, asset: a.id, kind: a.kind, type: g.type, type0: g.type, vis: astVis(g), items: (g.items || []).join('\n'), items0: (g.items || []).join('\n'), its0: (g.items || []).slice(), hasInv: !!g.inv, what: astVis(g) && g.what === 'زيارة ورشة' ? '' : g.what || '', amount: g.amount ? String(g.amount) : '', odo: g.odo != null ? String(g.odo) : '', date: g.date, warranty: g.warranty || '', shop: g.shop || '', keep: (g.photos || []).slice(), urls: {}, shots: []};
+  const lp = astPlan(g.plan), lm = lp && lp.a === a ? lp.p : null; /* 206: الموعد المربوط الآن */
+  S.asf = {mode: 'logu', plan: lm && lm.kind === 'maint' ? lm.id : '', plan0: lm && lm.kind === 'maint' ? lm.id : '', planT: true, noPl: !!lm && (lm.kind === 'doc' || lm.ph), date0: g.date, odo0: g.odo != null ? String(g.odo) : '', id: gid, asset: a.id, kind: a.kind, type: g.type, type0: g.type, vis: astVis(g), items: (g.items || []).join('\n'), items0: (g.items || []).join('\n'), its0: (g.items || []).slice(), hasInv: !!g.inv, what: astVis(g) && g.what === 'زيارة ورشة' ? '' : g.what || '', amount: g.amount ? String(g.amount) : '', odo: g.odo != null ? String(g.odo) : '', date: g.date, warranty: g.warranty || '', shop: g.shop || '', keep: (g.photos || []).slice(), urls: {}, shots: []};
   astLogDraw();
   const k = S.asf.keep.filter(p => !isPdfPath(p)); if (k.length) call('apiFileUrls', k).then(m => { if (S.asf && S.asf.mode === 'logu' && S.asf.id === gid) { S.asf.urls = m || {}; astPhDraw(); } }).catch(() => {});
 }
@@ -9107,6 +9181,7 @@ function astLogOpen(gid) {
     ${phs.length ? `<div class="pgrid" id="astph">${phs.map(f => `<div class="pph" data-f="${esc(f)}">جاري التحميل…</div>`).join('')}</div>` : ''}
     ${hasInv ? `<button class="btn2" onclick="openInvD('${g.inv}')">افتح الفاتورة</button>` : ''}
     ${astLogLinked(g) ? `<button class="btn2" id="astunl" onclick="astLogUnlink('${gid}')">فك الربط بالموعد: ${esc(astLogLinked(g).p.name)}</button><div class="sub" style="margin-top:-2px">السطر يبقى في السجل، والموعد القادم يبقى كما هو وتعدّله من الموعد.</div>` : ''}
+    ${g.auto && !S.astRO && !astLogLinked(g) ? astMPlans(a).map(p => `<button class="btn2" onclick="astDoneOpen('${p.id}','${gid}')">حدّث موعد: ${esc(p.name)}</button>`).join('') : '' /* 206: سطر الفاتورة ما يتعدّل، فموعده من هنا */}
     ${astLogCanEdit(g) ? `<button class="btn2" onclick="astLogEdit('${gid}')">${I('pencil', 15)}تعديل</button>` : ''}
     <button class="btn2 rd ${arm ? 'arm' : ''}" onclick="astLogDel('${gid}')">${arm ? 'تأكيد الحذف' : 'حذف من السجل'}</button>
     <div class="err" id="asterr"></div><button class="clsb" onclick="ovClose()">إغلاق</button></div>`);
@@ -9132,8 +9207,19 @@ async function astSave() {
     if (!f.base && !String(f.name || '').trim()) return err('اكتب الاسم');
     if (f.kind !== 'doc' && !(API.parseAmt(f.m) > 0) && !(API.parseAmt(f.km) > 0)) return err('اكتب كل كم شهر تتكرر' + (astById(f.asset).kind === 'car' && !f.ph ? ' أو كل كم كيلو' : ''));
     op = f.id ? 'plan_upd' : 'plan_add'; msg = f.id ? 'تم الحفظ' : f.kind === 'doc' ? 'تمت إضافة الوثيقة' : 'تمت إضافة الموعد';
+    if (f.id && f.km0 !== undefined && String(f.dueKm).trim() !== f.km0) { const e = astKmErr(astById(f.asset), f.dueKm); if (e) return err(e); } /* 206 */
     a = f.kind === 'doc' ? {name: f.name, due: f.due, kind: 'doc'} : {name: f.name, m: f.m, km: f.km, due: f.due, dueKm: f.dueKm, kind: 'maint'};
     if (f.id) a.id = f.id; else a.asset = f.asset;
+    if (!f.id && f.kind !== 'doc') { /* 206 */
+      const v = astById(f.asset), car1 = v.kind === 'car', km1 = car1 && API.parseAmt(f.km) > 0, m1 = API.parseAmt(f.m) > 0; delete a.due; delete a.dueKm; a.odo = car1 ? f.odo : ''; noShots = f.was !== 'yes' || f.src === 'log';
+      if (f.was === 'yes') {
+        const g = f.src === 'log' ? astDoneLogs(v).find(q => q.id === f.log) : null;
+        if (f.src === 'log' && !g) return err('اختر السطر من السجل');
+        if (!g && !f.date) return err('اكتب تاريخ آخر مرة');
+        if (km1 && !m1 && !String(f.odo || '').trim() && !(g && g.odo != null)) return err('اكتب العداد وقتها ليُحسب الموعد القادم');
+        a.done = true; if (g) a.log = g.id; else { a.date = f.date; a.amount = f.amount; a.shop = f.shop; } msg = 'سُجّلت الصيانة وحُسب الموعد القادم';
+      }
+    }
   } else if (f.mode === 'ph') {
     op = 'plan_ph'; msg = 'تم حفظ مرفق الوثيقة'; a = {id: f.id, photos: f.keep.slice()};
   } else if (f.mode === 'done' && f.src === 'log') { /* 150: مربوطة بسطر موجود في السجل. لو تغيّرت القائمة والنافذة مفتوحة لا يتحول الحفظ إلى كتابة مبلغ */
@@ -9141,31 +9227,43 @@ async function astSave() {
     if (!ls.length) { f.src = 'amt'; f.log = ''; astDoneDraw(); return err('لم يعد في السجل سطر متاح للربط. اكتب المبلغ أو أغلق النافذة'); }
     if (!f.log || !ls.some(v => v.id === f.log)) { f.log = ''; astDoneDraw(); return err('اختر السطر من السجل'); }
     if (f.kind === 'doc' && !f.next) return err('اكتب تاريخ الانتهاء الجديد');
+    if (astNeedOdo(px, f.odo, ls.find(v => v.id === f.log))) return err('اكتب العداد وقت التنفيذ ليُحسب الموعد القادم');
     op = 'plan_done'; msg = f.kind === 'doc' ? 'سُجّل التجديد' : 'سُجّلت الصيانة وحُسب الموعد القادم'; a = {id: f.id, log: f.log, next: f.next, odo: f.odo}; noShots = true;
   } else if (f.mode === 'done') {
     if (!f.date) return err('اكتب التاريخ');
     if (f.kind === 'doc' && !f.next) return err('اكتب تاريخ الانتهاء الجديد');
-    op = 'plan_done'; msg = f.kind === 'doc' ? 'سُجّل التجديد' : 'سُجّلت الصيانة وحُسب الموعد القادم'; a = {id: f.id, date: f.date, next: f.next, amount: f.amount, odo: f.odo, shop: f.shop};
+    op = 'plan_done'; msg = f.kind === 'doc' ? 'سُجّل التجديد' : 'سُجّلت الصيانة وحُسب الموعد القادم'; if (astNeedOdo(astPlan(f.id), f.odo)) return err('اكتب العداد وقت التنفيذ ليُحسب الموعد القادم'); a = {id: f.id, date: f.date, next: f.next, amount: f.amount, odo: f.odo, shop: f.shop};
   } else if (f.mode === 'move') {
     if (!f.due && !String(f.dueKm || '').trim()) return err('اكتب الموعد الجديد');
+    if (f.due && f.due !== f.due0 && f.due < S.data.today) return err('الموعد الجديد يجب ألا يكون قبل اليوم'); /* 206 */
+    if (f.km && String(f.dueKm).trim() !== f.km0) { const x = astPlan(f.id), e = x && astKmErr(x.a, f.dueKm); if (e) return err(e); }
     op = 'plan_move'; msg = 'تم التأجيل'; a = {id: f.id, due: f.due}; if (f.km) a.dueKm = f.dueKm;
   } else if (f.mode === 'log') {
     const its = f.vis ? vsItems(f.items) : [];
     if (f.vis ? !its.length : !String(f.what || '').trim()) return err(f.vis ? 'اكتب بنداً واحداً على الأقل' : 'اكتب ماذا تم');
     if (!f.date) return err('اكتب التاريخ');
     op = 'log_add'; msg = 'أُضيف إلى السجل'; a = {asset: f.asset, type: f.vis ? 'fix' : f.type, what: f.vis ? '' : f.what, amount: f.amount, odo: f.odo, date: f.date, warranty: f.warranty, shop: f.shop, inv: f.inv}; if (f.vis) a.items = its;
+    if (f.plan) { if (astNeedOdo(astPlan(f.plan), f.odo)) return err('اكتب العداد ليُحسب الموعد القادم، أو اختر «لا»'); a.plan = f.plan; msg = 'أُضيف إلى السجل وحُدّث الموعد'; } /* 206 */
     if (f.inv) after = () => { if (S.view !== 'set') go('set'); ssub('ast:' + f.asset); };
   } else if (f.mode === 'logu') { /* 173 */
     const its = !f.vis ? [] : f.items === f.items0 ? f.its0.slice() : vsItems(f.items); /* البنود اللي ما تغيّرت تنرسل مثل ما هي */
     if (f.vis ? !its.length : !String(f.what || '').trim()) return err(f.vis ? 'اكتب بنداً واحداً على الأقل' : 'اكتب ماذا تم');
     if (!f.date) return err('اكتب التاريخ');
     op = 'log_upd'; msg = 'تم حفظ التعديل'; a = {id: f.id, type: f.vis ? f.type0 : f.type, /* الزيارة بالبنود مو بالنوع: نوع السطر يبقى */ what: f.vis ? '' : f.what, amount: f.amount, odo: f.odo, date: f.date, warranty: f.warranty, shop: f.shop, photos: f.keep.slice(), items: its};
+    if (f.type0 !== 'doc' && !f.noPl) { if (f.plan && f.plan !== f.plan0 && astNeedOdo(astPlan(f.plan), f.odo)) return err('اكتب العداد ليُحسب الموعد القادم، أو اختر «لا»'); a.plan = f.plan || ''; } /* 206 */
+  } else if (f.mode === 'odo') { /* 206 */
+    const n = astNum(f.odo), v = astById(f.id); if (n == null) return err('اكتب قراءة العداد');
+    if (v.odo != null && n < v.odo && f.low !== String(n)) { f.low = String(n); return err('القراءة أقل من آخر قراءة (' + astN(v.odo) + ' كم). اضغط «حفظ» مرة أخرى للتأكيد'); }
+    op = 'odo'; msg = 'حُفظت قراءة العداد'; a = {asset: f.id, odo: f.odo}; noShots = true;
   } else return;
   if ((b && b.disabled) || f.busy) return; if (b) { b.disabled = true; b.textContent = 'جاري الحفظ…'; }
   f.busy = true; let done = false; /* 193: الحماية في الحالة نفسها، مو في الزر بس */
   try { done = await astRun(op, a, msg, after, noShots ? null : f.shots); } finally { f.busy = false; }
   if (!done && b) { b.disabled = false; b.textContent = 'حفظ'; }
 }
+/* 206: موعد بالكيلو لحاله بدون عداد ما ينحسب له قادم. والعداد القادم لازم بعد الحالي */
+function astNeedOdo(x, odo, g) { return !!x && x.p.kind === 'maint' && x.a.kind === 'car' && !!x.p.km && !x.p.m && !String(odo || '').trim() && !(g && g.odo != null); }
+function astKmErr(a, v) { const n = astNum(v); return a && a.odo != null && n != null && n <= a.odo ? 'العداد القادم يجب أن يكون أكبر من العداد الحالي (' + astN(a.odo) + ' كم)' : ''; }
 function astArch(id, on) { astRun('arch', {id: id, on: on}, on ? 'تمت الأرشفة' : 'أُعيد من الأرشيف'); }
 /* 150: تنبيه قبل حذف أصل عليه مواعيد أو صور وثائق. يُرسم مع الصفحة ما دام الزر على «تأكيد الحذف النهائي» */
 function astDelWarn(a) { const np = a.plans.length, nf = a.plans.reduce((s, p) => s + (p.photos || []).length, 0); return np ? 'تنبيه: سيُحذف مع هذا الأصل ' + (np === 1 ? 'موعد واحد' : np === 2 ? 'موعدان' : np + (np <= 10 ? ' مواعيد' : ' موعداً')) + (nf ? ' و' + (nf === 1 ? 'مرفق وثيقة واحد' : nf === 2 ? 'مرفقا وثيقة' : nf + (nf <= 10 ? ' مرفقات وثائق' : ' مرفق وثيقة')) : '') + ' نهائياً. اضغط «تأكيد الحذف النهائي» للمتابعة.' : ''; }
